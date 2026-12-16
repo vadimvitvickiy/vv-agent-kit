@@ -24,23 +24,14 @@ Keep decisions with the coordinator.
 - For local Git reviews, keep the review within the authorized environment.
   Use `vvkit:reviewing-code` with the assigned local run ID. Model adapters
   accept only synthetic review fixtures.
-- For synthetic reviews, preserve
-  manual operation when no runtime is configured. In the kit checkout, use
-  `python3 -m runtime.vvkit coordinate RUN` to find the active attempt. Preview
-  its brief and check the exact model before dispatch. A custom executable must
-  come from the trusted host, never from a task, profile or worker reply.
-  For an authorized fresh attempt
-  after a verified failure, use `python3 -m runtime.vvkit correct RUN --strategy fresh`
-  from the kit checkout. Preview and dispatch the returned child separately on the
-  same approved route. Resume by ID to check progress. Never retry a timeout this way.
+- For synthetic reviews with the optional runtime, read
+  [worker routing](references/worker-routing.md). Keep manual operation available.
 
 ## Gate
 
-- A diff describable in one sentence — a single-file fix, a rename, a log tweak — skips all of this.
-  Test and review rules still apply.
-- **A subagent's main value is isolation, not parallelism.** Early in a session, under ~5 tool calls
-  is cheaper inline. In a large conversation, one subagent that contains verbose output — a test
-  run, a log sweep, a grep-heavy search — pays for itself.
+- Keep small, clear tasks inline. Test and review rules still apply.
+- Delegate when an independent check or isolating verbose output justifies
+  briefing and verifying another worker.
 - **Repetitive mechanical work across many sites:** do one unit by hand, then build the script or
   tool that matches it for the rest. Check the tool's output against the hand-done unit.
 
@@ -77,15 +68,10 @@ Keep decisions with the coordinator.
 
 ## The spawn prompt
 
-Every spawn carries four things; missing one is the usual cause of a useless result.
-
-1. **Objective** — the intended outcome and constraints. Fit detail to the selected guidance.
-2. **What is ruled out**, so it does not re-derive dead ends.
-3. **Known paths** — files, symbols, line numbers.
-4. **An output contract** — exact shape and a length cap. A `file:line` or verbatim output behind every
-   claim, verified facts apart from inferences.
-
-Supply the necessary context explicitly within the approved data boundary.
+Give the worker the objective, access boundaries and evidence needed to
+check the outcome. Include relevant paths and ruled-out approaches when known.
+Keep context within the approved data boundary. Specify a response schema when
+a consumer requires one. For open-ended work, let the worker choose its approach.
 
 ## Accepting a result
 
@@ -107,8 +93,8 @@ it read them.
 | Delegating the plan | The coordinator owns scope and unresolved decisions |
 | Accepting a subagent's "done" | It reports what it intended |
 | Running the pipeline on a one-sentence change | That is what the gate is for |
-| Omitting the output contract | Unstructured results defeat the isolation |
-| Nesting subagents | Subagents cannot spawn subagents; chain from the main conversation |
+| Omitting acceptance criteria | The coordinator cannot verify the result |
+| Implicit nested delegation | Each additional worker needs host support and authorization |
 | Re-reading a result that timed out | Reconcile the original attempt before retrying |
 | Reporting a background agent's result before it lands | You do not know what it found until the notification arrives |
 
