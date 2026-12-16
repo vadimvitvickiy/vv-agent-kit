@@ -8,10 +8,10 @@ import uuid
 from datetime import date
 from pathlib import Path
 
-from . import codex, coordination, deepseek, external, harness, opencode
+from . import chat, codex, coordination, deepseek, external, harness, opencode
 from .profiles import BUILTINS, RateLimited, resolve
 
-WORKERS = {"codex": codex, "deepseek": deepseek, "harness": harness, "opencode": opencode}
+WORKERS = {"chat": chat, "codex": codex, "deepseek": deepseek, "harness": harness, "opencode": opencode}
 
 
 def routes(profiles=BUILTINS):
@@ -33,6 +33,11 @@ def routes(profiles=BUILTINS):
                     missing.append("dsh")
             except ValueError:
                 missing.append("dsh")
+        elif runtime == "chat":
+            try:
+                chat.settings(route["model"])
+            except ValueError as exc:
+                missing.append(str(exc))
         elif runtime == "deepseek":
             try:
                 deepseek.api_key()
@@ -234,6 +239,8 @@ def _claim(db, run, profiles, allowed_model, worker_path=None):
         raise ValueError("--worker is only valid for external profiles")
     if route["runtime"] == "harness":
         harness.executable()
+    if route["runtime"] == "chat":
+        chat.settings(route["model"])
     if route["runtime"] == "deepseek":
         deepseek.api_key()
     return transition(db, task, "ready", "running"), task["prompt"]

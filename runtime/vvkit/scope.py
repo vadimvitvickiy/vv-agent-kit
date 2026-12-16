@@ -1,16 +1,12 @@
 """Local path inventory. Ownership is a separate decision by the coordinator."""
 import os
-import subprocess
+from functools import partial
+
+from . import local
 
 
 def inventory(repo, base):
-    def git(*args):
-        try:
-            return subprocess.check_output(
-                ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", *args], cwd=repo)
-        except subprocess.CalledProcessError as exc:
-            raise ValueError("cannot resolve the review scope") from exc
-
+    git = partial(local.git, repo)
     if git("rev-parse", "--show-prefix").strip():
         raise ValueError("--repo must point to the worktree root")
 

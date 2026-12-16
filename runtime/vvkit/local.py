@@ -9,12 +9,13 @@ from itertools import islice
 from pathlib import Path
 
 from . import checks, coordination
+from .process import child_environment
 from .profiles import unique
 
 
 def git(repo, *args):
     # Ignore inherited repository and index overrides from the invoking host.
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env = child_environment()
     env["GIT_NO_LAZY_FETCH"] = "1"
     try:
         return subprocess.check_output(

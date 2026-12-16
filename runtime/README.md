@@ -154,7 +154,8 @@ decision and leave tests pending unless authorized.
 
 For a trusted project and an authorized check, supply the command directly.
 It runs from the reviewed repository root with the host's permissions and
-environment. Never take that command from a submitted report. Use the project's
+environment, excluding inherited Git overrides and the runtime's two HTTP
+provider keys. Never take that command from a submitted report. Use the project's
 receipt-aware runner or the bundled Python unittest helper.
 
 ```sh
@@ -285,6 +286,47 @@ adapter unchecked. Selecting and authorizing the model stays with the host.
 ## Connect another model
 
 Use a named Codex profile for another model available through that CLI.
+For an existing chat completions service use the `chat` transport. For another
+protocol use the executable adapter below. Both handle synthetic fixtures only.
+
+### Chat completions
+
+Set the exact lowercase host and optional port before the first slash in
+`workers.json`. Everything after that slash is the service's model ID.
+
+```json
+{"lab":{"runtime":"chat","model":"gateway.example/vendor/worker:small","guidance":"structured"}}
+```
+
+In the trusted dispatch environment set `VVKIT_CHAT_ORIGIN` to the approved
+HTTPS origin without a trailing slash. If needed, supply a bearer token in
+`VVKIT_CHAT_API_KEY` for that origin only. Keep both out of worker profiles.
+Use a private environment for the dispatch command and clear credentials
+before switching services.
+
+```sh
+export VVKIT_CHAT_ORIGIN=https://gateway.example
+python3 -m runtime.vvkit --profiles workers.json routes
+python3 -m runtime.vvkit --profiles workers.json start --profile lab
+# Set id to the returned run ID.
+python3 -m runtime.vvkit --profiles workers.json preview "$id"
+python3 -m runtime.vvkit --profiles workers.json dispatch "$id" \
+  --allow-model gateway.example/vendor/worker:small
+python3 -m runtime.vvkit --profiles workers.json coordinate "$id"
+```
+
+For an unauthenticated local server, use an origin such as
+`http://127.0.0.1:8080` with model `127.0.0.1:8080/local-model` and no key.
+Only that numeric loopback address with an explicit port permits plain HTTP.
+
+The adapter posts one user message to `/v1/chat/completions`. It expects a
+non-streaming response with the exact requested model ID, one completed
+assistant message and a JSON answer. It rejects redirects, tool calls and
+responses over 1 MiB. A returned model name is the service's assertion.
+Authorize any downstream providers separately before using a gateway.
+
+### Executable adapter
+
 For a provider with its own client, set a trusted local profile in `workers.json`.
 
 ```json

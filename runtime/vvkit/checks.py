@@ -1,10 +1,11 @@
 """Run an explicitly supplied local check and inspect its private test receipt."""
 import json
-import os
 import subprocess
 import tempfile
 import time
 from pathlib import Path
+
+from .process import child_environment
 
 from .profiles import unique
 
@@ -32,7 +33,7 @@ def read_receipt(path, started, ended):
 
 def execute(repo, command):
     with tempfile.TemporaryDirectory() as logs:
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env = child_environment()
         env["KIT_TEST_LOG_DIR"] = logs
         started = int(time.time())
         try:

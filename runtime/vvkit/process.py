@@ -6,6 +6,12 @@ import signal
 LIMIT = 1024 * 1024
 
 
+def child_environment():
+    """Keep HTTP worker credentials and repository overrides out of child processes."""
+    return {key: value for key, value in os.environ.items()
+            if key not in ("VVKIT_CHAT_API_KEY", "DEEPSEEK_API_KEY") and not key.startswith("GIT_")}
+
+
 async def _exchange(child, prompt):
     child.stdin.write(prompt.encode())
     child.stdin.close()
@@ -58,4 +64,6 @@ async def _run(command, cwd, prompt, env, timeout):
 
 
 def run(command, *, cwd, prompt, timeout, env=None):
+    if env is None:
+        env = child_environment()
     return asyncio.run(_run(command, cwd, prompt, env, timeout))

@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
-    "__main__", "briefs", "checks", "codex", "coordination", "deepseek", "external",
+    "__main__", "briefs", "chat", "checks", "codex", "coordination", "deepseek", "external",
     "harness", "local", "opencode", "process", "profiles", "review", "scope",
 )
 

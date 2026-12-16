@@ -29,12 +29,29 @@ def unique(pairs):
     return dict(pairs)
 
 
+def chat_target(model):
+    if not isinstance(model, str):
+        raise ValueError("expected chat host/model")
+    host, _, name = model.partition("/")
+    domain, sep, port = host.partition(":")
+    if (len(domain) > 253 or any(not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                                 for label in domain.split("."))
+            or (sep and (not re.fullmatch(r"[1-9][0-9]{0,4}", port) or int(port) > 65535))
+            or any(not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.:+-]*", part)
+                   for part in name.split("/"))):
+        raise ValueError("expected chat host[:port]/model")
+    return host, name
+
+
 def validate(route):
     if (not isinstance(route, dict) or not {"runtime", "model"} <= route.keys()
             or route.keys() - {"runtime", "model", "guidance"}
             or route.get("guidance", "native") not in GUIDANCE):
         raise ValueError("expected runtime, model and optional guidance level")
     if route["runtime"] == "fixture" and route["model"] is None:
+        return
+    if route["runtime"] == "chat":
+        chat_target(route["model"])
         return
     if route["runtime"] == "external":
         if (not isinstance(route["model"], str)
