@@ -35,6 +35,20 @@ to share a different database. Use `cancel RUN` to invalidate a pending attempt
 after interruption. Cancellation prevents accepting late results. It cannot recall
 an already sent prompt. Reconcile any in-flight work before starting a new run.
 
+## Request one fresh review
+
+When verification rejects a well-formed answer and a retry is authorized, run
+`python3 -m runtime.vvkit correct PARENT_ID --strategy fresh`. The command creates
+a separate ready run. Its record includes the original run ID in `parent` and the
+chosen `strategy`. Preview the returned run ID and dispatch it separately with the
+same profiles file and exact external model authorization. Verify the child by ID.
+
+The child receives the same task and guidance without the rejected answer. The
+original result stays failed. Repeating the request returns the same child, even
+after cancellation. A child cannot request another retry. Resume never launches
+work. Stale evidence, invalid dates or line numbers, transport errors and changed
+routes block correction. A quota error remains unverified.
+
 ## Optional OpenCode worker
 
 Requires OpenCode 2 with ACP and an explicitly approved provider. Only the synthetic

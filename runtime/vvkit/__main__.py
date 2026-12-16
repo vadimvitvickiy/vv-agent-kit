@@ -18,6 +18,9 @@ def main():
     start = commands.add_parser("start")
     start.add_argument("--fixture", choices=review.FIXTURES, default="weekly")
     start.add_argument("--profile", default="offline")
+    correct = commands.add_parser("correct")
+    correct.add_argument("run")
+    correct.add_argument("--strategy", choices=["fresh"], required=True)
     for name in ("preview", "dispatch", "verify", "resume", "status", "cancel"):
         action = commands.add_parser(name)
         action.add_argument("run")
@@ -34,6 +37,8 @@ def main():
         with closing(review.connect(args.state)) as db:
             if args.command == "start":
                 result = review.status(db, review.start(db, args.fixture, args.profile, routes))
+            elif args.command == "correct":
+                result = review.status(db, review.correct(db, args.run, args.strategy, routes))
             elif args.command == "preview":
                 result = review.preview(db, args.run, routes)
             elif args.command == "dispatch":

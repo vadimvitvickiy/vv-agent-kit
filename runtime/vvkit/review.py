@@ -3,6 +3,7 @@ import hashlib
 import json
 import sqlite3
 import uuid
+from datetime import date
 from pathlib import Path
 
 from . import codex, opencode
@@ -62,7 +63,14 @@ def connect(path):
     db.execute("""CREATE TABLE IF NOT EXISTS reviews (
         run TEXT PRIMARY KEY, fixture TEXT, digest TEXT, profile TEXT,
         route TEXT, status TEXT, attempt TEXT UNIQUE, result TEXT)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS corrections (
+        parent TEXT PRIMARY KEY, child TEXT UNIQUE NOT NULL, strategy TEXT NOT NULL)""")
     return db
+
+
+def _insert(db, run, case, fingerprint, profile, route):
+    db.execute("INSERT INTO reviews VALUES (?, ?, ?, ?, ?, 'ready', NULL, NULL)",
+               (run, case, fingerprint, profile, json.dumps(route)))
 
 
 def start(db, case, profile, profiles=BUILTINS):
@@ -71,12 +79,11 @@ def start(db, case, profile, profiles=BUILTINS):
     route = resolve(profiles, profile)
     run = uuid.uuid4().hex
     with db:
-        db.execute("INSERT INTO reviews VALUES (?, ?, ?, ?, ?, 'ready', NULL, NULL)",
-                   (run, case, digest(case, route), profile, json.dumps(route)))
+        _insert(db, run, case, digest(case, route), profile, route)
     return run
 
 
-def status(db, run):
+def _read(db, run):
     row = db.execute("SELECT * FROM reviews WHERE run=?", (run,)).fetchone()
     if row is None:
         raise ValueError("unknown run")
@@ -84,7 +91,67 @@ def status(db, run):
     task["route"] = json.loads(task["route"])
     if task["result"] is not None:
         task["result"] = json.loads(task["result"])
-    if task["fixture"] not in FIXTURES or task["digest"] != digest(task["fixture"], task["route"]):
+    return task
+
+
+def _eligible(task):
+    result = task["result"]
+    if (task["status"] != "failed" or not task["attempt"]
+            or task["fixture"] not in FIXTURES
+            or task["digest"] != digest(task["fixture"], task["route"])
+            or not isinstance(result, dict) or set(result) != {"line", "date"}
+            or type(result["line"]) is not int
+            or not 0 <= result["line"] <= len(FIXTURES[task["fixture"]].splitlines())
+            or not isinstance(result["date"], str)):
+        return False
+    try:
+        return (date.fromisoformat(result["date"]).isoformat() == result["date"]
+                and not _matches(task["fixture"], result))
+    except ValueError:
+        return False
+
+
+def _fingerprint(parent, strategy):
+    # The prompt stays identical. Its provenance must still distinguish the retry.
+    fields = ["weekly-checker-v1", strategy, parent["run"], parent["attempt"],
+              parent["digest"], parent["route"], parent["profile"], parent["result"]]
+    return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+
+
+def correct(db, run, strategy, profiles=BUILTINS):
+    if strategy != "fresh":
+        raise ValueError("only fresh retries are supported")
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        parent = status(db, run)
+        if ("parent" in parent or not _eligible(parent)
+                or parent["route"] != resolve(profiles, parent["profile"])):
+            raise ValueError("expected a current failed root review with an unchanged route")
+        existing = db.execute("SELECT child FROM corrections WHERE parent=?", (run,)).fetchone()
+        if existing:
+            child = status(db, existing["child"])
+            if child["status"] == "stale" or child.get("strategy") != strategy:
+                raise ValueError("correction is stale or conflicting")
+            return child["run"]
+        # Stable ID also prevents a second child if a link is accidentally lost.
+        child = uuid.uuid5(uuid.NAMESPACE_URL, "vvkit:correct:" + run).hex
+        _insert(db, child, parent["fixture"], _fingerprint(parent, strategy),
+                parent["profile"], parent["route"])
+        db.execute("INSERT INTO corrections VALUES (?, ?, ?)", (run, child, strategy))
+        return child
+
+
+def status(db, run):
+    task = _read(db, run)
+    link = db.execute("SELECT parent, strategy FROM corrections WHERE child=?", (run,)).fetchone()
+    if link:
+        task.update(dict(link))
+        parent = _read(db, link["parent"])
+        if (link["strategy"] != "fresh" or not _eligible(parent)
+                or any(task[k] != parent[k] for k in ("fixture", "profile", "route"))
+                or task["digest"] != _fingerprint(parent, link["strategy"])):
+            task["status"] = "stale"
+    elif task["fixture"] not in FIXTURES or task["digest"] != digest(task["fixture"], task["route"]):
         task["status"] = "stale"
     return task
 
@@ -111,11 +178,15 @@ def preview(db, run, profiles=BUILTINS):
 
 
 def claim(db, run, profiles=BUILTINS, allowed_model=None):
+    return _claim(db, run, profiles, allowed_model)[0]
+
+
+def _claim(db, run, profiles, allowed_model):
     task = preview(db, run, profiles)
     route = task["route"]
     if route["runtime"] != "fixture" and route["model"] != allowed_model:
         raise ValueError("external dispatch requires --allow-model with the exact route")
-    return transition(db, task, "ready", "running")
+    return transition(db, task, "ready", "running"), task["prompt"]
 
 
 def report(db, task, result):
@@ -130,7 +201,7 @@ def cancel(db, run):
 
 
 def dispatch(db, run, allowed_model=None, profiles=BUILTINS):
-    task = claim(db, run, profiles, allowed_model)
+    task, prompt = _claim(db, run, profiles, allowed_model)
     route = task["route"]
     if route["runtime"] == "fixture":
         # Frozen synthetic responses exercise transport and state without inference.
@@ -138,7 +209,7 @@ def dispatch(db, run, allowed_model=None, profiles=BUILTINS):
     else:
         worker = WORKERS[route["runtime"]]
         try:
-            result = worker.run_worker(brief(task["fixture"], route), route["model"])
+            result = worker.run_worker(prompt, route["model"])
         except (RuntimeError, OSError, ValueError, KeyboardInterrupt) as exc:
             failure = {"error": type(exc).__name__}
             if isinstance(exc, RateLimited):
@@ -146,6 +217,10 @@ def dispatch(db, run, allowed_model=None, profiles=BUILTINS):
             transition(db, task, "running", "unverified", failure)
             raise
     return report(db, task, result)
+
+
+def _matches(case, result):
+    return result["line"] == {"weekly": 5, "corrected": 0}[case] and result["date"] == "2026-01-12"
 
 
 def verify(db, run):
@@ -156,9 +231,7 @@ def verify(db, run):
     verdict = "unverified"
     if (isinstance(result, dict) and set(result) == {"line", "date"}
             and type(result["line"]) is int and isinstance(result["date"], str)):
-        expected = {"weekly": 5, "corrected": 0}
-        correct = result["line"] == expected[task["fixture"]] and result["date"] == "2026-01-12"
-        verdict = "verified" if correct else "failed"
+        verdict = "verified" if _matches(task["fixture"], result) else "failed"
     return transition(db, task, "reported", verdict, result)
 
 

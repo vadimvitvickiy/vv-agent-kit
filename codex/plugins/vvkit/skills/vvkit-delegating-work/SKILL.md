@@ -32,7 +32,10 @@ Claude hooks and plugin commands are not active in this package. Existing
   Keep acceptance criteria and authority identical. On a missed check, supply the
   specific gap before considering a different route.
 - The optional portable review pilot supports synthetic reviews only. Preserve
-  manual operation when no runtime is configured.
+  manual operation when no runtime is configured. For an authorized fresh attempt
+  after a verified failure, use `python3 -m runtime.vvkit correct RUN --strategy fresh`
+  from the kit checkout. Preview and dispatch the returned child separately on the
+  same approved route. Resume by ID to check progress. Never retry a timeout this way.
 
 ## Gate
 
