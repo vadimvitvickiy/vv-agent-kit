@@ -26,6 +26,10 @@ managed runs. Never infer success from a worker's summary alone.
   assignment digest, attempt and verdict before
   accepting completion. A human-readable summary may point to the run.
   Never use a ledger marker to override a stale, missing or failed result.
+- **Local Git reviews.** When requested, use `python3 -m runtime.vvkit local-start
+  --repo ROOT --base REV` for committed changes or replace `--base REV` with
+  `--staged` for the index. Keep the run ID, state location and private report
+  location. Use `vvkit:reviewing-code` for submission. Leave other scopes manual.
 - **Interrupted work.** Reconcile running attempts before retrying. Resume
   a reported result at verification. Do not dispatch again on resume.
   A changed assignment needs fresh evidence. Report unavailable routes and

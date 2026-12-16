@@ -1,8 +1,43 @@
 # Portable review pilot
 
-Run from the agent-kit checkout with Python 3.9 or newer. The CLI accepts a built-in
-seven-line scheduling example or its corrected control. Any coordinator with local
-process access can resume a run by ID. Installed skills continue to work independently.
+Run from the agent-kit checkout with Python 3.9 or newer. A local review
+checks evidence against a real Git diff. External worker commands only handle
+the synthetic recurrence fixtures. Any coordinator with local access can
+continue by run ID and database location.
+
+## Review a local Git diff
+
+Use a trusted worktree with locally available objects. Use `--base REV` to
+compare one resolved commit directly with HEAD, or `--staged` to compare HEAD
+with the standard index. Use a merge base explicitly for branch-only work.
+The runtime excludes unstaged and untracked files. Handle those manually.
+It never stages files, calls a model or runs project tests for a local review.
+
+```sh
+python3 -m runtime.vvkit local-start --repo /path/to/repo --base HEAD~1
+# Or choose the index instead of committed changes.
+python3 -m runtime.vvkit local-start --repo /path/to/repo --staged
+```
+
+Choose one assignment. Follow the [local review protocol and JSON example](../skills/reviewing-code/references/local-review.md).
+Use the returned run ID for `local-submit`, `coordinate` and `local-check`.
+Pass `--state PATH` before each command for a custom database. Keep the database
+and report in trusted local storage outside tracked files. The database holds
+paths, revision IDs, digests, counts and status. Retain your own report because
+the database omits quotes and issue descriptions.
+
+The checker compares the reported paths exactly, including deletions. It checks
+one-based UTF-8 line quotes against the old or new Git blob. It rejects unchanged
+lines. Renames appear as removal plus addition. Use manual review for binary,
+empty-file, metadata-only, submodule and unresolved changes. Empty scopes stop.
+
+A report with no findings is valid after actual inspection. `checked` with
+`next=inspect` leaves semantic assessment to the coordinator. The checker cannot
+prove what the reviewer read. `local-check` compares the original report with
+its stored digest, ignoring JSON key order and formatting. Changes to HEAD or
+the selected index make earlier evidence stale. A failed submission closes the
+attempt. Start a new review after correcting it. Use `cancel RUN` to stop pending
+work. No local review ID is eligible for external dispatch or automatic retry.
 
 ## Inspect a local task
 
@@ -60,6 +95,8 @@ one exact attempt.
 
 | next | Host action |
 |-|-|
+| review | Inspect the local Git assignment and submit the private report. |
+| inspect | Check the local receipt and assess the findings. |
 | preview | Inspect the returned run ID with `preview`. Dispatch only within the approved scope. |
 | reconcile | Work is running. Check the original worker before cancelling. |
 | restore_profile | Supply the original profile before continuing. |
@@ -206,7 +243,7 @@ the current state. Resume never dispatches a worker. A provider rate limit
 leaves the run unverified. When available, the result includes HTTP 429 and
 the suggested retry delay in milliseconds. A new attempt requires a new run.
 
-This pilot tests worker transport and a fixed answer key. It does not load
+The synthetic pilot tests worker transport and a fixed answer key. It does not load
 or certify review skills. Before integrating a skill, inspect the full body,
 references, overrides and generated variants. Test its actual behavior against
 the workflow's expected inputs, permissions, outputs and failure cases.

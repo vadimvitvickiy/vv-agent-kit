@@ -29,6 +29,13 @@ Claude hooks and plugin commands are not active in this package. Existing
 - Include new files in the assigned scope even when no tracked diff appears.
   Stop when the requested scope is empty. Preserve staged-only and branch limits.
 
+## Local evidence when configured
+
+For a vvkit local run, use [the local review protocol](references/local-review.md).
+Review the assigned Git objects. Keep the report local and check citations before
+handing it to the coordinator. A checked citation can still describe a false alarm.
+Without a managed run, keep the normal review format.
+
 ## Severity is consequence, not confidence
 
 | Bucket | Meaning |

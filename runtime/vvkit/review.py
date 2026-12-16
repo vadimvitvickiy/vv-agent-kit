@@ -67,6 +67,9 @@ def connect(path):
         parent TEXT PRIMARY KEY, child TEXT UNIQUE NOT NULL, strategy TEXT NOT NULL)""")
     db.execute("""CREATE TABLE IF NOT EXISTS rate_limits (
         attempt TEXT PRIMARY KEY, retry_after_ms INTEGER)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS local_reviews (
+        run TEXT PRIMARY KEY, repo TEXT, base TEXT, head TEXT, paths TEXT, digest TEXT,
+        attempt TEXT UNIQUE, status TEXT, reason TEXT, receipt TEXT, findings INTEGER)""")
     return db
 
 

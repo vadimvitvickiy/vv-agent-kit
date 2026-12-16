@@ -31,7 +31,10 @@ Claude hooks and plugin commands are not active in this package. Existing
   ordered steps, examples and intermediate checks for workers needing stronger support.
   Keep acceptance criteria and authority identical. On a missed check, supply the
   specific gap before considering a different route.
-- The optional portable review pilot supports synthetic reviews only. Preserve
+- For local Git reviews, keep the review within the authorized environment.
+  Use `$vvkit-reviewing-code` with the assigned local run ID. Model adapters
+  accept only synthetic review fixtures.
+- For synthetic reviews, preserve
   manual operation when no runtime is configured. In the kit checkout, use
   `python3 -m runtime.vvkit coordinate RUN` to find the active attempt. Preview
   its brief and check the exact model before dispatch. A custom executable must

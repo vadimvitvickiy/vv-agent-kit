@@ -1,0 +1,179 @@
+"""Read-only local diff review. Only scope and evidence receipts enter SQLite."""
+import hashlib
+import json
+import os
+import re
+import subprocess
+import uuid
+from pathlib import Path
+
+from .profiles import unique
+
+
+def git(repo, *args):
+    # Ignore inherited repository and index overrides from the invoking host.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["GIT_NO_LAZY_FETCH"] = "1"
+    try:
+        return subprocess.check_output(
+            ["git", "--no-optional-locks", "--literal-pathspecs", "-c", "core.fsmonitor=false",
+             *args], cwd=repo, env=env, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ValueError("cannot read local review scope") from exc
+
+
+def revision(repo, name):
+    return git(repo, "rev-parse", "--verify", "--end-of-options",
+               name + "^{commit}").decode().strip()
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def snapshot(repo, base):
+    head = revision(repo, "HEAD")
+    target = ("--cached", head) if base is None else (base, head)
+    diff = ("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--no-color",
+            "--ignore-submodules=none", *target)
+    raw = git(repo, *diff, "--raw", "--no-abbrev", "-z", "--")
+    fields = raw.split(b"\0")[:-1]
+    if len(fields) % 2:
+        raise ValueError("incomplete Git diff")
+    blobs = {}
+    for metadata, path in zip(fields[::2], fields[1::2]):
+        before, after, old, new, kind = metadata.split()
+        if (kind not in (b"A", b"D", b"M") or b"160000" in (before[1:], after)
+                or path in blobs):
+            raise ValueError("unsupported or ambiguous change requires manual inspection")
+        blobs[path] = (old.decode(), new.decode())
+    identity = ["local-v1", repo, base, head, hashlib.sha256(raw).hexdigest()]
+    return head, fingerprint(identity), {os.fsdecode(k): v for k, v in blobs.items()}
+
+
+def changed_lines(repo, old_blob, new_blob):
+    # A Git pathspec may include descendants when a file becomes a directory.
+    # Compare immutable blob IDs instead, including for staged files.
+    if not int(old_blob, 16) or not int(new_blob, 16):
+        side, oid = ("old", old_blob) if int(old_blob, 16) else ("new", new_blob)
+        data = git(repo, "cat-file", "blob", oid)
+        if not data or b"\0" in data:
+            raise ValueError("binary or empty file requires manual inspection")
+        rows = data.removesuffix(b"\n").split(b"\n")
+        return {(side, i): row.decode() for i, row in enumerate(rows, 1)}
+    patch = git(repo, "diff", "--no-ext-diff", "--no-textconv", "--no-color",
+                "--unified=0", old_blob, new_blob, "--")
+    lines = {}
+    in_hunk = False
+    for row in patch.split(b"\n"):
+        if row.startswith(b"@@ "):
+            match = re.match(rb"@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", row)
+            if not match:
+                raise ValueError("unsupported diff format")
+            old, new = map(int, match.groups())
+            in_hunk = True
+        elif in_hunk and row[:1] in (b"+", b"-", b" "):
+            if row.startswith(b"-"):
+                lines["old", old] = row[1:].decode()
+            elif row.startswith(b"+"):
+                lines["new", new] = row[1:].decode()
+            old += not row.startswith(b"+")
+            new += not row.startswith(b"-")
+    if not lines:
+        raise ValueError("binary or metadata-only change requires manual inspection")
+    return lines
+
+
+def start(db, repo, base):
+    root = str(Path(repo).resolve())
+    if git(root, "rev-parse", "--show-toplevel").removesuffix(b"\n") != os.fsencode(root):
+        raise ValueError("--repo must be a worktree root")
+    base = revision(root, base) if base is not None else None
+    head, digest, blobs = snapshot(root, base)
+    if not blobs:
+        raise ValueError("empty or ambiguous review scope")
+    for pair in blobs.values():
+        changed_lines(root, *pair)
+    run = "local-" + uuid.uuid4().hex
+    with db:
+        db.execute("""INSERT INTO local_reviews
+            (run, repo, base, head, paths, digest, attempt, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')""",
+                   (run, root, base, head, json.dumps(list(blobs)), digest, uuid.uuid4().hex))
+    return status(db, run)
+
+
+def status(db, run):
+    row = db.execute("SELECT * FROM local_reviews WHERE run=?", (run,)).fetchone()
+    if row is None:
+        raise ValueError("unknown local review")
+    task = dict(row, schema=1, role="reviewer", scope="staged" if row["base"] is None else "committed")
+    task["paths"] = json.loads(row["paths"])
+    if task["status"] != "cancelled":
+        try:
+            current = snapshot(task["repo"], task["base"])[1]
+        except ValueError:
+            current = None
+        if task["digest"] != current:
+            task["status"] = "stale"
+    task["next"] = {"pending": "review", "checked": "inspect"}.get(task["status"], "stop")
+    return task
+
+
+def check(task, report):
+    reviewed = report["reviewed"]
+    if (not isinstance(reviewed, list) or not all(isinstance(p, str) for p in reviewed)
+            or sorted(reviewed) != sorted(task["paths"])):
+        return "coverage"
+    if not isinstance(report["findings"], list):
+        return "findings"
+    repo = task["repo"]
+    _, digest, blobs = snapshot(repo, task["base"])
+    if digest != task["digest"]:
+        raise ValueError("scope changed during review")
+    cache = {}
+    for item in report["findings"]:
+        if (not isinstance(item, dict) or set(item) != {"path", "side", "line", "quote", "issue"}
+                or item["path"] not in reviewed or item["side"] not in ("old", "new")
+                or type(item["line"]) is not int or not isinstance(item["quote"], str)
+                or not isinstance(item["issue"], str) or not item["issue"].strip()):
+            return "finding"
+        path = item["path"]
+        if path not in cache:
+            cache[path] = changed_lines(repo, *blobs[path])
+        if cache[path].get((item["side"], item["line"])) != item["quote"]:
+            return "citation"
+    return None
+
+
+def finish(db, run, data=None):
+    task = status(db, run)
+    if task["status"] != "pending":
+        raise ValueError("local review is no longer pending")
+    state, reason, receipt, count = "cancelled", None, None, None
+    if data is not None:
+        report = json.loads(data, object_pairs_hook=unique)
+        if (not isinstance(report, dict) or set(report) != {"digest", "attempt", "reviewed", "findings"}
+                or any(report[k] != task[k] for k in ("digest", "attempt"))):
+            raise ValueError("expected a report for this exact review attempt")
+        reason = check(task, report)
+        state = "failed" if reason else "checked"
+        receipt = fingerprint(report)
+        if isinstance(report["findings"], list):
+            count = len(report["findings"])
+    with db:
+        updated = db.execute("""UPDATE local_reviews SET status=?, reason=?, receipt=?, findings=?
+            WHERE run=? AND attempt=? AND digest=? AND status='pending'""",
+            (state, reason, receipt, count, run, task["attempt"], task["digest"]))
+        if updated.rowcount != 1:
+            raise ValueError("local review already closed")
+    return status(db, run)
+
+
+def check_receipt(db, run, data):
+    task = status(db, run)
+    if task["status"] != "checked":
+        raise ValueError("expected a current checked report")
+    if fingerprint(json.loads(data, object_pairs_hook=unique)) != task["receipt"]:
+        raise ValueError("report differs from checked evidence")
+    return task

@@ -1,0 +1,130 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+class LocalReviews(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name)
+        self.git("init", "-q")
+        self.name = "a*[x]\nfile"
+        self.path = self.repo / self.name
+        self.path.write_text("unchanged\nold\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "base")
+        self.path.write_text("unchanged\nnew\nsensitive text\n")
+        self.git("add", ".")
+        self.start = ["local-start", "--repo", tmp.name]
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-c", "core.fsmonitor=false",
+            "-c", "user.name=Test", "-c", "user.email=t@example.invalid",
+            "-c", "commit.gpgsign=false", *args], cwd=self.repo).strip()
+
+    def cli(self, *args, data="", code=0):
+        proc = subprocess.run([sys.executable, "-B", "-m", "runtime.vvkit", "--state",
+                               str(self.repo / ".git/review.sqlite"), *args],
+                              input=data, text=True, capture_output=True)
+        self.assertEqual(proc.returncode, code, proc.stderr)
+        if code == 2:
+            return proc.stderr
+        return json.loads(proc.stdout)
+
+    def report(self, task, **changes):
+        item = dict(path=self.name, side="new", line=2, quote="new", issue="Unexpected change")
+        item.update(changes)
+        return dict(attempt=task["attempt"], digest=task["digest"],
+                    reviewed=task["paths"], findings=[item])
+
+    def test_staged_only_and_restart(self):
+        task = self.cli(*self.start, "--staged")
+        self.assertEqual(task["paths"], [self.name])
+        self.path.write_text("working copy only")
+        report = self.report(task)
+        result = self.cli("local-submit", task["run"], data=json.dumps(report))
+        self.assertEqual((result["status"], result["next"]), ("checked", "inspect"))
+        self.assertEqual(self.cli("coordinate", task["run"]), result)
+        self.assertEqual(self.cli("resume", task["run"]), result)
+        self.cli("local-submit", task["run"], data=json.dumps(report), code=2)
+        self.assertNotIn(b"sensitive text", (self.repo / ".git/review.sqlite").read_bytes())
+        self.git("add", ".")
+        self.assertEqual(self.cli("coordinate", task["run"], code=1)["status"], "stale")
+
+    def test_wrong_path_side_line_quote_and_coverage(self):
+        for changes in ({"path": "../bad"}, {"line":1, "quote":"unchanged"},
+                        {"side":"old"}, {"line":True}, {"quote":"wrong"}, {"issue":" "}):
+            with self.subTest(changes=changes):
+                task = self.cli(*self.start, "--staged")
+                result = self.cli("local-submit", task["run"],
+                                  data=json.dumps(self.report(task, **changes)), code=1)
+                self.assertEqual(result["status"], "failed")
+        task = self.cli(*self.start, "--staged")
+        report = self.report(task)
+        report.update(reviewed=[], findings=[])
+        self.assertEqual(self.cli("local-submit", task["run"], data=json.dumps(report),
+                                  code=1)["status"], "failed")
+
+    def test_committed_only_and_deletion(self):
+        self.git("rm", "-qf", "--", self.name)
+        self.git("commit", "-qm", "delete")
+        task = self.cli(*self.start, "--base", "HEAD~1")
+        self.path.write_text("new")
+        self.git("add", ".")
+        report = self.report(task, side="old", quote="old")
+        self.assertEqual(self.cli("local-submit", task["run"],
+                                  data=json.dumps(report))["status"], "checked")
+        self.git("commit", "-qm", "restore")
+        self.assertEqual(self.cli("status", task["run"], code=1)["status"], "stale")
+
+    def test_no_external_dispatch_replay_or_late_submission(self):
+        task = self.cli(*self.start, "--staged")
+        run = task["run"]
+        self.cli("dispatch", run, "--allow-model", "openai/gpt-6-sol", code=2)
+        report = self.report(task)
+        self.cli("local-submit", run, data=json.dumps(dict(report, attempt="another")), code=2)
+        self.cli("local-submit", run, data=json.dumps(dict(report, digest="another")), code=2)
+        self.cli("local-submit", run, data='{"findings":[], "findings":[]}', code=2)
+        self.cli("cancel", run)
+        self.cli("local-submit", run, data=json.dumps(report), code=2)
+        self.assertEqual(self.cli("coordinate", run, code=1)["status"], "cancelled")
+
+    def test_no_findings_empty_scope_and_binary(self):
+        task = self.cli(*self.start, "--staged")
+        report = dict(self.report(task), findings=[])
+        self.assertEqual(self.cli("local-submit", task["run"],
+                                  data=json.dumps(report))["status"], "checked")
+        self.cli(*self.start, "--base", "HEAD", code=2)
+        self.path.write_bytes(b"binary\0data")
+        self.git("add", ".")
+        self.cli(*self.start, "--staged", code=2)
+
+    def test_receipt_rejects_modified_issue_with_valid_citation(self):
+        task = self.cli(*self.start, "--staged")
+        run = task["run"]
+        report = self.report(task)
+        self.cli("local-submit", run, data=json.dumps(report))
+        self.assertEqual(self.cli("local-check", run, data=json.dumps(report))["next"], "inspect")
+        report["findings"][0]["issue"] = "A different claim"
+        self.cli("local-check", run, data=json.dumps(report), code=2)
+
+    def test_directory_replacement_cannot_borrow_child_line(self):
+        self.path.unlink()
+        self.path.mkdir()
+        (self.path / "child").write_text("child contents\n")
+        self.git("add", "-A")
+        task = self.cli(*self.start, "--staged")
+        forged = self.report(task, line=1, quote="child contents")
+        self.assertEqual(self.cli("local-submit", task["run"], data=json.dumps(forged),
+                                  code=1)["reason"], "citation")
+
+    def test_inherited_git_variables_cannot_redirect_scope(self):
+        import os
+        from unittest.mock import patch
+        with patch.dict(os.environ, GIT_INDEX_FILE=str(self.repo / ".git/missing-index")):
+            task = self.cli(*self.start, "--staged")
+        self.assertEqual(self.cli("status", task["run"])["status"], "pending")

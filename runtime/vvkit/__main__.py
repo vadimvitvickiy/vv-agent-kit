@@ -1,20 +1,28 @@
 import argparse
 import json
 import sqlite3
+import sys
 from contextlib import closing
 from pathlib import Path
 
-from . import profiles, review, scope
+from . import local, profiles, review, scope
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run a synthetic weekly recurrence review")
+    parser = argparse.ArgumentParser(description="Review local Git changes or run a synthetic worker check")
     parser.add_argument("--state", default=".agents/state/vvkit.sqlite")
     parser.add_argument("--profiles", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
     inventory = commands.add_parser("scope")
     inventory.add_argument("--base", required=True)
     inventory.add_argument("--repo", default=".")
+    local_start = commands.add_parser("local-start")
+    local_start.add_argument("--repo", required=True)
+    target = local_start.add_mutually_exclusive_group(required=True)
+    target.add_argument("--base")
+    target.add_argument("--staged", action="store_true")
+    for name in ("local-submit", "local-check"):
+        commands.add_parser(name).add_argument("run")
     start = commands.add_parser("start")
     start.add_argument("--fixture", choices=review.FIXTURES, default="weekly")
     start.add_argument("--profile", default="offline")
@@ -36,7 +44,23 @@ def main():
         if args.profiles:
             routes.update(profiles.parse(args.profiles.read_text()))
         with closing(review.connect(args.state)) as db:
-            if args.command == "start":
+            if args.command == "local-start":
+                result = local.start(db, args.repo, args.base)
+            elif args.command == "local-check":
+                result = local.check_receipt(db, args.run, sys.stdin.read())
+            elif args.command == "local-submit":
+                result = local.finish(db, args.run, sys.stdin.read())
+            elif getattr(args, "run", "").startswith("local-"):
+                if args.command == "cancel":
+                    result = local.finish(db, args.run)
+                elif args.command in ("coordinate", "status", "resume"):
+                    result = local.status(db, args.run)
+                else:
+                    raise ValueError("local reviews cannot dispatch to workers")
+                if args.command == "coordinate":
+                    print(json.dumps(result))
+                    return int(result["next"] == "stop")
+            elif args.command == "start":
                 result = review.status(db, review.start(db, args.fixture, args.profile, routes))
             elif args.command == "correct":
                 result = review.status(db, review.correct(db, args.run, args.strategy, routes))
