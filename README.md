@@ -3,7 +3,7 @@
 [![validate](https://github.com/vadimvitvickiy/vv-agent-kit/actions/workflows/validate.yml/badge.svg)](https://github.com/vadimvitvickiy/vv-agent-kit/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-vvkit combines reusable development skills with a portable review workflow.
+vvkit combines reusable development skills with [resumable development tasks](runtime/README.md#resume-a-development-task) and portable reviews.
 Claude Code and Codex have native plugin packages. Other hosts can use the
 same local review process through JSON and a command line.
 

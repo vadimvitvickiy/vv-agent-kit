@@ -1,9 +1,44 @@
-# Portable review pilot
+# Portable development tasks and reviews
 
 Run from the agent-kit checkout with Python 3.9 or newer. A local review
 checks evidence against a real Git diff. External worker commands only handle
 the synthetic recurrence fixtures. Any coordinator with local access can
 continue by run ID and database location.
+
+## Resume a development task
+
+Keep a private SQLite ledger outside the project. Any local host with access
+to that ledger can recover the same task. The following examples use a
+checkout. Substitute the standalone launcher below when needed.
+
+Write a short project document with relevant architecture, constraints and
+decisions. Use a separate document for acceptance criteria. Each document
+must be nonempty UTF-8 text up to 64 KiB. Keep credentials out of these files
+and command arguments. The ledger and task JSON contain the full text.
+
+```sh
+kit() { python3 -m runtime.vvkit --state "$HOME/.vvkit/tasks.sqlite" "$@"; }
+kit project-save --name inbox --context project.md
+# Use the returned project identifier.
+kit task-start --project PROJECT_ID --objective "Save drafts" --criteria criteria.md
+# Use the returned run identifier. Each host can resume before acting.
+kit resume TASK_ID
+kit task-record TASK_ID --stage design --file design.md
+kit task-record TASK_ID --stage plan --file plan.md
+kit coordinate TASK_ID
+```
+
+Saving changed project context creates a new snapshot for future tasks.
+Existing tasks retain their original context and criteria even after source
+files change. Save the run ID when starting a task. Each start creates a
+distinct task. Replaying a recorded stage with identical text is safe.
+A different document for that stage or a skipped stage is rejected.
+
+The host owns the work. The runtime records supplied documents and reports
+the last recorded stage and next action. At `next=implement` the host can
+begin implementation. No worker runs automatically. Implementation tracking
+and review linkage remain separate work. Task records cannot establish
+verification or authorize execution.
 
 ## Run outside the checkout
 

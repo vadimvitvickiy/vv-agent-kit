@@ -74,6 +74,11 @@ def connect(path):
     db.execute("""CREATE TABLE IF NOT EXISTS local_decisions (
         run TEXT PRIMARY KEY, receipt TEXT NOT NULL, verdict TEXT NOT NULL,
         command_digest TEXT, verification TEXT)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS projects (
+        project TEXT PRIMARY KEY, name TEXT NOT NULL, context TEXT NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS tasks (
+        run TEXT PRIMARY KEY, project TEXT NOT NULL, objective TEXT NOT NULL,
+        criteria TEXT NOT NULL, criteria_sha256 TEXT NOT NULL, design TEXT, plan TEXT)""")
     return db
 
 

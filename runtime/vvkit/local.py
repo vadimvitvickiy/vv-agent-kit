@@ -8,7 +8,7 @@ import uuid
 from itertools import islice
 from pathlib import Path
 
-from . import checks, coordination
+from . import checks, coordination, tasks
 from .host import child_environment
 from .profiles import unique
 
@@ -32,17 +32,6 @@ def revision(repo, name):
 
 def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
-
-
-def read_criteria(path):
-    if path.is_symlink() or not path.is_file():
-        raise ValueError("expected a regular acceptance criteria file")
-    with path.open("rb") as stream:
-        data = stream.read(65537)
-    text = data.decode()
-    if len(data) > 65536 or b"\0" in data or not text.strip():
-        raise ValueError("expected nonempty UTF-8 criteria up to 64 KiB")
-    return text, hashlib.sha256(data).hexdigest()
 
 
 def snapshot(repo, base, criteria_sha256=None):
@@ -105,7 +94,7 @@ def start(db, repo, base, criteria=None):
     if git(root, "rev-parse", "--show-toplevel").removesuffix(b"\n") != os.fsencode(root):
         raise ValueError("--repo must be a worktree root")
     base = revision(root, base) if base is not None else None
-    criteria_sha256 = read_criteria(criteria)[1] if criteria is not None else None
+    criteria_sha256 = tasks.document(criteria)[1] if criteria is not None else None
     head, digest, blobs = snapshot(root, base, criteria_sha256)
     if not blobs:
         raise ValueError("empty or ambiguous review scope")
@@ -136,7 +125,7 @@ def status(db, run):
     path = task.pop("criteria_path")
     if path is not None and task["status"] != "cancelled":
         try:
-            actual = read_criteria(Path(path))[1]
+            actual = tasks.document(Path(path))[1]
         except (ValueError, OSError):
             actual = None
         if actual != task["criteria_sha256"]:

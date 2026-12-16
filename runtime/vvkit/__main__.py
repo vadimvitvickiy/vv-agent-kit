@@ -5,14 +5,25 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from . import briefs, host, local, profiles, review, scope
+from . import briefs, host, local, profiles, review, scope, tasks
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Review local Git changes or run a synthetic worker check")
+    parser = argparse.ArgumentParser(description="Coordinate local development tasks, Git reviews and synthetic checks")
     parser.add_argument("--state", default=".agents/state/vvkit.sqlite")
     parser.add_argument("--profiles", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
+    project = commands.add_parser("project-save", help="save a local project context snapshot")
+    project.add_argument("--name", required=True)
+    project.add_argument("--context", type=Path, required=True)
+    task = commands.add_parser("task-start", help="capture requirements against a project snapshot")
+    task.add_argument("--project", required=True)
+    task.add_argument("--objective", required=True)
+    task.add_argument("--criteria", type=Path, required=True)
+    record = commands.add_parser("task-record", help="record a completed design or plan")
+    record.add_argument("run")
+    record.add_argument("--stage", choices=("design", "plan"), required=True)
+    record.add_argument("--file", type=Path, required=True)
     commands.add_parser("routes", help="inspect worker profiles without starting a review")
     guide = commands.add_parser("guide", help="list or read portable workflow guidance")
     guide.add_argument("name", nargs="?")
@@ -73,12 +84,23 @@ def main():
             print(json.dumps(host.routes(routes)))
             return 0
         with closing(review.connect(args.state)) as db:
-            if args.command == "local-start":
+            if args.command == "project-save":
+                print(json.dumps(tasks.save_project(db, args.name, args.context)))
+                return 0
+            if args.command == "task-start":
+                result = tasks.start(db, args.project, args.objective, args.criteria)
+            elif args.command == "task-record":
+                result = tasks.record(db, args.run, args.stage, args.file)
+            elif getattr(args, "run", "").startswith("task-"):
+                if args.command not in ("resume", "coordinate", "status"):
+                    raise ValueError("development tasks cannot use review actions")
+                result = tasks.status(db, args.run)
+            elif args.command == "local-start":
                 result = local.start(db, args.repo, args.base, args.criteria)
             elif args.command == "local-brief":
                 result = briefs.local_brief(local.status(db, args.run), args.guidance)
                 if args.criteria is not None:
-                    content, digest = local.read_criteria(args.criteria)
+                    content, digest = tasks.document(args.criteria)
                     if digest != result.get("criteria_sha256"):
                         raise ValueError("criteria differ from this assignment")
                     result["criteria"] = content

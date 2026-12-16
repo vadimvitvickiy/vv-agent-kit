@@ -22,6 +22,49 @@ class PortableArchive(unittest.TestCase):
         self.builder = [sys.executable, "-I", "-S", ROOT / "scripts/build-runtime.py"]
         subprocess.run([*self.builder, self.archive], cwd=self.directory, check=True)
 
+    def test_development_task_survives_host_and_document_changes(self):
+        state = self.directory / "tasks.sqlite"
+        source = [sys.executable, "-B", "-m", "runtime.vvkit"]
+        archive = [sys.executable, "-I", "-S", self.archive]
+
+        def call(*args, launcher=archive, expected=0):
+            result = subprocess.run([*launcher, "--state", state, *args], capture_output=True,
+                                    cwd=ROOT if launcher == source else self.directory)
+            self.assertEqual(result.returncode, expected, result.stderr)
+            if expected == 0:
+                return json.loads(result.stdout)
+
+        doc = self.directory / "input.md"
+        doc.write_text("Use local persistence")
+        save = ["project-save", "--name", "Inbox", "--context", doc]
+        project = call(*save, launcher=source)["project"]
+        self.assertEqual(call(*save)["project"], project)
+        doc.write_text("Recover after restart")
+        self.assertNotEqual(call(*save)["project"], project)
+        start = ["task-start", "--objective", "Save drafts", "--criteria", doc, "--project"]
+        call(*start, "unknown", expected=2)
+        task = call(*start, project)
+        run = task["run"]
+        self.assertEqual(task["next"], "design")
+        record = ["task-record", run, "--file", doc, "--stage"]
+        call(*record, "plan", expected=2)
+        doc.write_text("Store drafts in SQLite")
+        design = call(*record, "design")
+        self.assertEqual(design["next"], "plan")
+        self.assertEqual(call(*record, "design"), design)
+        doc.write_text("Add store and wire editor")
+        call(*record, "design", expected=2)
+        planned = call(*record, "plan")
+        doc.unlink()
+        call("dispatch", run, expected=2)
+        self.assertEqual(call("resume", run, launcher=source), planned)
+        self.assertEqual(call("coordinate", run), planned)
+        self.assertEqual(planned["context"], "Use local persistence")
+        self.assertEqual(planned["criteria"], "Recover after restart")
+        self.assertEqual(planned["design"], "Store drafts in SQLite")
+        self.assertEqual(planned["plan"], "Add store and wire editor")
+        self.assertEqual(planned["next"], "implement")
+
     def test_offline_coordination_does_not_depend_on_provider_modules(self):
         minimal = self.directory / "without-workers.pyz"
         clients = {"chat", "codex", "deepseek", "external", "harness", "opencode", "process"}
