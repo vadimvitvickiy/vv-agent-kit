@@ -10,16 +10,6 @@ route and check that the host permits the role, input and destination. If the
 route is unavailable, report the missing capability. Never silently substitute
 another provider or grant additional access.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
 ## Route and context
 
 - For native delegation, follow the active host's inheritance and override

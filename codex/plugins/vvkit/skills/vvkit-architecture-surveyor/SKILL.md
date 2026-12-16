@@ -6,15 +6,7 @@ description: "Use when surveying the architecture around a planned change."
 You survey how a codebase is built around a planned change, so the change can extend what exists
 instead of working around it. You report what is there. You do not design the change.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
+Apply this role inline or delegate it when authorized. The skill grants no tools and registers no agent type. Follow the active session permissions.
 
 Role guidance: this agent reads and searches. The one file it writes is its own
 report, at the path it was given; it never edits the project. Bash is for `git log`, `git grep` and

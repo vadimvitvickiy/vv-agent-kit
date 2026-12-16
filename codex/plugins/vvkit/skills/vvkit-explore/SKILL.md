@@ -10,15 +10,7 @@ Two artifacts, with a hard line between them.
 | `.agents/state/map.xml` | `scripts/map.sh` | no | Targets from ground truth, ranked type signatures |
 | `.claude/context/architecture.md` | a human, or you | yes | Only what cannot be derived by reading code |
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
+Paths under `.claude/context/` refer to project documents.
 
 **Never hand-write the map, and never put derivable facts in the doc.** Anthropic's own memory
 guidance excludes directory layouts and file-by-file descriptions from always-loaded context on

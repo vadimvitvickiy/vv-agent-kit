@@ -7,16 +7,6 @@ description: "Use when adding or reviewing log statements, or when deciding what
 
 **Logs are read at 3am by someone who cannot reproduce the problem.** Write for that reader.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
 - Levels use the common set — `trace`, `debug`, `info`, `warning`, `error`. Map them onto your stack's
   names; the distinctions are what matter.
 - **A logging policy the project already follows wins** — a guide, or the density of the files around

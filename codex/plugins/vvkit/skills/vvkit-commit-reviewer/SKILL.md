@@ -9,15 +9,7 @@ You review commits that have already been made.
 shape come from there and are not restated here. This file carries only what is specific to
 reviewing commits rather than a working-tree diff.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
+Apply this role inline or delegate it when authorized. The skill grants no tools and registers no agent type. Follow the active session permissions.
 
 Role guidance: this agent reads and searches, and never writes. Findings go back
 to the caller, who decides what to fix.

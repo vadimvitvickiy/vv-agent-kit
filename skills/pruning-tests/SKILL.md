@@ -5,10 +5,10 @@ description: Use when auditing a test suite for low-value tests, or when deletin
 
 # Pruning tests
 
-**Report first, edit second, prove every batch.** A deleted test changes what the suite protects.
+**Preserve the behavior each removed test protected.** Establish the remaining evidence before pruning.
 
-- The candidate list goes to the person before any test is edited — "clean it up" asks for the list,
-  not permission to skip it.
+- For an audit, report candidates and leave the suite unchanged. When edits
+  are already authorized, apply only the supported changes within scope.
 - The pruner does not grade itself: the proof is numbers, or a separate reviewer.
 - What makes a test low-value is decided in `vvkit:writing-tests`. This skill covers removing it
   without losing protection.
@@ -21,7 +21,7 @@ description: Use when auditing a test suite for low-value tests, or when deletin
 2. **Read and mark each test by its assertions, not its name** — one named for clearing a window
    asserted it was *not* cleared. Read the production owner, callers and history (did a bug fix add
    it?).
-3. **Report and stop**, as one table:
+3. **Record the candidates** with the evidence for each decision.
 
    | Test | Mark | Bug it claims to catch | Proof that remains | Seam freed |
    |-|-|-|-|-|
@@ -44,8 +44,8 @@ description: Use when auditing a test suite for low-value tests, or when deletin
   naming the control the shared one lacks, or merge copies. The third copy gets promoted.
 - **Duplicated production code behind a cluster of tests:** extract it and test it once.
 - **Never weaken a test** to improve the deletion count. One coherent batch per change.
-- **A whole subsystem** splits by production owner: one read-only agent marks each area, then one pass
-  across the marks looks for a redundant layer.
+- For a whole subsystem, group evidence by production owner and look for
+  redundant layers across groups. Use independent readers only when authorized.
 
 ## Prove the prune
 

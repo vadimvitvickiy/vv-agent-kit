@@ -8,15 +8,7 @@ Describe the current branch as a pull request, and open the creation page for th
 **REQUIRED BACKGROUND:** `$vvkit-committing-changes` — the title rules and the four parts of a
 description live there and are not restated here.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
+Respect existing user authorization and active session limits. Request confirmation only for unresolved scope or required approvals.
 
 This needs the `gh` CLI, authenticated. If it is missing, write the title and description into the
 reply instead and say why.

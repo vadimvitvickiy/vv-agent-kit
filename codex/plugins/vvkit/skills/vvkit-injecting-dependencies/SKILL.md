@@ -8,16 +8,6 @@ description: "Use when writing a constructor or initialiser, when a type needs a
 **A complex collaborator is a required parameter.** Services, engines, controllers, coordinators,
 repositories, clients — whoever configures the object supplies them, not the object itself.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
 - Defaults are for simple leaves: a scheduler, a clock, a timer source, a formatter — no
   dependencies of their own, and the default is the answer rather than a guess.
 

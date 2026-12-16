@@ -8,16 +8,6 @@ description: "Use when a change is expected to span multiple files or modules, o
 **One writer per workspace.** Use independent readers when they improve coverage.
 Keep decisions with the coordinator.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
 ## Route by capability
 
 - Start inline. Delegate only within the user's authorization and host permissions.

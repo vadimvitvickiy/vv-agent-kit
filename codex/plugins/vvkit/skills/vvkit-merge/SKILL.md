@@ -6,15 +6,7 @@ description: "Use when explicitly asked to merge a finished branch and clean up 
 Finish a branch: commit what is staged, bring the base into it, verify the result, merge it into
 the base, and clean up. Plain git throughout, in a linked worktree or in the main checkout.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
+Respect existing user authorization and active session limits. Request confirmation only for unresolved scope or required approvals.
 
 **REQUIRED BACKGROUND:** `$vvkit-committing-changes` for the commit message and the rules for
 integrating a finished branch, and `$vvkit-resolving-conflicts` for step 2. Typing this command is

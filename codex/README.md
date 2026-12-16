@@ -75,6 +75,10 @@ codex plugin marketplace add /absolute/path/to/vv-agent-kit
 
 ## Runtime adaptations
 
+Core skills share the portable instructions. The builder adds short notes only
+where agent roles, project document locations or approval boundaries need
+clarification. The separately versioned Swift package retains its own guidance.
+
 - Claude command workflows become named skills. Explicit-only commands preserve
   that setting in `agents/openai.yaml`. The disabled worktree command is excluded;
   ordinary Git worktree operations remain available when requested.

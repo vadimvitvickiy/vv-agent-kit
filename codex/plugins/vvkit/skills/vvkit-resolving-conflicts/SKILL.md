@@ -9,16 +9,6 @@ description: "Use when a merge, rebase or cherry-pick stops on a conflict, or wh
 halves, produces code neither author wrote. Work out what each side meant, and write code that does
 both.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
 The hard case is a refactor on one side: it causes the hardest conflicts, and also breaks code git
 merges without a word.
 

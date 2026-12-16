@@ -9,15 +9,7 @@ description: "Use when starting work in an unfamiliar repository, when locating 
 snapshot decaying since it was written. The evidence for repo maps is thin; the well-attested failure
 is a stale map pointing confidently at code that moved. A map is a hint, never the truth.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
+Paths under `.claude/context/` refer to project documents.
 
 ## Two artifacts, one hard line
 
@@ -43,11 +35,10 @@ drifts.
 
 | Situation | Approach |
 |-|-|
-| One to three lookups, target known | Search directly. A subagent's startup exceeds the task |
-| Open-ended sweep across many files or naming conventions | A read-only subagent — see `$vvkit-delegating-work` |
-| "Where is X?" and unsure what X is called | A subagent. A missed file costs more than the tokens saved |
-| You already know the file | Read it. Do not search first |
-| How the codebase already solves this kind of problem | `$vvkit-architecture-surveyor` |
+| Known file or symbol | Read the file or search for the symbol directly |
+| Broad sweep across modules | Start with representative files. Use an authorized read-only worker if it improves coverage |
+| Unfamiliar naming | Search callers, examples and related terms before narrowing the scope |
+| How the codebase solves a similar problem | Apply `$vvkit-architecture-surveyor` inline or follow `$vvkit-delegating-work` for authorized delegation |
 
 On anything large, locate the section before reading it whole.
 
@@ -58,7 +49,7 @@ On anything large, locate the section before reading it whole.
 | When did this string, flag or symbol appear or disappear? | `git log -S'<text>' --oneline` |
 | How did this function change over time? | `git log -L :<function>:<file>` |
 | Who last touched this line, in what change? | `git blame -w -C <file>` |
-| Which change first broke this? | `git bisect run <predicate>` |
+| Which change first broke this? | Use `git bisect run <predicate>` only in an authorized isolated worktree |
 
 - **Blame names the last toucher, not the author of the logic.** A reformat resets it; `-w` ignores
   whitespace, `-C` follows code moved between files.
@@ -69,12 +60,9 @@ On anything large, locate the section before reading it whole.
 
 ## When a map or doc contradicts the code
 
-**The code wins.** Fix the artifact in the same change:
-
-- A wrong generated map: regenerate it, never edit it.
-- A wrong architecture note: correct it, and say so in the summary.
-
-Working around a wrong doc silently leaves it wrong for the next reader.
+Report the discrepancy. Distinguish current behavior from the intended
+contract. In a read-only survey leave files unchanged. When a correction is
+in scope, regenerate derived maps and edit human-maintained notes directly.
 
 ## Verify before you assert
 
@@ -82,7 +70,7 @@ Before writing a convention into a document others will trust:
 
 | Claim | Check |
 |-|-|
-| A library is banned or required | Grep for its import |
+| A library is banned or required | Check written policy or enforcement. Imports alone only show usage |
 | A component has shape X | Compare against the project's scaffold, or the newest examples |
 | A marker or prefix convention holds | Grep for it; count occurrences |
 | A command builds or tests the project | Run it |

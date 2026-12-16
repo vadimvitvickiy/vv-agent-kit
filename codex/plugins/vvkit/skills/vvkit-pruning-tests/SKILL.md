@@ -5,20 +5,12 @@ description: "Use when auditing a test suite for low-value tests, or when deleti
 
 # Pruning tests
 
-**Report first, edit second, prove every batch.** A deleted test changes what the suite protects.
+**Preserve the behavior each removed test protected.** Establish the remaining evidence before pruning.
 
-## Codex runtime
+Respect existing user authorization and active session limits. Request confirmation only for unresolved scope or required approvals.
 
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
-- The candidate list goes to the person before any test is edited — "clean it up" asks for the list,
-  not permission to skip it.
+- For an audit, report candidates and leave the suite unchanged. When edits
+  are already authorized, apply only the supported changes within scope.
 - The pruner does not grade itself: the proof is numbers, or a separate reviewer.
 - What makes a test low-value is decided in `$vvkit-writing-tests`. This skill covers removing it
   without losing protection.
@@ -31,7 +23,7 @@ Claude hooks and plugin commands are not active in this package. Existing
 2. **Read and mark each test by its assertions, not its name** — one named for clearing a window
    asserted it was *not* cleared. Read the production owner, callers and history (did a bug fix add
    it?).
-3. **Report and stop**, as one table:
+3. **Record the candidates** with the evidence for each decision.
 
    | Test | Mark | Bug it claims to catch | Proof that remains | Seam freed |
    |-|-|-|-|-|
@@ -54,8 +46,8 @@ Claude hooks and plugin commands are not active in this package. Existing
   naming the control the shared one lacks, or merge copies. The third copy gets promoted.
 - **Duplicated production code behind a cluster of tests:** extract it and test it once.
 - **Never weaken a test** to improve the deletion count. One coherent batch per change.
-- **A whole subsystem** splits by production owner: one read-only agent marks each area, then one pass
-  across the marks looks for a redundant layer.
+- For a whole subsystem, group evidence by production owner and look for
+  redundant layers across groups. Use independent readers only when authorized.
 
 ## Prove the prune
 

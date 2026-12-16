@@ -8,16 +8,6 @@ description: "Use when writing or reviewing comments and doc comments, or when a
 **The default is no comment.** Names and structure carry the meaning; a comment is for what they
 provably cannot. Where the project has a convention, follow the project.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
 ## The one test
 
 - A comment answers **why**, and the why is not obvious from the code beside it.

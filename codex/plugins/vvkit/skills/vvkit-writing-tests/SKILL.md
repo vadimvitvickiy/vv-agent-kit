@@ -10,16 +10,6 @@ cannot name the bug it catches.** Both halves bind. Green proves nothing broke, 
 runs. Volume is the opposite failure: dozens of tests restating the code, each making the next
 refactor dearer.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
 ## Before writing a test
 
 Answer all three, or do not write it:

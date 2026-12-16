@@ -9,16 +9,6 @@ description: "Use when a test fails, a bug is reported, or observed behavior doe
 value and why, do not change anything. This skill owns *do I know why*; `$vvkit-verifying-changes`
 owns *did I run it*.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
 ## Reproduce before theorizing
 
 - Get a deterministic reproduction at the smallest scope that still fails — one test, one input, one

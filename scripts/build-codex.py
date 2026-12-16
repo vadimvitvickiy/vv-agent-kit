@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'codex/plugins'
 OVERRIDES = ROOT / 'codex/overrides'
 
-ADAPTATION = '''## Codex runtime
+SWIFT_ADAPTATION = '''## Codex runtime
 
 Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
 skills are role instructions, not registered agent types or enforced tool allowlists.
@@ -23,6 +23,22 @@ Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
 
 '''
+
+
+def runtime_notes(source, name, body):
+    if name.startswith('vvkit-swift-'):
+        return SWIFT_ADAPTATION
+    notes = []
+    if source.parent == ROOT / 'agents':
+        notes.append('Apply this role inline or delegate it when authorized. The skill grants '
+                     'no tools and registers no agent type. Follow the active session permissions.')
+    if '.claude/context/' in body:
+        notes.append('Paths under `.claude/context/` refer to project documents.')
+    if name in ('vvkit-committing-changes', 'vvkit-pruning-tests', 'vvkit-merge', 'vvkit-open-pr',
+                'vvkit-rebase'):
+        notes.append('Respect existing user authorization and active session limits. '
+                     'Request confirmation only for unresolved scope or required approvals.')
+    return ('\n\n'.join(notes) + '\n\n') if notes else ''
 
 
 def translate(text):
@@ -69,8 +85,9 @@ def emit(source, plugin, name):
     split = body.find('\n\n', body.find('\n') + 1)
     if split == -1:
         split = len(body)
-    if origin == source:
-        body = body[:split] + '\n\n' + ADAPTATION + body[split:].lstrip()
+    notes = runtime_notes(source, name, body) if origin == source else ''
+    if notes:
+        body = body[:split] + '\n\n' + notes + body[split:].lstrip()
     entry.write_text('---\nname: ' + name + '\ndescription: ' + json.dumps(translate(description)) + '\n---\n\n' + body)
     for file in target.rglob('*.md'):
         if file != entry:

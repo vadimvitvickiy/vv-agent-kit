@@ -8,16 +8,6 @@ description: "Use when deciding what to build, run, or test after a change, and 
 **Evidence before assertions.** Check the actual result and the inputs it covers
 before claiming completion. Distinguish a resumed run from work you ran yourself.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
 ## Evidence ownership
 
 - In a managed run, use the current run ID, input digest, attempt and verifier

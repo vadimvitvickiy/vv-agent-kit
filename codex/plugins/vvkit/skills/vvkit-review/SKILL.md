@@ -7,16 +7,6 @@ Review changed code and report findings.
 
 Apply `$vvkit-reviewing-code` to the requested scope.
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
-
 For an assigned local run, follow the local review protocol in
 `$vvkit-reviewing-code` and return the output for the assigned role.
 The manual procedure below applies only without a managed run.

@@ -7,15 +7,7 @@ description: "Use when writing a commit message, opening a pull request, titling
 
 **The diff shows what changed. Everything you write is for the why.**
 
-## Codex runtime
-
-Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
-skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
-Claude hooks and plugin commands are not active in this package. Existing
-`.claude/context/` paths refer to project documents, not Codex configuration.
+Respect existing user authorization and active session limits. Request confirmation only for unresolved scope or required approvals.
 
 ## Ground rules
 
