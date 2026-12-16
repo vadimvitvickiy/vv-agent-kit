@@ -5,26 +5,21 @@ description: Use when reading a diff or pull request for defects, when acting as
 
 # Reviewing code
 
-**A review exists to catch what the author could not see.** Not to show diligence or produce a list.
-What you bring is that you do not share the author's assumptions.
+**Identify consequential defects in the assigned changes.** Support each
+finding with a reachable scenario and a precise location. Keep review and
+implementation separate.
 
-## Ground rules
+## Review boundary
 
-- **The reviewer does not fix.** A review carrying a patch gets read as a patch, and its findings are
-  never read. Enforce with read-only tools where possible — `vvkit-swift:swift-reviewer` sets `tools`
-  for this reason.
-- **Scope is the diff.** Read whatever context you need; report only on touched lines. Pre-existing
-  problems bury this change's findings. **Exception:** the diff makes an existing defect reachable —
-  a dead path now called, an input no longer validated upstream.
-- Include new files in the assigned scope even when no tracked diff appears.
-  Stop when the requested scope is empty. Preserve staged-only and branch limits.
-
-## Local evidence when configured
-
-For a vvkit local run, use [the local review protocol](references/local-review.md).
-Review the assigned Git objects. Keep the report local and check citations before
-handing it to the coordinator. A checked citation can still describe a false alarm.
-Without a managed run, keep the normal review format.
+- Respect the requested range, paths and staged-only limits. Include new
+  files within scope. Stop on an empty scope. Inspect enough surrounding
+  code to understand effects on existing behavior.
+- Keep project files unchanged. Use read-only access where the host can
+  enforce it. A role description alone cannot restrict tools.
+- For a managed local run, use [the local review protocol](references/local-review.md).
+  Return the required JSON to the coordinator. Skip the manual output format
+  and leave the verdict to the coordinator.
+- For manual reviews, follow the requested format or use the default below.
 
 ## Severity is consequence, not confidence
 
@@ -41,9 +36,8 @@ Mixed with taste, the reader calibrates on the weakest item and skims the Critic
 
 - Cite `file:line`. A finding without a location gets skipped, however right.
 - State **what input or state produces what wrong result**. No breaking input means a preference —
-  Optional. "Add tests" or "add docs" counts only when it names the uncovered behavior.
-- Two sentences: what breaks and when, then the smallest fix in words, not a patch. Longer only when
-  the evidence needs it; never drop a real finding to stay short.
+  Optional. Identify the uncovered behavior behind a request for tests or documentation.
+- Include the smallest useful correction in words where the cause is clear.
 
 ## What to hunt first
 
@@ -73,64 +67,27 @@ Convention after, and only where established — `vvkit:writing-comments` for ov
 
 ## Review against the requirements
 
-- A plan, design or ticket is input. Check everything it asks for is present; flag every deviation for
-  the author to confirm. A problem in the plan itself: say so.
-- Where the design is silent, judge by what a reasonable user would expect, graded by effect.
-- Before the verdict, list each behavior you set aside as outside the requirements, one line with the
-  reason. The author rules on each.
+Compare the result with the user's requirements and applicable design.
+Distinguish defects introduced or exposed by the change from unrelated
+pre-existing issues. Surface material ambiguities and anything you could
+not verify. A clean review is a valid result.
 
-## Finding nothing is a result
+## Manual output
 
-- Say so plainly. Manufactured findings teach the author to skim, and the next Critical gets skimmed.
-- Do not imply a check that never ran. A PR description is context, not proof; a limit on what you
-  could verify gets one sentence.
-
-## Output shape
-
-```
-## Critical
-- path/to/File.ext:42 — what breaks, and under what conditions
-
-## Important
-- path/to/Other.ext:17 — what breaks, and under what conditions
-
-## Minor
-- ...
-
-## Optional
-- ...
-```
-
-- Then which findings block, and a verdict: ready, not ready, or ready with named fixes.
-- That is the whole review: it opens on the first finding — no introduction, praise, recap, checklist
-  or closing summary. Empty buckets are left out; Optional holds at most two. A clean diff gets one
-  line saying so, then the verdict.
-- **On a re-review, update the earlier findings rather than restating them.** A finding fixed or
-  rebutted stays closed without new evidence.
+Lead with findings ordered by consequence. Cite the changed line, explain
+what breaks and when, and indicate which issues block acceptance. If no
+defect is supported, say so. Report meaningful coverage gaps and the
+verdict when requested. Update resolved findings on re-review.
 
 ## Asking for a review
 
-Request one after substantial work, and always before merging to the default branch. Give the
-reviewer what it cannot infer, and none of your reasoning:
-
-- **What was built** and **what it should do** — the plan, design or ticket.
-- **The exact range**: from the start commit or `git merge-base <base> HEAD` to `HEAD`. Never
-  `HEAD~1` for multi-commit work.
-- **Read-only.** `git show`, `git diff`, `git log`; never move `HEAD` or touch the working tree.
-- **No sub-reviewers.** One seat; a diff too large for one pass is reviewed in passes, and says so.
-
-Then fix Critical at once, Important before moving on, and record Minor.
+Use an independent reader when useful and permitted. Give the objective,
+exact range, access boundaries and evidence requirements. For multi-commit
+work, include the whole assigned range. Respect any required review gates.
+If performing your own review, identify it as a self-review.
 
 ## When you are the author
 
-A finding is a claim, and gets the same scrutiny as any claim.
-
-- **Clarify every unclear item before implementing any** — items are often related.
-- **Check each against the code.** Does it break behavior? Does the current form exist for a reason —
-  a platform floor, a compatibility constraint, a decision the human made?
-- **Grep before building it "properly".** An unused path gets deleted, not completed.
-- **Push back with evidence** — a test, a call site, a constraint. Wrong pushback: say what you
-  checked, and fix it.
-- **One item at a time, tested each**, blocking first.
-- **A conflict with the human's earlier decision goes to the human.**
-- Acknowledge with the change — "Fixed: the nil path at `Parser.swift:88`" — not "Great catch!".
+Validate feedback against the code, tests and user decisions. Resolve
+blocking defects first. Clarify material uncertainties before changing
+dependent behavior. When a claim is wrong, explain the counterevidence.

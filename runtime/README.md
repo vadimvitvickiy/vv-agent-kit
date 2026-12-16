@@ -114,6 +114,27 @@ the selected index make earlier evidence stale. A failed submission closes the
 attempt. Start a new review after correcting it. Use `cancel RUN` to stop pending
 work. No local review ID is eligible for external dispatch or automatic retry.
 
+## Compare two reports when an independent review is useful
+
+This step is optional. Start two local runs on the same snapshot, keep the
+assignments independent and submit each report on its own run. Before either
+decision, pass the two original report objects as a JSON array in run order.
+
+```sh
+python3 -m runtime.vvkit local-compare LEFT_RUN RIGHT_RUN < reports.json
+```
+
+The command checks both receipts and returns groups of zero-based finding
+indices. Each group shares the exact path, side, line and quote. An empty
+side identifies a citation unique to one report. `same_text` compares the
+issue strings including duplicate counts. Review the originals to understand
+the claims. Different wording can describe the same defect. Two identical
+reports can share the same mistake.
+
+The comparison launches no workers, records no verdict and returns no issue
+text. Both runs remain at `inspect`. Distinct attempts alone cannot establish
+reviewer independence. The coordinator must assess the evidence on each run.
+
 ## Decide and verify a local review
 
 A coordinator first inspects the exact checked report. Record that assessment

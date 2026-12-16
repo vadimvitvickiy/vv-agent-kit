@@ -62,7 +62,6 @@ def emit(source, plugin, name):
             'vvkit-merge': 'Use when explicitly asked to merge a finished branch and clean up its worktree.',
             'vvkit-open-pr': 'Use when explicitly asked to prepare and open a pull request.',
             'vvkit-rebase': 'Use when explicitly asked to rebase the current branch.',
-            'vvkit-review': 'Use when reviewing the local diff or a branch against the kit standards.',
         }
         description = descriptions[name]
     body = translate(body.lstrip())

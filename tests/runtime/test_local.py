@@ -92,6 +92,58 @@ class LocalReviews(unittest.TestCase):
         self.cli("local-lines", run, "--file", "0", code=2)
         self.cli("local-brief", run, code=2)
 
+    def test_compare_preserves_disagreement_and_duplicate_claims_without_deciding(self):
+        left, right = [self.cli(*self.start, "--staged") for _ in range(2)]
+        one = self.report(left)
+        two = self.report(right, issue="Different cause")
+        one["findings"].append(dict(one["findings"][0]))
+        two["findings"].append(self.report(right, side="old", quote="old")["findings"][0])
+        for task, report in [(left, one), (right, two)]:
+            self.cli("local-submit", task["run"], data=json.dumps(report))
+        command = ["local-compare", left["run"], right["run"]]
+        result = self.cli(*command, data=json.dumps([one, two]))
+        self.assertEqual(result["groups"], [
+            dict(left=[0, 1], right=[0], same_text=False),
+            dict(left=[], right=[1], same_text=False)])
+        self.assertEqual(result["decision"]["kind"], "judge")
+        self.assertNotIn("Different cause", json.dumps(result))
+        self.assertNotIn("quote", json.dumps(result))
+        for task in (left, right):
+            self.assertEqual(self.cli("coordinate", task["run"])["next"], "inspect")
+        self.cli(*command, data=json.dumps([two, one]), code=2)
+        two["findings"][0]["issue"] = "mutated"
+        self.cli(*command, data=json.dumps([one, two]), code=2)
+        self.cli("local-compare", left["run"], left["run"], data=json.dumps([one, one]), code=2)
+
+    def test_identical_reports_do_not_grant_approval_and_stale_pairs_stop(self):
+        tasks = [self.cli(*self.start, "--staged") for _ in range(2)]
+        reports = [self.report(task) for task in tasks]
+        for task, report in zip(tasks, reports):
+            self.cli("local-submit", task["run"], data=json.dumps(report))
+        command = ["local-compare", *(task["run"] for task in tasks)]
+        result = self.cli(*command, data=json.dumps(reports))
+        self.assertEqual(result["groups"], [dict(left=[0], right=[0], same_text=True)])
+        self.assertEqual(result["next"], "inspect")
+        self.path.write_text("changed")
+        self.git("add", ".")
+        self.cli(*command, data=json.dumps(reports), code=2)
+
+    def test_compare_rejects_current_but_different_snapshots_and_decided_runs(self):
+        self.git("commit", "-qm", "change")
+        self.path.write_text("next change")
+        self.git("add", ".")
+        tasks = [self.cli(*self.start, *target) for target in
+                 [("--base", "HEAD~1"), ("--staged",), ("--staged",)]]
+        reports = [dict(self.report(task), findings=[]) for task in tasks]
+        for task, report in zip(tasks, reports):
+            self.cli("local-submit", task["run"], data=json.dumps(report))
+        self.cli("local-compare", tasks[0]["run"], tasks[1]["run"],
+                 data=json.dumps(reports[:2]), code=2)
+        command = ["local-compare", tasks[1]["run"], tasks[2]["run"]]
+        self.assertEqual(self.cli(*command, data=json.dumps(reports[1:]))["groups"], [])
+        self.cli("local-decide", tasks[1]["run"], "--verdict", "approve", data=json.dumps(reports[1]))
+        self.cli(*command, data=json.dumps(reports[1:]), code=2)
+
     def test_staged_only_and_restart(self):
         task = self.cli(*self.start, "--staged")
         self.assertEqual(task["paths"], [self.name])

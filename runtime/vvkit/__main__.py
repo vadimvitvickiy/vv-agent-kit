@@ -29,6 +29,9 @@ def main():
     lines.add_argument("run")
     lines.add_argument("--file", type=int, required=True)
     lines.add_argument("--offset", type=int, default=0)
+    compare = commands.add_parser("local-compare", help="compare two checked reports without deciding")
+    compare.add_argument("left")
+    compare.add_argument("right")
     for name in ("local-submit", "local-check"):
         commands.add_parser(name).add_argument("run")
     decision = commands.add_parser("local-decide")
@@ -67,6 +70,9 @@ def main():
                 result = briefs.local_brief(local.status(db, args.run), args.guidance)
             elif args.command == "local-lines":
                 print(json.dumps(local.lines(db, args.run, args.file, args.offset)))
+                return 0
+            elif args.command == "local-compare":
+                print(json.dumps(local.compare(db, args.left, args.right, sys.stdin.read())))
                 return 0
             elif args.command == "local-decide":
                 result = local.decide(db, args.run, sys.stdin.read(), args.verdict)

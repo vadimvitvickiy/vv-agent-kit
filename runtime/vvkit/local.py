@@ -187,13 +187,43 @@ def finish(db, run, data=None):
 
 
 def check_receipt(db, run, data):
+    return _checked_report(db, run, json.loads(data, object_pairs_hook=unique))
+
+
+def _checked_report(db, run, report):
     task = status(db, run)
     if (task["status"] in ("stale", "cancelled")
             or (task["status"] != "checked" and not task["verdict"])):
         raise ValueError("expected a current checked report")
-    if fingerprint(json.loads(data, object_pairs_hook=unique)) != task["receipt"]:
+    if fingerprint(report) != task["receipt"]:
         raise ValueError("report differs from checked evidence")
     return task
+
+
+def compare(db, left, right, data):
+    """Group two current reports by exact citation. Never infer a verdict."""
+    reports = json.loads(data, object_pairs_hook=unique)
+    if left == right or not isinstance(reports, list) or len(reports) != 2:
+        raise ValueError("expected two distinct runs and their ordered reports")
+    with db:
+        db.execute("BEGIN")
+        a = _checked_report(db, left, reports[0])
+        b = _checked_report(db, right, reports[1])
+        if (a["next"] != "inspect" or b["next"] != "inspect" or
+                a["attempt"] == b["attempt"] or a["digest"] != b["digest"]):
+            raise ValueError("expected two undecided reviews of the same snapshot")
+    groups = {}
+    for label, report in zip(("left", "right"), reports):
+        for index, finding in enumerate(report["findings"]):
+            key = tuple(finding[k] for k in ("path", "side", "line", "quote"))
+            groups.setdefault(key, dict(left=[], right=[]))[label].append(index)
+    for group in groups.values():
+        group["same_text"] = (
+            sorted(reports[0]["findings"][i]["issue"] for i in group["left"]) ==
+            sorted(reports[1]["findings"][i]["issue"] for i in group["right"]))
+    sources = [{key: task[key] for key in ("run", "attempt", "receipt")} for task in (a, b)]
+    return dict(schema=1, digest=a["digest"], sources=sources, groups=list(groups.values()),
+                next="inspect", decision=a["decision"])
 
 
 def _advance(db, task, state, reason=None):
