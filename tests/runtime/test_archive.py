@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -5,6 +6,8 @@ import sys
 import tempfile
 import unittest
 from zipfile import ZipFile
+
+from runtime.vvkit import guides
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,6 +42,33 @@ class PortableArchive(unittest.TestCase):
         remote = call("start", "--profile", "codex")
         call("dispatch", remote["run"], "--allow-model", remote["route"]["model"], expected=2)
         self.assertEqual(call("coordinate", remote["run"], expected=1)["status"], "unverified")
+
+    def test_portable_guides_match_source_without_host_overrides_or_state(self):
+        command = [sys.executable, "-I", "-S", self.archive, "guide"]
+
+        def read(*args):
+            return json.loads(subprocess.check_output([*command, *args], cwd=self.directory))
+
+        index = read()
+        self.assertEqual(index, guides.read())
+        self.assertNotIn("body", index)
+        for name in index["guides"]:
+            main = read(name)
+            self.assertEqual(main, guides.read(name))
+            for file in main["references"]:
+                entry = read(name, "--reference", file)
+                self.assertEqual(entry, guides.read(name, file))
+                self.assertIn("references/" + file, main["body"])
+                self.assertNotIn(entry["body"], main["body"])
+            for file in [None, *main["references"]]:
+                entry = guides.read(name, file)
+                self.assertEqual(entry["sha256"], hashlib.sha256(entry["body"].encode()).hexdigest())
+                self.assertNotRegex(entry["body"], r"vvkit:|CLAUDE_CODE|\.claude/|KIT_SUBAGENT_MODEL_GATE")
+        for args in (["../LICENSE"], ["--reference", "host.md"],
+                     ["reviewing-code", "--reference", "../LICENSE"]):
+            result = subprocess.run([*command, *args], cwd=self.directory, capture_output=True)
+            self.assertEqual(result.returncode, 2)
+        self.assertFalse((self.directory / ".agents").exists())
 
     def test_isolated_archive_resumes_checkout_and_preserves_exit_codes(self):
         state = self.directory / "test.sqlite"
@@ -92,7 +122,7 @@ class PortableArchive(unittest.TestCase):
         self.assertEqual(self.archive.read_bytes(), second.read_bytes())
         with ZipFile(second) as archive:
             for name in archive.namelist():
-                self.assertTrue(name in ("LICENSE", "__main__.py") or
+                self.assertTrue(name in ("LICENSE", "__main__.py", "guides.json") or
                                 (name.startswith("vvkit/") and name.endswith(".py")), name)
         second.write_text("keep my file")
         result = subprocess.run([*self.builder, second], capture_output=True)

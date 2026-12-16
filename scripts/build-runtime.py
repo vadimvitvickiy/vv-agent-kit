@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """Build a standalone vvkit Python archive from the runtime sources."""
 import argparse
+import json
+import sys
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from runtime.vvkit.guides import collect
+
+
 MODULES = (
     "__main__", "briefs", "chat", "checks", "codex", "coordination", "deepseek", "external",
-    "harness", "host", "local", "opencode", "process", "profiles", "review", "scope",
+    "guides", "harness", "host", "local", "opencode", "process", "profiles", "review", "scope",
 )
 
 
@@ -16,6 +22,7 @@ def build(destination):
     entries = {
         "__main__.py": b"from vvkit.__main__ import main\nraise SystemExit(main())\n",
         "vvkit/__init__.py": b"",
+        "guides.json": json.dumps(collect(ROOT), sort_keys=True).encode(),
         "LICENSE": (ROOT / "LICENSE").read_bytes(),
     }
     for module in MODULES:

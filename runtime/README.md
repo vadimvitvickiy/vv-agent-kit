@@ -8,7 +8,7 @@ continue by run ID and database location.
 ## Run outside the checkout
 
 Build a single Python archive in a trusted directory. Use a new destination.
-The builder includes the runtime modules and license. No plugin, state,
+The builder includes the runtime, portable guides and license. No plugin, state,
 profiles or credentials travel with it.
 
 ```sh
@@ -23,6 +23,24 @@ The default state path is relative to the current directory. Use an absolute
 also requires the original worktree at the recorded path. Keep the archive and
 database outside that worktree. The host still supplies Git, Python 3.9+,
 any selected worker client and the authorized project test command.
+
+## Use guidance without a plugin
+
+```sh
+python3 -I /path/to/vvkit.pyz guide
+python3 -I /path/to/vvkit.pyz guide reviewing-code
+python3 -I /path/to/vvkit.pyz guide reviewing-code --reference local-review.md
+```
+
+The index contains only names and triggers for design, planning, delegation,
+worker selection, review and verification. Load one body at a time and
+request references by their listed filenames. The SHA-256 digest identifies
+the exact returned body. Generic host notes replace native plugin settings.
+Use the same launcher when following examples written for a checkout.
+
+These are local instructions for a coordinator. They grant no tools or
+permissions and are never automatically sent to a model. Reading a guide
+does not create a ledger or start a workflow.
 
 ## Coordination decisions
 

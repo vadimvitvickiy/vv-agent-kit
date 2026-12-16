@@ -14,6 +14,9 @@ def main():
     parser.add_argument("--profiles", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("routes", help="inspect worker profiles without starting a review")
+    guide = commands.add_parser("guide", help="list or read portable workflow guidance")
+    guide.add_argument("name", nargs="?")
+    guide.add_argument("--reference")
     inventory = commands.add_parser("scope")
     inventory.add_argument("--base", required=True)
     inventory.add_argument("--repo", default=".")
@@ -56,6 +59,10 @@ def main():
             action.add_argument("--worker", type=Path)
     args = parser.parse_args()
     try:
+        if args.command == "guide":
+            from . import guides
+            print(json.dumps(guides.read(args.name, args.reference)))
+            return 0
         if args.command == "scope":
             print(json.dumps(scope.inventory(args.repo, args.base)))
             return 0
