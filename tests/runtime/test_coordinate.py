@@ -57,7 +57,7 @@ class CoordinatorTests(unittest.TestCase):
     def test_quota_block_is_visible_without_replay(self):
         root = review.start(self.db, "weekly", "hybrid")
         model = review.BUILTINS["hybrid"]["model"]
-        with patch.object(review.opencode, "run_worker", side_effect=RateLimited(1200)) as worker:
+        with patch("runtime.vvkit.opencode.run_worker", side_effect=RateLimited(1200)) as worker:
             self.assertRaises(RateLimited, review.dispatch, self.db, root, model)
             result = review.coordinate(self.db, root)
             self.assertEqual(result["next"], "stop")

@@ -36,7 +36,7 @@ class HarnessTests(unittest.TestCase):
             db = review.connect(Path(tmp) / "db.sqlite")
             self.addCleanup(db.close)
             run = review.start(db, "weekly", "harness")
-            with patch.object(harness, "executable", return_value="/test/dsh"), \
+            with patch("runtime.vvkit.host.harness_executable", return_value="/test/dsh"), \
                     patch.object(harness.process, "run", side_effect=execute) as worker:
                 self.assertRaises(ValueError, review.dispatch, db, run, "deepseek/deepseek-flash")
                 review.dispatch(db, run, "deepseek-account/deepseek-flash")
@@ -51,7 +51,7 @@ class HarnessTests(unittest.TestCase):
                 harness.decode(output)
 
     def test_process_failure_never_accepted(self):
-        with patch.object(harness, "executable", return_value="/test/dsh"):
+        with patch("runtime.vvkit.host.harness_executable", return_value="/test/dsh"):
             with patch.object(harness.process, "run", side_effect=RuntimeError("exit 1")):
                 self.assertRaises(RuntimeError, harness.run_worker, "task",
                                   "deepseek-account/deepseek-flash")

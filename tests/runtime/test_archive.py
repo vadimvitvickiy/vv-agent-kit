@@ -19,6 +19,27 @@ class PortableArchive(unittest.TestCase):
         self.builder = [sys.executable, "-I", "-S", ROOT / "scripts/build-runtime.py"]
         subprocess.run([*self.builder, self.archive], cwd=self.directory, check=True)
 
+    def test_offline_coordination_does_not_depend_on_provider_modules(self):
+        minimal = self.directory / "without-workers.pyz"
+        clients = {"chat", "codex", "deepseek", "external", "harness", "opencode", "process"}
+        with ZipFile(self.archive) as source, ZipFile(minimal, "x") as target:
+            for name in source.namelist():
+                if Path(name).stem not in clients:
+                    target.writestr(name, source.read(name))
+        command = [sys.executable, "-I", "-S", minimal]
+
+        def call(*args, expected=0):
+            result = subprocess.run([*command, *args], cwd=self.directory, capture_output=True)
+            self.assertEqual(result.returncode, expected, result.stderr)
+            return json.loads(result.stdout) if result.stdout else None
+
+        offline = call("start")["run"]
+        call("dispatch", offline)
+        self.assertEqual(call("coordinate", offline)["next"], "complete")
+        remote = call("start", "--profile", "codex")
+        call("dispatch", remote["run"], "--allow-model", remote["route"]["model"], expected=2)
+        self.assertEqual(call("coordinate", remote["run"], expected=1)["status"], "unverified")
+
     def test_isolated_archive_resumes_checkout_and_preserves_exit_codes(self):
         state = self.directory / "test.sqlite"
         source = [sys.executable, "-B", "-m", "runtime.vvkit", "--state", state]

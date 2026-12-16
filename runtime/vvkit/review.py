@@ -1,51 +1,13 @@
 """One read-only review, one attempt, independent verification."""
 import hashlib
 import json
-import os
-import shutil
 import sqlite3
 import uuid
 from datetime import date
 from pathlib import Path
 
-from . import chat, codex, coordination, deepseek, external, harness, opencode
+from . import coordination, host
 from .profiles import BUILTINS, RateLimited, resolve
-
-WORKERS = {"chat": chat, "codex": codex, "deepseek": deepseek, "harness": harness, "opencode": opencode}
-
-
-def routes(profiles=BUILTINS):
-    """Describe synthetic review routes without opening state or contacting a model."""
-    inventory = {}
-    for name in sorted(profiles):
-        route = resolve(profiles, name)
-        runtime = route["runtime"]
-        missing = []
-        flags = [] if runtime == "fixture" else ["--allow-model"]
-        if runtime == "external":
-            flags.append("--worker")
-        elif runtime in ("codex", "opencode"):
-            if not shutil.which(runtime):
-                missing.append(runtime)
-        elif runtime == "harness":
-            try:
-                if not os.access(harness.executable(), os.X_OK):
-                    missing.append("dsh")
-            except ValueError:
-                missing.append("dsh")
-        elif runtime == "chat":
-            try:
-                chat.settings(route["model"])
-            except ValueError as exc:
-                missing.append(str(exc))
-        elif runtime == "deepseek":
-            try:
-                deepseek.api_key()
-            except ValueError:
-                missing.append("DEEPSEEK_API_KEY")
-        inventory[name] = dict(route, guidance=route.get("guidance", "native"),
-                               missing_local=missing, dispatch_flags=flags)
-    return dict(schema=1, scope="synthetic-review", profiles=inventory)
 
 
 SOURCE = """from datetime import date, timedelta
@@ -233,16 +195,7 @@ def _claim(db, run, profiles, allowed_model, worker_path=None):
     route = task["route"]
     if route["runtime"] != "fixture" and route["model"] != allowed_model:
         raise ValueError("external dispatch requires --allow-model with the exact route")
-    if route["runtime"] == "external":
-        external.executable(worker_path)
-    elif worker_path is not None:
-        raise ValueError("--worker is only valid for external profiles")
-    if route["runtime"] == "harness":
-        harness.executable()
-    if route["runtime"] == "chat":
-        chat.settings(route["model"])
-    if route["runtime"] == "deepseek":
-        deepseek.api_key()
+    host.check_route(route, worker_path)
     return transition(db, task, "ready", "running"), task["prompt"]
 
 
@@ -265,10 +218,7 @@ def dispatch(db, run, allowed_model=None, profiles=BUILTINS, *, worker_path=None
         result = {"line": 5 if task["fixture"] == "weekly" else 0, "date": "2026-01-12"}
     else:
         try:
-            if route["runtime"] == "external":
-                result = external.run_worker(prompt, route["model"], worker_path)
-            else:
-                result = WORKERS[route["runtime"]].run_worker(prompt, route["model"])
+            result = host.invoke(route, prompt, worker_path)
         except (RuntimeError, OSError, ValueError, RecursionError, KeyboardInterrupt) as exc:
             failure = {"error": type(exc).__name__}
             if isinstance(exc, RateLimited):

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from runtime.vvkit import process, profiles, review
+from runtime.vvkit import host, process, profiles, review
 
 MODEL = "gateway.example/vendor/worker:small"
 RESULT = {"line": 5, "date": "2026-01-12"}
@@ -45,7 +45,7 @@ class ChatTests(unittest.TestCase):
                            "https://user@gateway.example", "https://gateway.example/?token=key"):
                 with self.subTest(origin=origin), patch.dict(os.environ, VVKIT_CHAT_ORIGIN=origin):
                     self.assertRaises(ValueError, review.dispatch, self.db, run, MODEL, config)
-                    self.assertTrue(review.routes(config)["profiles"]["lab"]["missing_local"])
+                    self.assertTrue(host.routes(config)["profiles"]["lab"]["missing_local"])
                     self.assertEqual(review.status(self.db, run)["status"], "ready")
             connect.assert_not_called()
 

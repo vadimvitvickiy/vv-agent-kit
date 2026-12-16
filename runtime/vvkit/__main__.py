@@ -5,7 +5,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from . import briefs, local, profiles, review, scope
+from . import briefs, host, local, profiles, review, scope
 
 
 def main():
@@ -61,7 +61,7 @@ def main():
         if args.profiles:
             routes.update(profiles.parse(args.profiles.read_text()))
         if args.command == "routes":
-            print(json.dumps(review.routes(routes)))
+            print(json.dumps(host.routes(routes)))
             return 0
         with closing(review.connect(args.state)) as db:
             if args.command == "local-start":

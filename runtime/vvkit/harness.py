@@ -1,14 +1,12 @@
 """Use the DeepSeek Harness desktop account through its supported headless CLI."""
 import json
 import os
-import shutil
 import tempfile
 from pathlib import Path
 
-from . import process
+from . import host, process
 from .profiles import HARNESS_MODEL, unique
 
-BUNDLED = Path("/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh")
 DISABLED = """
 tool-plugin-manager tool-bash tool-pwsh tool-jobs tool-fs tool-fs-search
 agent-instructions skill-filesystem tool-skill upstream-skills tool-agent-team
@@ -16,13 +14,6 @@ tool-subagent-control tool-subagent tool-subagent-fork tool-workflow tool-todo
 tool-goal tool-web web-search-deepseek web-deepseek-api web-fetch-http
 mcp-resources session-title-llm llm-retry llm-deepseek
 """.split()
-
-
-def executable():
-    path = str(BUNDLED) if BUNDLED.is_file() else shutil.which("dsh")
-    if not path:
-        raise ValueError("DeepSeek Harness CLI not found")
-    return path
 
 
 def overlay():
@@ -54,7 +45,7 @@ def run_worker(prompt, model, timeout=90):
     with tempfile.TemporaryDirectory() as cwd:
         config = Path(cwd) / "account.yml"
         config.write_text(overlay())
-        cmd = [executable(), "headless", "--patch", str(config), "--permission-mode",
+        cmd = [host.harness_executable(), "headless", "--patch", str(config), "--permission-mode",
                "read-only", "--approval-policy", "never", "--json", "-"]
         output = process.run(cmd, cwd=cwd, prompt=prompt, timeout=timeout,
                              env={"HOME": str(Path.home()), "PATH": os.defpath})

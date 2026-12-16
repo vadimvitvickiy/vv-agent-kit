@@ -74,7 +74,7 @@ class CorrectionTests(unittest.TestCase):
                           {"codex": review.BUILTINS["hybrid"]})
         child = review.correct(self.db, parent, "fresh")
         preview = review.preview(self.db, child)
-        with patch.object(review.codex, "run_worker", return_value={}) as worker:
+        with patch("runtime.vvkit.codex.run_worker", return_value={}) as worker:
             self.assertRaises(ValueError, review.dispatch, self.db, child)
             worker.assert_not_called()
             model = preview["route"]["model"]

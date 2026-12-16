@@ -7,16 +7,16 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from runtime.vvkit import review
+from runtime.vvkit import host
 from runtime.vvkit.profiles import parse
 
 
 class Profiles(unittest.TestCase):
     def test_inventory_reports_missing_dependencies_without_launch(self):
         with patch.dict(os.environ, {}, clear=True), patch("shutil.which", return_value=None), \
-                patch.object(review.harness, "executable", side_effect=ValueError()), \
+                patch.object(host, "harness_executable", side_effect=ValueError()), \
                 patch("subprocess.Popen", side_effect=AssertionError):
-            profiles = review.routes()["profiles"]
+            profiles = host.routes()["profiles"]
         for name, dependency in (("codex", "codex"), ("hybrid", "opencode"),
                                  ("deepseek", "DEEPSEEK_API_KEY"), ("harness", "dsh")):
             self.assertEqual(profiles[name]["missing_local"], [dependency])

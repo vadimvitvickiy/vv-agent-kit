@@ -9,7 +9,7 @@ from itertools import islice
 from pathlib import Path
 
 from . import checks, coordination
-from .process import child_environment
+from .host import child_environment
 from .profiles import unique
 
 

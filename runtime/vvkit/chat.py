@@ -1,29 +1,14 @@
 """Single-turn chat completions. Bind the model namespace to the trusted origin."""
 import json
-import os
 from http.client import HTTPConnection, HTTPException, HTTPSConnection
 
-from .process import LIMIT
-from .profiles import RateLimited, chat_target, unique
-
-
-def settings(model):
-    host, name = chat_target(model)
-    origin = os.environ.get("VVKIT_CHAT_ORIGIN")
-    key = os.environ.get("VVKIT_CHAT_API_KEY", "")
-    if key and (not key.isascii() or not key.isprintable() or key != key.strip()):
-        raise ValueError("invalid VVKIT_CHAT_API_KEY")
-    if origin == "https://" + host:
-        return HTTPSConnection, host, name, key
-    if origin == "http://" + host and host.startswith("127.0.0.1:"):
-        if key:
-            raise ValueError("remove VVKIT_CHAT_API_KEY for local HTTP")
-        return HTTPConnection, host, name, ""
-    raise ValueError("set VVKIT_CHAT_ORIGIN to the exact approved origin")
+from .host import LIMIT, chat_settings
+from .profiles import RateLimited, unique
 
 
 def run_worker(prompt, model, timeout=90):
-    connection, host, name, key = settings(model)
+    secure, host, name, key = chat_settings(model)
+    connection = HTTPSConnection if secure else HTTPConnection
     return complete(connection(host, timeout=timeout), "/v1/chat/completions", name, prompt, key)
 
 

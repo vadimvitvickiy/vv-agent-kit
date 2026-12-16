@@ -5,8 +5,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from .process import child_environment
-
+from .host import child_environment
 from .profiles import unique
 
 
