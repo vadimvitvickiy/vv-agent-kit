@@ -1,18 +1,38 @@
 ---
 name: vvkit-choosing-subagent-models
-description: "Use when choosing a model or context strategy for an authorized subagent."
+description: "Use when selecting a model or context strategy for an authorized worker."
 ---
 
-# Choosing subagent models
+# Choosing a worker
 
-Use models exposed by the active Codex session. Claude model aliases and environment
-variables do not apply. Honor a user-specified model and session restrictions first.
-Inherit the parent model unless an explicit user or applicable instruction authorizes
-an override. A full-history fork inherits its model; an authorized override requires
-a fresh-context agent when the tool contract says so.
+Keep the coordinator and worker choices independent. Start with the requested
+route and check that the host permits the role, input and destination. If the
+route is unavailable, report the missing capability. Never silently substitute
+another provider or grant additional access.
 
-For gathering, keep the brief narrow and return evidence with paths or sources.
-For judgment, preserve the context needed to assess correctness. Avoid inventing a
-fixed equivalence between Claude tiers and OpenAI models. When a task fails repeatedly,
-change its scope or supply missing context before dispatching it again. Two failed
-rounds end identical re-dispatching; take the task back or narrow it.
+## Codex runtime
+
+Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
+skills are role instructions, not registered agent types or enforced tool allowlists.
+Use a generic subagent only when delegation is available and permitted; otherwise
+perform the role inline. Follow the active session's model, context and permission
+rules. User authorization takes precedence over imported workflow approval gates.
+Claude hooks and plugin commands are not active in this package. Existing
+`.claude/context/` paths refer to project documents, not Codex configuration.
+
+## Route and context
+
+- For native delegation, follow the active host's inheritance and override
+  rules. Consult the [host notes](references/host.md) only if they match this
+  host. Give a fresh worker the necessary context. Share history only when its
+  entire contents are within scope.
+- For a managed worker, use the approved profile and the task's dispatch
+  contract. A local prerequisite check cannot prove which model ran.
+  Report the requested model separately from any confirmed execution details.
+- Match guidance to the assignment. Leave the approach open for a capable
+  worker. Supply ordered checks and examples for known gaps. Keep the same
+  acceptance criteria and evidence requirements.
+
+When work fails, distinguish a failed check from missing context, denied
+access or quota. Reconcile an unknown outcome before retrying. Follow the
+workflow's retry policy and return unresolved decisions to the coordinator.

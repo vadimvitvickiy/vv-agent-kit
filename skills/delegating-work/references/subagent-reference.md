@@ -1,4 +1,4 @@
-# Subagent reference
+# Claude Code subagent reference
 
 Mechanics for configuring subagents. The decision of *whether* to delegate lives in `SKILL.md`.
 
@@ -46,7 +46,7 @@ plugin `agents/`.
 | `description` | free text | **Required.** Drives auto-delegation. Answer "when to use me", not "what I do". |
 | `tools` | `Read, Grep, Glob, Bash, Write, Edit, …` | **Always set explicitly.** Omitting inherits every tool plus every MCP server. |
 | `disallowedTools` | `Write, Edit` | Denylist, applied before `tools`. Prefer an allowlist. |
-| `model` | `haiku` / `sonnet` / `opus` / `inherit` | Omitted inherits the main session's model. Set it — see `vvkit:choosing-subagent-models`. |
+| `model` | `supported alias, model ID or inherit` | Respect definitions and host defaults. See `vvkit:choosing-subagent-models`. |
 | `maxTurns` | integer | Bound execution on well-defined tasks. |
 | `isolation` | `worktree` | File-modifying tasks needing an isolated repo copy. |
 | `background` | `true` | Run concurrently without blocking the main conversation. |
@@ -75,11 +75,10 @@ agents, for security. Copy the agent into `.claude/agents/` to use them.
 - Its own system prompt (the file body)
 - The spawn prompt
 
-It does **not** receive the parent's conversation history, nor the parent's full system prompt.
-Write self-contained prompts.
-
-Only the subagent's **final message** returns. Every intermediate tool call and result stays in its
-context — which is the point.
+A fresh agent needs a self-contained assignment. A fork shares conversation
+history. Use a fork only if sharing that history is authorized. Check the
+[host documentation](https://code.claude.com/docs/en/sub-agents) for context
+and nesting support in the installed version.
 
 ## Isolation via worktree
 
@@ -106,9 +105,9 @@ explicit write instructions to the body, or nothing will be recorded.
 | Anti-pattern | Why it fails | Fix |
 |-|-|-|
 | Omitting `tools` | Silently grants every tool and MCP server | Always set `tools` explicitly |
-| No output format in the spawn prompt | Parent cannot parse the result | Specify shape and a length cap |
+| Missing evidence | Parent cannot verify the result | Specify the check and any required schema |
 | Parallel subagents on the same files | Overwrites and lost edits | Distinct file ownership, or `isolation: worktree` |
-| Subagents spawning subagents | Not supported | Chain from the main conversation |
+| Unplanned nested work | Scope and cost can grow | Check permissions and host support first |
 | A one-liner via subagent | Startup latency exceeds the task | Do it inline |
 | Same permissions as the parent | Defeats the isolation | Restrict to the minimum needed |
 | Spawning a background agent near a compaction boundary | Can become invisible and double-spawn | Spawn earlier, or run synchronously |
@@ -123,7 +122,7 @@ context cost for no added signal.
 - [ ] `tools` set explicitly
 - [ ] `description` answers "when to use me"
 - [ ] `model` chosen deliberately
-- [ ] Output format specified in the spawn prompt
+- [ ] Evidence requirements clear to the worker
 - [ ] `maxTurns` set if the task is bounded
 - [ ] `isolation: worktree` if it writes files in parallel with others
 - [ ] Committed to `.claude/agents/`

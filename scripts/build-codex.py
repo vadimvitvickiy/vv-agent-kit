@@ -33,10 +33,6 @@ def translate(text):
     text = text.replace('CLAUDE.md', 'AGENTS.md')
     text = text.replace('a AGENTS.md or AGENTS.md', 'an AGENTS.md or legacy CLAUDE.md')
     text = text.replace('`tools` is set explicitly above:', 'Role guidance:')
-    text = text.replace('A subagent gets no conversation history. Anything it needs is in the prompt.',
-                        'Use the available history mode; fresh-context agents need all required context in their prompt.')
-    text = text.replace('Subagents cannot spawn subagents; chain from the main conversation',
-                        'Check session support and authorization before nesting agents')
     text = text.replace('**Arguments:** `$ARGUMENTS`', '**Arguments:** use the arguments in the user request.')
     return text
 
@@ -44,7 +40,7 @@ def translate(text):
 def emit(source, plugin, name):
     target = plugin / 'skills' / name
     override = OVERRIDES / name
-    origin = override if override.exists() else source
+    origin = override if (override / 'SKILL.md').is_file() else source
     if origin.is_dir():
         shutil.copytree(origin, target, ignore=shutil.ignore_patterns(".DS_Store", "__pycache__"))
     else:
@@ -74,7 +70,7 @@ def emit(source, plugin, name):
     split = body.find('\n\n', body.find('\n') + 1)
     if split == -1:
         split = len(body)
-    if not override.exists():
+    if origin == source:
         body = body[:split] + '\n\n' + ADAPTATION + body[split:].lstrip()
     entry.write_text('---\nname: ' + name + '\ndescription: ' + json.dumps(translate(description)) + '\n---\n\n' + body)
     for file in target.rglob('*.md'):
@@ -108,6 +104,8 @@ def build_plugin(source, name):
         for command in sorted((source / 'commands').glob('*.md')):
             if command.stem != 'worktree':
                 emit(command, plugin, name + '-' + command.stem)
+        shutil.copy2(ROOT / 'codex/references/worker-models.md',
+                     plugin / 'skills/vvkit-choosing-subagent-models/references/host.md')
         target = plugin / 'skills/vvkit-delegating-work/references/subagent-reference.md'
         shutil.copy2(ROOT / 'codex/references/subagent-reference.md', target)
     else:

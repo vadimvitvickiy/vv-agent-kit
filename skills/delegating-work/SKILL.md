@@ -35,36 +35,16 @@ Keep decisions with the coordinator.
 - **Repetitive mechanical work across many sites:** do one unit by hand, then build the script or
   tool that matches it for the rest. Check the tool's output against the hand-done unit.
 
-## Single writer is not fresh writer
+## Ownership and context
 
-- **Single writer** is concurrency: never two agents editing at once.
-- **Fresh writer per task** is context: deliberately discarding context between units.
+Keep scope and unresolved decisions with the coordinator. For an independent
+inspection, use a fresh reader when the approved brief contains enough context.
+Keep work together when earlier decisions must stay consistent across files.
 
-| A fresh writer per task wins | One writer holding full context wins |
-|-|-|
-| Tasks are mechanically independent | Tasks must be **consistent with each other** |
-| Verbose tool output would flood context | Judgment built up earlier still applies |
-| The brief is cheaper to write than the output | Writing the brief ≈ writing the output |
-| Accumulated drift is the risk | Cold-start divergence is the risk |
-
-- The third row decides most cases. A brief that must say what to keep, strip, and how it reads beside
-  its neighbours is already the work. **Never delegate understanding.**
-- Coherent work split across cold starts produces N variants that each restate shared context, then
-  drift.
-
-## Phases
-
-1. **Scope.** The goal, what is affected, what is out of scope.
-2. **Research.** Inspect relevant contracts, examples and requirements. Batch
-   independent read-only work when the host permits. Use `vvkit:architecture-surveyor`
-   for architectural questions.
-3. **Plan — never delegated.** Design stays where the full conversation is —
-   `vvkit:designing-changes` — and the plan is written beside it.
-4. **Implement — one writer** at any moment; executing a plan is `vvkit:planning-changes`. Never
-   parallel implementers in one working tree. Tasks the human asks to run side by side get a worktree
-   and branch each — `/vvkit:worktree` — and merge one at a time.
-5. **Verify, then review.** Check the evidence. Use independent review for
-   consequential changes where authorized. Label a self-review as such.
+Use one writer per working tree. For authorized parallel changes, isolate each
+writer in a separate workspace and integrate the results one at a time. Verify
+the combined result. Use independent review for consequential changes when
+permitted and label self-review accurately.
 
 ## The spawn prompt
 
@@ -75,28 +55,24 @@ a consumer requires one. For open-ended work, let the worker choose its approach
 
 ## Accepting a result
 
-A report is a claim about the work, not evidence. It cites locations just as fluently whether or not
-it read them.
-
-- **Read the cited `file:line` yourself** for every claim a decision rests on.
-- **Re-derive counts and outcomes from the machine** — `git diff --stat` for "changed N places", the
-  runner’s exit status, executed cases and failure counts for "tests pass".
-- **High-risk conclusions need a second opinion that never saw the first** — deletion, security,
-  production config, anything the user will act on. Where authorized, use independent reviewers or a refutation pass;
-  accept what both agree on or the refuter failed to break.
+Check decision-critical citations against the actual source. Verify counts,
+exit status and executed cases using the relevant tools. For high-risk
+decisions seek an independent check where authorized, or test a plausible
+counterexample yourself. Preserve uncertainty when evidence is missing or
+reviewers disagree.
 
 ## Common mistakes
 
 | Mistake | Why it fails |
 |-|-|
-| Fanning out implementers to go faster | Conflicting edits; writes stay serial |
+| Fanning out implementers to go faster | Without isolated workspaces writers can overwrite changes |
 | Delegating the plan | The coordinator owns scope and unresolved decisions |
 | Accepting a subagent's "done" | It reports what it intended |
-| Running the pipeline on a one-sentence change | That is what the gate is for |
+| Delegating a trivial edit | A handoff can cost more than the work |
 | Omitting acceptance criteria | The coordinator cannot verify the result |
 | Implicit nested delegation | Each additional worker needs host support and authorization |
 | Re-reading a result that timed out | Reconcile the original attempt before retrying |
 | Reporting a background agent's result before it lands | You do not know what it found until the notification arrives |
 
-Frontmatter fields, tool restrictions, memory, isolation and anti-patterns:
-`references/subagent-reference.md`.
+For native agent configuration, consult the
+[host reference](references/subagent-reference.md) if it matches the active host.

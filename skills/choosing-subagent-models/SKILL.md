@@ -1,29 +1,28 @@
 ---
 name: choosing-subagent-models
-description: Use when about to launch any subagent — a research or exploration agent, a reviewer, an implementer, a parallel fan-out, or a fork.
+description: Use when selecting a model or context strategy for an authorized worker.
 ---
 
-# Choosing subagent models
+# Choosing a worker
 
-**Apply the host’s native model rules after delegation is authorized.** For
-managed external workers, use the profile selected under `vvkit:delegating-work`.
-The aliases below belong to Claude Code only. Forks inherit their parent's model.
-For ordinary Claude launches specify the model unless the agent definition supplies it.
+Keep the coordinator and worker choices independent. Start with the requested
+route and check that the host permits the role, input and destination. If the
+route is unavailable, report the missing capability. Never silently substitute
+another provider or grant additional access.
 
-## Defaults for authorized Claude launches
+## Route and context
 
-| The subagent's job | Model |
-|-|-|
-| Mechanical and fully specified — read a known file and extract a value, run a known test, build or lint command and report its output, summarize a log, apply a change whose exact text is given — where one command proves it done | `haiku` |
-| Gathering — web research, codebase exploration, "where is X", reading code to answer a question, implementing a plan task whose code is written out, reviewing one task's diff | `sonnet` |
-| Judgment — design and architecture, debugging after a fix has already failed, security review, the final review of a branch, implementing from prose where decisions are still open | `opus` |
+- For native delegation, follow the active host's inheritance and override
+  rules. Consult the [host notes](references/host.md) only if they match this
+  host. Give a fresh worker the necessary context. Share history only when its
+  entire contents are within scope.
+- For a managed worker, use the approved profile and the task's dispatch
+  contract. A local prerequisite check cannot prove which model ran.
+  Report the requested model separately from any confirmed execution details.
+- Match guidance to the assignment. Leave the approach open for a capable
+  worker. Supply ordered checks and examples for known gaps. Keep the same
+  acceptance criteria and evidence requirements.
 
-## Respect the route
-
-- Honor the requested model and host constraints. If they conflict, explain the
-  blocker. The defaults above are suggestions for otherwise unspecified work.
-- Keep a named agent's model when it fits. Check for a host override such as
-  `CLAUDE_CODE_SUBAGENT_MODEL` before claiming which model ran.
-- A failed test is a result. For missing context, clarify the assignment.
-  For denied access or quota, report the blocker. Do not switch providers.
-- `KIT_SUBAGENT_MODEL_GATE=0` disables the Claude launch check.
+When work fails, distinguish a failed check from missing context, denied
+access or quota. Reconcile an unknown outcome before retrying. Follow the
+workflow's retry policy and return unresolved decisions to the coordinator.
