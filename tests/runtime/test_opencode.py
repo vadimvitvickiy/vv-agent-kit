@@ -3,6 +3,7 @@ import json
 import unittest
 
 from runtime.vvkit.opencode import exchange
+from runtime.vvkit.profiles import RateLimited
 
 
 class Peer:
@@ -36,6 +37,10 @@ class Peer:
         elif method == "session/prompt":
             self.prompted = True
             if self.fault == "timeout":
+                return
+            if self.fault == "quota":
+                self.send({"id": msg["id"], "error": {"code": -32603, "data": {
+                    "status": 429, "errorName": "provider.free-limit", "retryAfterMs": 4052000}}})
                 return
             if self.fault == "permission":
                 self.send({"id": 54, "method": "session/request_permission", "params": {}})
@@ -72,3 +77,9 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
         peer = Peer("timeout")
         with self.assertRaises(asyncio.TimeoutError):
             await asyncio.wait_for(exchange(peer.reader, peer, "/tmp", "p/m", "question"), 0.1)
+
+    async def test_rate_limit_has_an_actionable_retry_delay(self):
+        peer = Peer("quota")
+        with self.assertRaises(RateLimited) as raised:
+            await exchange(peer.reader, peer, "/tmp", "p/m", "question")
+        self.assertEqual(raised.exception.retry_ms, 4052000)

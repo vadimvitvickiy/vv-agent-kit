@@ -6,7 +6,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from .profiles import unique
+from .profiles import RateLimited, unique
 
 MODE = "vvkit-review"
 
@@ -42,6 +42,10 @@ async def exchange(reader, writer, cwd, model, prompt):
                             raise RuntimeError("unexpected worker content")
                         chunks.append(content["text"])
                 continue
+            if message.get("id") == number and "error" in message:
+                data = message["error"].get("data")
+                if isinstance(data, dict) and data.get("status") == 429:
+                    raise RateLimited(data.get("retryAfterMs"))
             if "method" in message or message.get("id") != number or "error" in message:
                 raise RuntimeError(f"unexpected ACP request or failure during {method}")
             return message["result"]

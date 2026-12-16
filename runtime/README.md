@@ -56,3 +56,27 @@ tool requests stop execution. The worker must return plain JSON within 90 second
 There is no automatic retry or fallback.
 
 Run the offline suite with `python3 -m unittest discover -s tests/runtime`.
+
+## Switch worker or coordinator
+
+Start a fresh run with `start --profile codex` and dispatch it with
+`--allow-model openai/gpt-6-sol`. The Codex CLI uses the local login in a temporary
+working directory with ephemeral, read-only execution. It ignores user configuration,
+disables shell tools, apps, plugins, hooks, multi-agent delegation and web search,
+and requests a schema-constrained answer. The adapter checks the completed JSONL
+turn and rejects tool events. The selected model is a request to the CLI. Its event
+stream does not independently attest which backend served it.
+
+Custom profiles also accept `{"lab":{"runtime":"codex","model":"openai/gpt-6-sol"}}`.
+Select the worker before starting. Changing an existing run's route is rejected.
+
+Pass the run ID and database location to a new coordinator. It can call
+`python3 -m runtime.vvkit resume "$id"` to verify a reported answer or return
+the current state. Resume never dispatches a worker. A provider rate limit
+leaves the run unverified. When available, the result includes HTTP 429 and
+the suggested retry delay in milliseconds. A new attempt requires a new run.
+
+This pilot tests worker transport and a fixed answer key. It does not load
+or certify review skills. Before integrating a skill, inspect the full body,
+references, overrides and generated variants. Test its actual behavior against
+the workflow's expected inputs, permissions, outputs and failure cases.

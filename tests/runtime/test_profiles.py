@@ -8,7 +8,9 @@ class Profiles(unittest.TestCase):
         self.assertEqual(profile["lab"]["model"], "example/reviewer")
 
     def test_invalid_routes(self):
-        for data in ['{"x":{"runtime":"opencode"}}',
+        for data in ['{"lab":{"runtime":"codex","model":"other/test"}}',
+                     '{"lab":{"runtime":"codex","model":"openai/--flag"}}',
+                     '{"x":{"runtime":"opencode"}}',
                      '{"x":{"runtime":"opencode","model":"no-provider"}}',
                      '{"x":{"runtime":"opencode","model":"p/m","allow":"shell"}}',
                      '{"x":{"runtime":"shell","model":"p/m"}}',

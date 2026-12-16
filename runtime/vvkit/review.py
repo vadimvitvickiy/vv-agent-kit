@@ -5,13 +5,16 @@ import sqlite3
 import uuid
 from pathlib import Path
 
-from .profiles import BUILTINS
+from . import codex, opencode
+from .profiles import BUILTINS, RateLimited
+
+WORKERS = {"codex": codex, "opencode": opencode}
 
 SOURCE = """from datetime import date, timedelta
 
 def next_week(start):
-    interval = 1
-    return start + timedelta(days=interval)
+    interval_weeks = 1
+    return start + timedelta(days=interval_weeks)
 
 print(next_week(date(2026, 1, 5)))"""
 FIXTURES = {"weekly": SOURCE, "corrected": SOURCE.replace("days=", "weeks=")}
@@ -107,11 +110,14 @@ def dispatch(db, run, allowed_model=None, profiles=BUILTINS):
         # Frozen synthetic responses exercise transport and state without inference.
         result = {"line": 5 if task["fixture"] == "weekly" else 0, "date": "2026-01-12"}
     else:
-        from .opencode import run_worker
+        worker = WORKERS[route["runtime"]]
         try:
-            result = run_worker(assignment(task["fixture"]), route["model"])
+            result = worker.run_worker(assignment(task["fixture"]), route["model"])
         except (RuntimeError, OSError, ValueError, KeyboardInterrupt) as exc:
-            transition(db, task, "running", "unverified", {"error": type(exc).__name__})
+            failure = {"error": type(exc).__name__}
+            if isinstance(exc, RateLimited):
+                failure.update(status=429, retry_after_ms=exc.retry_ms)
+            transition(db, task, "running", "unverified", failure)
             raise
     return report(db, task, result)
 
@@ -128,3 +134,9 @@ def verify(db, run):
         correct = result["line"] == expected[task["fixture"]] and result["date"] == "2026-01-12"
         verdict = "verified" if correct else "failed"
     return transition(db, task, "reported", verdict, result)
+
+
+def resume(db, run):
+    """A fresh coordinator may grade a report, never repeat an assignment."""
+    task = status(db, run)
+    return verify(db, run) if task["status"] == "reported" else task

@@ -15,7 +15,7 @@ def main():
     start = commands.add_parser("start")
     start.add_argument("--fixture", choices=review.FIXTURES, default="weekly")
     start.add_argument("--profile", default="offline")
-    for name in ("dispatch", "verify", "status", "cancel"):
+    for name in ("dispatch", "verify", "resume", "status", "cancel"):
         action = commands.add_parser(name)
         action.add_argument("run")
         if name == "dispatch":
