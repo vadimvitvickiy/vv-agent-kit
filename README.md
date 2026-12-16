@@ -11,6 +11,8 @@ copies contradict each other and nobody knows which is current. This plugin exis
 impossible: anything portable lives in the plugin and is updated once for every project at once,
 and anything repo-specific is scaffolded *into* the project, which then owns it outright.
 
+The optional [portable review pilot](runtime/README.md) runs from a checkout with Python 3.9+.
+
 ## Install in Codex
 
 ```bash

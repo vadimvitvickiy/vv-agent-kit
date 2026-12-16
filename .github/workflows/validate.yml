@@ -30,6 +30,9 @@ jobs:
       - name: Shellcheck
         run: shellcheck --severity=warning hooks/*.sh plugins/*/hooks/*.sh scripts/*.sh plugins/*/templates/scripts/*.sh plugins/*/templates/scripts/lib/*.sh
 
+      - name: Offline review workflow
+        run: python3 -m unittest discover -s tests/runtime
+
       - name: Swift script summary output
         run: bash tests/swift-script-summary.sh
 

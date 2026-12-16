@@ -1,0 +1,42 @@
+import argparse
+import json
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+from . import profiles, review
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run a synthetic weekly recurrence review")
+    parser.add_argument("--state", default=".agents/state/vvkit.sqlite")
+    parser.add_argument("--profiles", type=Path)
+    commands = parser.add_subparsers(dest="command", required=True)
+    start = commands.add_parser("start")
+    start.add_argument("--fixture", choices=review.FIXTURES, default="weekly")
+    start.add_argument("--profile", default="offline")
+    for name in ("dispatch", "verify", "status", "cancel"):
+        action = commands.add_parser(name)
+        action.add_argument("run")
+        if name == "dispatch":
+            action.add_argument("--allow-model")
+    args = parser.parse_args()
+    try:
+        routes = profiles.BUILTINS.copy()
+        if args.profiles:
+            routes.update(profiles.parse(args.profiles.read_text()))
+        with closing(review.connect(args.state)) as db:
+            if args.command == "start":
+                result = review.status(db, review.start(db, args.fixture, args.profile, routes))
+            elif args.command == "dispatch":
+                result = review.dispatch(db, args.run, args.allow_model, routes)
+            else:
+                result = getattr(review, args.command)(db, args.run)
+            print(json.dumps(result))
+            return int(result["status"] in ("failed", "unverified", "stale"))
+    except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
