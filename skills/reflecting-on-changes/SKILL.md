@@ -1,6 +1,6 @@
 ---
 name: reflecting-on-changes
-description: Use when code has just been written or modified and the work is about to be reported as done — the self-review pass over your own unstaged changes.
+description: Use when code has just been written or modified and the work is about to be reported as done — including work handed off by another agent.
 ---
 
 # Reflecting on changes
@@ -9,17 +9,24 @@ description: Use when code has just been written or modified and the work is abo
 found. Read it once more as a reader, not its author. This does not replace an independent review —
 `vvkit:reviewing-code`.
 
-## Scope: the unstaged diff
+## Scope the review to the assignment
+
+- Identify the starting revision, initial dirty paths and work owned by this task.
+  Compare the starting revision to HEAD for committed work. Inspect staged, unstaged
+  and untracked files too. Use the task record to separate overlapping user edits.
+- With the optional pilot installed in a checkout, `python3 -m runtime.vvkit scope
+  --repo "$root" --base "$base"` lists candidate paths locally. It cannot infer ownership.
+- Read the affected files in context. If the starting state is unknown, report the
+  coverage gap. Preserve unrelated changes and the user's staging decisions.
+- For a documentation-only change, check the claims and links. For configuration,
+  verify the effective settings. A clean working tree can still contain a committed change.
 
 ```bash
-git diff --name-only
+git diff "$base" HEAD
+git diff --cached
 git diff
+git ls-files --others --exclude-standard
 ```
-
-- Staged changes are out of scope — staging is the human's mark that they looked. So is every line
-  the change did not touch.
-- Nothing unstaged, or only docs and config: say there is nothing to reflect on, and stop.
-- **Read each changed file whole.** A hunk cannot show that its new helper exists forty lines up.
 
 ## What to look for, in order
 
@@ -55,5 +62,5 @@ Leave alone what is only taste, and what the project does consistently another w
 
 - [ ] Every changed file was read whole, after the last edit
 - [ ] The last pass found nothing, or the cap was reached and said so
-- [ ] Nothing staged and nothing outside the diff was touched
+- [ ] All task changes were covered or gaps reported, with unrelated edits preserved
 - [ ] Tests were re-run after the last pass that changed code

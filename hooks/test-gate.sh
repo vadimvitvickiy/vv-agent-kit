@@ -1,25 +1,11 @@
 #!/usr/bin/env bash
-# Stop — the kit mandates a test with every behaviour change. Where PR CI runs no
-# unit tests, this is the only automated gate on that rule.
-#
-# Fires at most ONCE per session (sentinel), and only when a source file was
-# touched more recently than the newest local test run. One blocked turn is
-# enough: the model either runs the tests or states why the change is exempt.
-#
-# OPT-IN. This hook is registered for every project the plugin is installed in,
-# but it is the only one that can block a turn, so it stays inert unless the
-# project opted in. A blocking gate applied to a project that never asked for it
-# is worse than no gate at all — it gets the whole plugin disabled.
-#
-# A project opts in by having `scripts/test.sh` (written by /vvkit:scripts), or by
-# setting KIT_TEST_COMMAND explicitly. The script is preferred because it also
-# writes the run log this gate reads: without something writing that log, the
-# gate fires on every session regardless of whether tests ran.
+# Stop reminder, once per session in opted-in projects. Only the latest
+# completed, nonempty success can suppress it. The verifier still checks scope.
 #
 # Configuration:
 #   KIT_TEST_COMMAND   explicit test command; overrides scripts/test.sh
 #   KIT_SOURCE_GLOB    pathspec for source files         (default: every file but *.md, *.txt)
-#   KIT_TEST_LOG_DIR   dir whose newest file marks a run (default .agents/state/test-runs)
+#   KIT_TEST_LOG_DIR   directory containing vvkit-result.json (default .agents/state/test-runs)
 #
 # Fail-open: anything unexpected exits 0 so a bug here can never wedge a session.
 set -uo pipefail
@@ -68,7 +54,12 @@ sentinel="${TMPDIR:-/tmp}/kit-test-gate-${session}"
 
 # BSD and GNU stat disagree on the mtime flag.
 mtime() {
-  stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null
+  local value
+  if value=$(stat -f %m "$1" 2>/dev/null); then
+    printf '%s\n' "$value"
+  else
+    stat -c %Y "$1" 2>/dev/null
+  fi
 }
 
 changed="$(
@@ -81,40 +72,33 @@ changed="$(
 
 newest_change=0
 while IFS= read -r f; do
-  [ -f "$f" ] || continue
+  # Deleted paths have no reliable mtime. Prompt once for explicit verification.
+  if [ ! -f "$f" ]; then newest_change=$(date +%s); break; fi
   m="$(mtime "$f")" || continue
   [ -n "$m" ] || continue
   [ "$m" -gt "$newest_change" ] && newest_change="$m"
 done <<<"$changed"
 [ "$newest_change" -gt 0 ] || exit 0
 
-newest_test=0
-if [ -d "$log_dir" ]; then
-  for f in "$log_dir"/*; do
-    [ -f "$f" ] || continue
-    m="$(mtime "$f")" || continue
-    [ -n "$m" ] || continue
-    [ "$m" -gt "$newest_test" ] && newest_test="$m"
-  done
+# A build log, a failed run and an empty filter can all have fresh timestamps.
+# Compare the start time, so edits during a long test run still trigger review.
+receipt="$log_dir/vvkit-result.json"
+if [ -f "$receipt" ] && jq -es --argjson changed "$newest_change" '
+    def integer: type == "number" and floor == .;
+    length == 1 and (.[0] |
+      .exit == 0 and .failed == 0 and (.passed | integer and . > 0) and
+      (.started | integer and . > $changed and . <= now))
+  ' "$receipt" >/dev/null 2>&1; then
+  exit 0
 fi
-[ "$newest_test" -ge "$newest_change" ] && exit 0
 
 : >"$sentinel"
 count="$(printf '%s\n' "$changed" | grep -c .)"
 
-# Only files touched since the last test run are actionable; a long-lived branch
-# can carry a hundred others, and listing them all floods the context.
-recent="$(
-  while IFS= read -r f; do
-    [ -f "$f" ] || continue
-    m="$(mtime "$f")" || continue
-    [ -n "$m" ] || continue
-    [ "$m" -gt "$newest_test" ] && printf '%s\n' "$f"
-  done <<<"$changed" | head -10
-)"
+recent="$(head -10 <<<"$changed")"
 
 {
-  printf 'Test gate: %s source file(s) changed with no local test run since.\n\n' "$count"
+  printf 'Test gate: %s changed file(s) without a confirmed nonempty passing run.\n\n' "$count"
   printf '%s\n' "$recent" | sed 's/^/  /'
   printf '\nRun `%s`, or state explicitly which exemption applies\n' "$test_cmd"
   printf '(see vvkit:writing-tests — generated code, pure layout, renames).\n'

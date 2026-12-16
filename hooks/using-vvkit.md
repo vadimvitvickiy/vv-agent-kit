@@ -1,10 +1,8 @@
 # Using vvkit
 
-The vvkit plugin's skills hold the working rules for the situations below. When one matches, load it
-with the Skill tool **before your first action on it** — before reading files, running commands,
-asking questions or proposing a fix — and follow it. The one-line description in the skill listing
-says when a skill applies, not what it says; the rule is in the body. Load the skill even if you
-think you remember it: skills change between versions.
+Select the skills needed for this task. Read the applicable body and relevant
+references before relying on a rule. Check what the instructions actually cover.
+For a narrow request, leave unrelated procedures unloaded.
 
 | Situation | Skill |
 |-|-|
@@ -31,6 +29,6 @@ think you remember it: skills change between versions.
 Stack plugins — `vvkit-swift` — add skills to the matching one above; their descriptions say when.
 A stack plugin is installed only in projects that use it; elsewhere its skills are simply absent.
 
-Several can match at once: load each. A skill loaded earlier in the session is still in context, so
-do not load it again. Where the user's instructions or a project's CLAUDE.md conflict with a skill,
-they win.
+Honor user instructions, repository requirements and host permissions.
+Reuse applicable guidance already in context. Reopen it if a handoff or
+compaction removed the details needed for the next decision.

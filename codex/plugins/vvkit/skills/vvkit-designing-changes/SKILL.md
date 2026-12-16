@@ -18,43 +18,18 @@ rules. User authorization takes precedence over imported workflow approval gates
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
 
-## Classify the request out loud
+## Match the design to the decision
 
-Say which kind it is before the first question, so the human can correct it:
-
-| Kind | What it is | What it produces |
-|-|-|-|
-| Spike | A feasibility question — "can we", "is it possible" | An answer. Anything built is labelled throwaway |
-| Bounded | A scoped change to a flow that already exists in this repo | A short design in chat |
-| Architectural | A new project or subsystem, or a change to how components fit or to an interface others depend on | A written design, then a plan |
-
-- **Bounded is a property of the repo, not your familiarity.** The flow must exist here, readable. A
-  new project is never bounded.
-- Unsure between two kinds: take the heavier. Complexity found mid-task upgrades the kind — stop and
-  say so. Nothing downgrades.
-
-## The artifact scales, the approval does not
-
-- A bounded design may be three sentences. It still ends with the human saying yes, and nothing is
-  implemented until then. Presenting a design and starting on it in one message skips the gate.
-- "Too simple to need approval" is where an unexamined assumption costs most — nobody looks twice.
-- **Exception:** a request that already names what to change and where — a function, a behavior, a
-  file — *is* the approved design. Asking to approve it is ceremony.
-
-## Understand before asking
-
-- **Read before you ask** — files, docs, recent commits. Do not spend the human's attention on what
-  the code answers.
-- **Launch a survey as you start reading:** `$vvkit-architecture-surveyor` in the background, with a
-  file path for its report. It looks sideways — sibling features, type owners, how an abstraction was
-  last extended. Read it before proposing. Skip only for a one-sentence change.
-- **Check the scope.** Several independent subsystems: name the pieces and their order, design the
-  first.
-- **One question per message**, multiple choice where possible. Five questions get the easy ones
-  answered.
-- **Ask about purpose, constraints and what done looks like** — not details the design settles.
-- **Write your understanding back**: outcome, constraints, success — what the human said kept apart
-  from what you assumed. Invite correction. If the request already states it all, reflect it back.
+- A feasibility question needs evidence and a conclusion. Label experiments as disposable.
+- For a bounded change, identify the intended behavior and a check that distinguishes
+  it from the current behavior. Proceed when the request already settles the design.
+- For architectural work, record ownership, interfaces, failure modes and acceptance
+  criteria. Preserve any explicit design or approval stages the user requested.
+- Inspect relevant files and history first. Use `$vvkit-architecture-surveyor` when
+  sibling implementations or ownership are unclear. Apply it inline or follow
+  `$vvkit-delegating-work` for authorized delegation.
+- Ask only about consequential unresolved choices. Reuse decisions already made.
+  When the scope expands, explain what changed before making a new commitment.
 
 ## Say the premises out loud
 
@@ -86,33 +61,13 @@ Say which kind it is before the first question, so the human can correct it:
 - In an existing codebase, follow its patterns. Improve what the change touches when it gets in the
   way; propose nothing that does not serve the goal.
 
-## Offer approaches, then present in sections
+## Present the decision
 
-- Two or three approaches with trade-offs, recommended one first, with why. One design turns review
-  into approve-or-reject.
-- Strip every feature nobody asked for. A design is easier to extend than to cut back.
-- Present in sections sized to difficulty, confirming each. A wall of design gets approved in one skim.
-- Mark each choice a **decision** (weighed against a named alternative) or a **default** (something had
-  to be picked). An unmarked default soon looks like a property of the problem.
-- Cover boundaries, data flow, failure behavior and testing. Each unit: what it does, how it is used,
-  what it depends on. A unit you cannot understand without its internals has its boundary misplaced.
-
-## Write it down when it is architectural
-
-- Save it where the project keeps designs. None named: `.agents/plans/`, only if
-  `git check-ignore -q .agents/plans` succeeds; otherwise ask.
-- Reread for placeholders or "TBD", contradicting sections, a requirement readable two ways (pick one,
-  say which), and scope too large for one plan.
-- Ask the human to review the file. The plan follows — `$vvkit-planning-changes`.
-- **Each approval covers the stage shown, nothing after it.** Agreement in chat permits writing the
-  design; an approved design permits the plan; an approved plan, with how it runs, permits code.
-  Resume at the earliest unapproved stage. Reading code is allowed at any stage.
-
-## Before implementing
-
-- [ ] The kind was stated, and the human could correct it
-- [ ] Your understanding was written back, assumptions marked, corrected where wrong
-- [ ] The human said yes to the design, after seeing it
-- [ ] Every open question that changes the design has an answer
-- [ ] Nothing in the design goes beyond what was asked
-- [ ] For architectural work, the design is written, reviewed, and a plan approved
+- Compare alternatives when the trade-off matters. State the recommended choice,
+  evidence, assumptions and any downside the user needs to weigh.
+- Keep implementation details open when the outcome and boundaries suffice.
+  For structured handoffs, include concrete examples and intermediate checks.
+- Store durable designs with the project's existing designs. Keep temporary plans
+  in the project's ignored workspace. Review the design for contradictions.
+- Use `$vvkit-planning-changes` for work that needs coordination or a resumable plan.
+  Follow user, host and repository requirements for approvals throughout.

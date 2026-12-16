@@ -4,6 +4,13 @@ Run from the agent-kit checkout with Python 3.9 or newer. The CLI accepts a buil
 seven-line scheduling example or its corrected control. Any coordinator with local
 process access can resume a run by ID. Installed skills continue to work independently.
 
+## Inspect a local task
+
+From the kit checkout, run `python3 -m runtime.vvkit scope --repo /path/to/repo --base REV`
+with the task's starting revision. This lists committed, staged, unstaged and
+untracked paths separately. Compare them with the initial dirty paths before
+attributing changes. It does not open a workflow database or send data to a worker.
+
 ## Offline walkthrough
 
 ```sh
@@ -56,6 +63,30 @@ tool requests stop execution. The worker must return plain JSON within 90 second
 There is no automatic retry or fallback.
 
 Run the offline suite with `python3 -m unittest discover -s tests/runtime`.
+
+## Configure guidance per reviewer route
+
+Use named profiles to give the same task different amounts of help. The built-in
+profiles default to `native`, which preserves the original prompt. Neither provider
+names nor model names determine guidance.
+
+```json
+{
+  "independent": {"runtime":"codex","model":"openai/gpt-6-sol","guidance":"minimal"},
+  "stepwise": {"runtime":"opencode","model":"opencode/deepseek-v4.1-flash-free","guidance":"structured"}
+}
+```
+
+- `native` sends only the assignment and output contract.
+- `minimal` adds one constraint to check.
+- `guided` calls out likely mistakes.
+- `structured` gives ordered steps, a unit conversion example and output checks.
+
+Supply the same `--profiles PATH` at start, preview and dispatch. Use
+`python3 -m runtime.vvkit --profiles PATH preview "$id"` to inspect the exact
+ready prompt without starting a worker. The assignment digest includes the brief.
+Changing guidance or destination requires a new run. Every level uses the same
+checker and exact model authorization. This pilot has one role, reviewer.
 
 ## Switch worker or coordinator
 

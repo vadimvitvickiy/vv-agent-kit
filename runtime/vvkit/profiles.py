@@ -2,6 +2,8 @@
 import json
 import re
 
+GUIDANCE = ("native", "minimal", "guided", "structured")
+
 BUILTINS = {
     "offline": {"runtime": "fixture", "model": None},
     "codex": {"runtime": "codex", "model": "openai/gpt-6-sol"},
@@ -22,17 +24,36 @@ def unique(pairs):
     return dict(pairs)
 
 
+def validate(route):
+    if (not isinstance(route, dict) or not {"runtime", "model"} <= route.keys()
+            or route.keys() - {"runtime", "model", "guidance"}
+            or route.get("guidance", "native") not in GUIDANCE):
+        raise ValueError("expected runtime, model and optional guidance level")
+    if route["runtime"] == "fixture" and route["model"] is None:
+        return
+    if (route["runtime"] not in ("opencode", "codex") or not isinstance(route["model"], str)
+            or not re.fullmatch(r"\w[\w.-]*/\w[\w.-]*", route["model"])):
+        raise ValueError("expected supported runtime and provider/model")
+    if route["runtime"] == "codex" and not route["model"].startswith("openai/"):
+        raise ValueError("Codex requires an openai/model route")
+
+
+def resolve(profiles, name):
+    if name not in profiles:
+        raise ValueError("unknown profile")
+    route = profiles[name]
+    validate(route)
+    if route["runtime"] == "fixture" and name != "offline":
+        raise ValueError("fixture execution is reserved for offline reviews")
+    return route
+
+
 def parse(text):
     profiles = json.loads(text, object_pairs_hook=unique)
     if not isinstance(profiles, dict):
         raise ValueError("expected a JSON object of named profiles")
-    for name, route in profiles.items():
+    for name in profiles:
         if name in BUILTINS or not re.fullmatch(r"[a-z][a-z0-9_-]*", name):
             raise ValueError("invalid or reserved profile name")
-        if (not isinstance(route, dict) or set(route) != {"runtime", "model"}
-                or route["runtime"] not in ("opencode", "codex") or not isinstance(route["model"], str)
-                or not re.fullmatch(r"\w[\w.-]*/\w[\w.-]*", route["model"])):
-            raise ValueError("expected supported runtime and provider/model")
-        if route["runtime"] == "codex" and not route["model"].startswith("openai/"):
-            raise ValueError("Codex requires an openai/model route")
+        resolve(profiles, name)
     return profiles

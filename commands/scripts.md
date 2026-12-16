@@ -7,7 +7,7 @@ invokes the same commands.
 
 ```
 scripts/build.sh   compile-check; exit 0 means it compiles
-scripts/test.sh    run tests; writes a run log the Stop hook reads, fails when 0 tests ran
+scripts/test.sh    run tests; writes a result the Stop hook reads, fails when 0 tests ran
 scripts/lint.sh    lint; skips with a message when the linter is not installed
 scripts/db.sh      local database: up, migrate, reset (local only), seed, psql — backend only
 ```
@@ -83,11 +83,11 @@ slower path when a tool is absent rather than failing.
 
 ## 5. Wire the gate
 
-`scripts/test.sh` existing is what activates the Stop test gate, and its run log is what the gate
-reads. Nothing else needs configuring.
-
-If the project has no tests yet, say so: the gate stays inert until `scripts/test.sh` can actually
-run something, which is correct — a gate firing in a project with nothing to run gets disabled.
+An executable `scripts/test.sh` or a configured `KIT_TEST_COMMAND` opts in.
+Ensure the runner clears `vvkit-result.json` to `{}` at launch in the test
+log directory and publishes a result only after success. Include integer fields
+`started` (Unix seconds at launch), `passed` (positive), `failed` and `exit` (both zero).
+Preserve project changes when upgrading an existing script.
 
 ## 5b. Offer the map hook
 

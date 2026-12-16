@@ -5,8 +5,16 @@ description: Use when deciding what to build, run, or test after a change, and b
 
 # Verifying changes
 
-**Evidence before assertions.** Never say complete, fixed or passing without having run the command
-and read its output.
+**Evidence before assertions.** Check the actual result and the inputs it covers
+before claiming completion. Distinguish a resumed run from work you ran yourself.
+
+## Evidence ownership
+
+- In a managed run, use the current run ID, input digest, attempt and verifier
+  verdict. A worker report, plan checkbox or Stop hook exit cannot establish success.
+  Treat changed inputs, missing counts and incomplete results as unverified.
+- In a manual workflow use the runner's actual exit, counts and scope. Confirm that
+  the intended cases ran. Recheck after edits, including edits made during testing.
 
 ## Scope while iterating, sweep at the end
 
@@ -16,7 +24,7 @@ and read its output.
   in shared code — is how a regression ships.
 - A compile-check alone is enough only when no test covers the change.
 - **A delete or rename reaches every suite that references the symbol**, not just the diff.
-- Run the full suite **once at the end**, as the final gate. Not per edit.
+- Run the required final checks once. Use a full sweep for broad impact or when mandated.
 
 ## Report honestly
 
@@ -45,9 +53,9 @@ review that would have caught the problem.
 
 ## Before claiming done
 
-- [ ] The command was run in this session, after the last edit
+- [ ] The result covers the current inputs, including after a handoff
 - [ ] Its output was read, not assumed
 - [ ] The test count is non-zero and matches expectation
-- [ ] The full suite was swept once, at the end
+- [ ] Required final checks ran and any uncovered scope is explicit
 - [ ] Each requirement in the brief, plan or ticket was checked against the diff
 - [ ] Anything unverified is stated as unverified

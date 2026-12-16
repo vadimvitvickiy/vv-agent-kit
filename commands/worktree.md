@@ -8,7 +8,7 @@ Launch each task below as its own agent, in its own git worktree, on its own bra
 Tasks: $ARGUMENTS
 
 **REQUIRED BACKGROUND:** `vvkit:delegating-work` for the spawn-prompt contract and for accepting a
-result, and `vvkit:choosing-subagent-models` — every launch names its model.
+result, and `vvkit:choosing-subagent-models` for native launches.
 
 Use the harness's own worktree isolation: a subagent launched with `isolation: worktree`, in the
 background. Where the harness has none, say so and stop. A `git worktree add` behind the harness's

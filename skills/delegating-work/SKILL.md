@@ -5,7 +5,24 @@ description: Use when a change is expected to span multiple files or modules, or
 
 # Delegating work
 
-**Parallel readers, single writer.** Research fans out. Design decisions and edits never do.
+**One writer per workspace.** Use independent readers when they improve coverage.
+Keep decisions with the coordinator.
+
+## Route by capability
+
+- Start inline. Delegate only within the user's authorization and host permissions.
+  For native agents apply `vvkit:choosing-subagent-models`, including its inheritance rules.
+- For a managed task use its approved profile and supported role. Confirm the
+  destination, access and brief before dispatch. A profile cannot grant permissions.
+  If the required route is unavailable, report the blocker. Never switch providers
+  or disclose repository context implicitly.
+- Match guidance to the role and task. Native keeps the required task contract.
+  Minimal adds the key constraint. Guided names likely omissions. Structured gives
+  ordered steps, examples and intermediate checks for workers needing stronger support.
+  Keep acceptance criteria and authority identical. On a missed check, supply the
+  specific gap before considering a different route.
+- The optional portable review pilot supports synthetic reviews only. Preserve
+  manual operation when no runtime is configured.
 
 ## Gate
 
@@ -37,30 +54,28 @@ description: Use when a change is expected to span multiple files or modules, or
 ## Phases
 
 1. **Scope.** The goal, what is affected, what is out of scope.
-2. **Research — fan out.** Every applicable reader in one message, read-only, with an explicit model —
-   `vvkit:choosing-subagent-models`. Usually: prior art — `vvkit:architecture-surveyor`; any contract,
-   schema or interface touched; the spec or ticket. Several independent failures get one read-only
-   investigator each, returning root cause and proposed change — unless one fix might fix the others,
-   then investigate together.
+2. **Research.** Inspect relevant contracts, examples and requirements. Batch
+   independent read-only work when the host permits. Use `vvkit:architecture-surveyor`
+   for architectural questions.
 3. **Plan — never delegated.** Design stays where the full conversation is —
    `vvkit:designing-changes` — and the plan is written beside it.
 4. **Implement — one writer** at any moment; executing a plan is `vvkit:planning-changes`. Never
    parallel implementers in one working tree. Tasks the human asks to run side by side get a worktree
    and branch each — `/vvkit:worktree` — and merge one at a time.
-5. **Verify, then review.** Build and test first. Then one independent reviewer that never saw your
-   reasoning, reading the diff itself — the one stage always worth delegating.
+5. **Verify, then review.** Check the evidence. Use independent review for
+   consequential changes where authorized. Label a self-review as such.
 
 ## The spawn prompt
 
 Every spawn carries four things; missing one is the usual cause of a useless result.
 
-1. **Objective** — the question, not the procedure. Over-prescribed steps yield shallow work.
+1. **Objective** — the intended outcome and constraints. Fit detail to the selected guidance.
 2. **What is ruled out**, so it does not re-derive dead ends.
 3. **Known paths** — files, symbols, line numbers.
 4. **An output contract** — exact shape and a length cap. A `file:line` or verbatim output behind every
    claim, verified facts apart from inferences.
 
-A subagent gets no conversation history. Anything it needs is in the prompt.
+Supply the necessary context explicitly within the approved data boundary.
 
 ## Accepting a result
 
@@ -68,10 +83,10 @@ A report is a claim about the work, not evidence. It cites locations just as flu
 it read them.
 
 - **Read the cited `file:line` yourself** for every claim a decision rests on.
-- **Re-derive counts and outcomes from the machine** — `git diff --stat` for "changed N places", a
-  re-run or `vvkit:test-runner`'s exit code for "tests pass".
+- **Re-derive counts and outcomes from the machine** — `git diff --stat` for "changed N places", the
+  runner’s exit status, executed cases and failure counts for "tests pass".
 - **High-risk conclusions need a second opinion that never saw the first** — deletion, security,
-  production config, anything the user will act on. Two independent agents, or one briefed to refute;
+  production config, anything the user will act on. Where authorized, use independent reviewers or a refutation pass;
   accept what both agree on or the refuter failed to break.
 
 ## Common mistakes
@@ -79,12 +94,12 @@ it read them.
 | Mistake | Why it fails |
 |-|-|
 | Fanning out implementers to go faster | Conflicting edits; writes stay serial |
-| Delegating the plan | The planner needs the full conversation |
+| Delegating the plan | The coordinator owns scope and unresolved decisions |
 | Accepting a subagent's "done" | It reports what it intended |
 | Running the pipeline on a one-sentence change | That is what the gate is for |
 | Omitting the output contract | Unstructured results defeat the isolation |
 | Nesting subagents | Subagents cannot spawn subagents; chain from the main conversation |
-| Re-reading a result that timed out | It can double-count or truncate. Raise the timeout instead |
+| Re-reading a result that timed out | Reconcile the original attempt before retrying |
 | Reporting a background agent's result before it lands | You do not know what it found until the notification arrives |
 
 Frontmatter fields, tool restrictions, memory, isolation and anti-patterns:

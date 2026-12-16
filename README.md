@@ -99,11 +99,11 @@ Skills load on their own when the situation matches. You never have to name one.
 | `writing-tests` | Behavior changes, a bug is fixed, or a test needs judging on whether it earns its place |
 | `pruning-tests` | A test suite is audited for low-value tests, or tests are deleted, merged or rewritten |
 | `verifying-changes` | Deciding what to build or run, and before claiming anything is done or passing |
-| `reflecting-on-changes` | Code was just written or changed — a self-review loop over the unstaged diff, capped at three passes |
+| `reflecting-on-changes` | Code was just written or changed — self-review of owned changes, including commits and new files |
 | `debugging-systematically` | A test fails or behavior does not match expectation — before any fix is proposed |
 | `reviewing-code` | Reading a diff for defects, asking for a review, or receiving one on your own change |
 | `delegating-work` | A change spans several files, or subagents are on the table |
-| `choosing-subagent-models` | Any subagent is about to be launched — which of `haiku`, `sonnet`, `opus` its job needs |
+| `choosing-subagent-models` | Apply the native host model policy for an authorized launch |
 | `exploring-a-codebase` | Starting in an unfamiliar repo, or a map or architecture note looks stale |
 | `writing-comments` | A diff adds explanatory prose alongside code |
 | `writing-logs` | Adding log statements, or deciding what level a message belongs at |
@@ -158,11 +158,19 @@ configuration and hooks:
 | `session-context` | Injects branch and working-tree state at session start |
 | `using-vvkit` | Injects which skill to load in which situation, at session start and after `/clear` or compaction |
 | `subagent-model-gate` | Refuses a subagent launch that names no `model`, which would inherit the session's. Never picks one itself. On by default; `KIT_SUBAGENT_MODEL_GATE=0` turns it off |
-| `test-gate` | Blocks the turn once per session when source changed after the last test run — **inert unless the project opts in** |
+| `test-gate` | Opt-in reminder once per session unless a nonempty passing run started after the latest source change |
 | `swiftlint` (`vvkit-swift`) | Autocorrects an edited Swift file; surfaces only what it could not fix |
 | `gofmt` (`vvkit-go`) | Formats an edited Go file with goimports, or gofmt when goimports is absent |
 | `db-guard` (`vvkit-backend`) | Refuses schema-dropping tool commands (`drizzle-kit push --force`, `prisma migrate reset`, `rails db:reset`, `migrate drop`) and DROP/TRUNCATE/unbounded DELETE or UPDATE sent to a non-local database, until re-run with `KIT_DB_ACK=1`. A tripwire, not a security boundary; `KIT_DB_GUARD=0` turns it off |
 | `squawk` (`vvkit-backend`) | Lints an edited up-migration with [squawk](https://squawkhq.com) when it is installed: non-concurrent indexes, table rewrites, constraints without `NOT VALID`, missing `lock_timeout` |
+
+The Stop reminder reads `vvkit-result.json` in the configured test log directory.
+Updated Go and Swift templates reset the file to `{}` at launch and publish a
+successful result using the run start time in Unix seconds. For example,
+`{"started":1785542400,"passed":12,"failed":0,"exit":0}`. Existing projects own
+their generated scripts. Update the runner to emit this record or expect a reminder
+on changed code. A recent raw log alone cannot silence it. The verifier must still
+confirm that the intended cases ran.
 
 ## The one rule
 
@@ -235,7 +243,7 @@ and `${CLAUDE_PLUGIN_ROOT}` resolves only inside that manifest.
 
 ```
 scripts/build.sh          compile-check
-scripts/test.sh           run tests; writes the log the Stop hook reads
+scripts/test.sh           run tests; writes the result the Stop hook reads
 scripts/lint.sh           lint; fails on errors only
 scripts/map.sh            regenerate the ranked code map
 scripts/setup-tooling.sh  bind xcodebuildmcp and sourcekit-lsp to Xcode's cache
@@ -245,8 +253,8 @@ They auto-detect project, scheme and simulator at runtime — nothing is substit
 scheme does not break them. Every performance choice in them was measured on a large Xcode project;
 the table in `commands/scripts.md` records what and why.
 
-`scripts/test.sh` existing is also what activates the test gate, and its run log is what makes that
-gate honest. Without something writing that log, the gate fires whether or not tests ran.
+An executable `scripts/test.sh` opts into the Stop reminder. For custom runners,
+see the result format under Hooks.
 
 `setup-tooling.sh` exists because two tools pick a build location for you and neither says so. The
 `xcodebuildmcp` CLI builds into a private store — 3.53 GB of duplicate cache measured on one

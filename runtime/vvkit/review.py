@@ -6,7 +6,7 @@ import uuid
 from pathlib import Path
 
 from . import codex, opencode
-from .profiles import BUILTINS, RateLimited
+from .profiles import BUILTINS, RateLimited, resolve
 
 WORKERS = {"codex": codex, "opencode": opencode}
 
@@ -30,8 +30,28 @@ def assignment(case):
     return OBJECTIVE + "\n" + "\n".join(f"{i}: {line}" for i, line in enumerate(lines, 1))
 
 
-def digest(case):
-    return hashlib.sha256(assignment(case).encode()).hexdigest()
+HINTS = {
+    "native": "",
+    "minimal": "Check the units and the calendar date independently.",
+    "guided": ("Check the declared interval unit against the duration expression. "
+               "Derive the intended date from the requirement. Check the cited line."),
+    "structured": (
+        "1. Locate the start date and interval, including their units.\n"
+        "2. Compare the duration unit used by the expression with the declared interval.\n"
+        "3. Compute the required date independently. For example, two weeks means 14 days.\n"
+        "4. Check that the cited line contains the error. If the expression is correct use 0.\n"
+        "5. Check the JSON fields and date format before submitting."
+    ),
+}
+
+
+def brief(case, route):
+    hint = HINTS[route.get("guidance", "native")]
+    return assignment(case) + ("\n" + hint if hint else "")
+
+
+def digest(case, route):
+    return hashlib.sha256(brief(case, route).encode()).hexdigest()
 
 
 def connect(path):
@@ -46,12 +66,13 @@ def connect(path):
 
 
 def start(db, case, profile, profiles=BUILTINS):
-    if case not in FIXTURES or profile not in profiles:
-        raise ValueError("unknown fixture or profile")
+    if case not in FIXTURES:
+        raise ValueError("unknown fixture")
+    route = resolve(profiles, profile)
     run = uuid.uuid4().hex
     with db:
         db.execute("INSERT INTO reviews VALUES (?, ?, ?, ?, ?, 'ready', NULL, NULL)",
-                   (run, case, digest(case), profile, json.dumps(profiles[profile])))
+                   (run, case, digest(case, route), profile, json.dumps(route)))
     return run
 
 
@@ -63,7 +84,7 @@ def status(db, run):
     task["route"] = json.loads(task["route"])
     if task["result"] is not None:
         task["result"] = json.loads(task["result"])
-    if task["fixture"] not in FIXTURES or task["digest"] != digest(task["fixture"]):
+    if task["fixture"] not in FIXTURES or task["digest"] != digest(task["fixture"], task["route"]):
         task["status"] = "stale"
     return task
 
@@ -82,10 +103,15 @@ def transition(db, task, before, after, result=None):
     return status(db, task["run"])
 
 
-def claim(db, run, profiles=BUILTINS, allowed_model=None):
+def preview(db, run, profiles=BUILTINS):
     task = status(db, run)
-    if task["status"] != "ready" or task["route"] != profiles.get(task["profile"]):
+    if task["status"] != "ready" or task["route"] != resolve(profiles, task["profile"]):
         raise ValueError("run is not ready or profile changed")
+    return dict(task, prompt=brief(task["fixture"], task["route"]))
+
+
+def claim(db, run, profiles=BUILTINS, allowed_model=None):
+    task = preview(db, run, profiles)
     route = task["route"]
     if route["runtime"] != "fixture" and route["model"] != allowed_model:
         raise ValueError("external dispatch requires --allow-model with the exact route")
@@ -112,7 +138,7 @@ def dispatch(db, run, allowed_model=None, profiles=BUILTINS):
     else:
         worker = WORKERS[route["runtime"]]
         try:
-            result = worker.run_worker(assignment(task["fixture"]), route["model"])
+            result = worker.run_worker(brief(task["fixture"], route), route["model"])
         except (RuntimeError, OSError, ValueError, KeyboardInterrupt) as exc:
             failure = {"error": type(exc).__name__}
             if isinstance(exc, RateLimited):

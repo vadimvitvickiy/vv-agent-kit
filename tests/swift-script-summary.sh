@@ -62,6 +62,7 @@ if [ "$action" = test-without-building ]; then
   printf 'Replayed %s\n' "$xctestrun"
 fi
 if [ "$action" = test ] || [ "$action" = test-without-building ]; then
+  if [ "${FIXTURE_ALL_SKIPPED:-}" = 1 ]; then mkdir -p "$result_bundle"; fi
   printf 'Test run with 1 test passed\n'
 fi
 SH
@@ -80,6 +81,10 @@ cat > bin/xcrun <<'SH'
 #!/usr/bin/env bash
 [ "$1" = xcresulttool ] || exit 0
 [ "$#" -eq 6 ] || exit 1
+if [ "${FIXTURE_ALL_SKIPPED:-}" = 1 ]; then
+  printf '{\n  "totalTestCount" : 1,\n  "skippedTests" : 1\n}\n'
+  exit 0
+fi
 cat <<'JSON'
 {
   "testFailures" : [
@@ -132,11 +137,14 @@ contains 'error: build fixture failed' console.log
 run 0 scripts/test.sh --summary
 omits_verbose_output
 contains '1 tests passed' console.log
+receipt="$KIT_LOG_ROOT/test-runs/vvkit-result.json"
+contains '"passed":1,"failed":0,"exit":0' "$receipt"
 contains 'test-runs/Fixture.log' console.log
 contains 'verbose build-for-testing output' "$KIT_LOG_ROOT/test-runs/Fixture.build.log"
 contains 'verbose test output' "$KIT_LOG_ROOT/test-runs/Fixture.log"
 
 FIXTURE_FAIL_ACTION='test' run 65 scripts/test.sh --summary
+contains '{}' "$receipt"
 omits_verbose_output
 contains 'Fixture.swift:10: Expectation failed' console.log
 contains 'preserved in' console.log
@@ -145,6 +153,10 @@ FIXTURE_FAIL_ACTION='test' FIXTURE_TEST_BUNDLE=1 run 65 scripts/test.sh --summar
 omits_verbose_output
 contains 'Expected A, got B' console.log
 contains '1 tests)' console.log
+
+FIXTURE_ALL_SKIPPED=1 run 1 scripts/test.sh --summary
+contains 'No tests executed' console.log
+contains '{}' "$receipt"
 
 mkdir -p default-build/Build/Products
 touch default-build/Build/Products/Fixture_stale.xctestrun

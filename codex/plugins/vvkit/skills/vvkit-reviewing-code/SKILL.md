@@ -26,7 +26,8 @@ Claude hooks and plugin commands are not active in this package. Existing
 - **Scope is the diff.** Read whatever context you need; report only on touched lines. Pre-existing
   problems bury this change's findings. **Exception:** the diff makes an existing defect reachable —
   a dead path now called, an input no longer validated upstream.
-- An empty diff: say so and stop. Reviewing the whole repo instead is a task nobody asked for.
+- Include new files in the assigned scope even when no tracked diff appears.
+  Stop when the requested scope is empty. Preserve staged-only and branch limits.
 
 ## Severity is consequence, not confidence
 
