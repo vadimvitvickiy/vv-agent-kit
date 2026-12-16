@@ -23,6 +23,12 @@ def main():
     target.add_argument("--staged", action="store_true")
     for name in ("local-submit", "local-check"):
         commands.add_parser(name).add_argument("run")
+    decision = commands.add_parser("local-decide")
+    decision.add_argument("run")
+    decision.add_argument("--verdict", choices=("approve", "request-changes"), required=True)
+    test = commands.add_parser("local-test")
+    test.add_argument("run")
+    test.add_argument("argv", nargs=argparse.REMAINDER)
     start = commands.add_parser("start")
     start.add_argument("--fixture", choices=review.FIXTURES, default="weekly")
     start.add_argument("--profile", default="offline")
@@ -46,6 +52,10 @@ def main():
         with closing(review.connect(args.state)) as db:
             if args.command == "local-start":
                 result = local.start(db, args.repo, args.base)
+            elif args.command == "local-decide":
+                result = local.decide(db, args.run, sys.stdin.read(), args.verdict)
+            elif args.command == "local-test":
+                result = local.test(db, args.run, args.argv)
             elif args.command == "local-check":
                 result = local.check_receipt(db, args.run, sys.stdin.read())
             elif args.command == "local-submit":
@@ -76,7 +86,7 @@ def main():
             else:
                 result = getattr(review, args.command)(db, args.run)
             print(json.dumps(result))
-            return int(result["status"] in ("failed", "unverified", "stale"))
+            return int(result["status"] in ("failed", "unverified", "stale", "changes_requested"))
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
 

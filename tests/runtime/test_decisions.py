@@ -1,0 +1,152 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from runtime.vvkit import local, review
+
+
+RUNNER = """
+import json, os, sys, time
+from pathlib import Path
+assert Path('source').read_text() == 'after'
+target = Path(os.environ['KIT_TEST_LOG_DIR']) / 'vvkit-result.json'
+assert not target.exists()
+if sys.argv[1] == 'missing':
+    sys.exit(0)
+if sys.argv[1] == 'modify':
+    Path('source').write_text('drift')
+receipt = dict(passed=2, failed=0, exit=0, started=int(time.time()))
+receipt.update(json.loads(sys.argv[2]))
+target.write_text(json.dumps(receipt))
+sys.exit(int(sys.argv[3]))
+"""
+
+
+class Decisions(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name)
+        self.git("init", "-q")
+        self.source = self.repo / "source"
+        self.source.write_text("before")
+        self.git("add", "source")
+        self.git("commit", "-qm", "base")
+        self.source.write_text("after")
+        self.git("add", "source")
+        self.state = self.repo / ".git" / "state"
+        self.db = review.connect(self.state)
+        self.addCleanup(self.db.close)
+        self.task, self.report = self.checked()
+        self.run_id = self.task["run"]
+
+    def git(self, *args):
+        subprocess.check_call(["git", "-c", "core.fsmonitor=false", "-c", "user.name=Test",
+                               "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+                               *args], cwd=self.repo)
+
+    def checked(self, base=None):
+        task = local.start(self.db, self.repo, base)
+        report = json.dumps(dict(attempt=task["attempt"], digest=task["digest"],
+                                 reviewed=["source"], findings=[]))
+        return local.finish(self.db, task["run"], report), report
+
+    def cli(self, *args, data="", code=0):
+        proc = subprocess.run([sys.executable, "-B", "-m", "runtime.vvkit", "--state",
+                               str(self.state), *args], input=data, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, code, proc.stderr)
+        return json.loads(proc.stdout) if code != 2 else proc.stderr
+
+    def decide(self, verdict="approve", code=0):
+        return self.cli("local-decide", self.run_id, "--verdict", verdict,
+                        data=self.report, code=code)
+
+    def runner(self, mode="normal", exit_code=0, **updates):
+        return [sys.executable, "-c", RUNNER, mode, json.dumps(updates), str(exit_code)]
+
+    def test_explicit_decision_then_verified_completion_survives_restart(self):
+        self.cli("local-test", self.run_id, "--", *self.runner(), code=2)
+        self.cli("local-decide", self.run_id, "--verdict", "approve", data="{}", code=2)
+        approved = self.decide()
+        self.assertEqual((approved["status"], approved["next"]), ("approved", "test"))
+        self.assertEqual(self.decide(), approved)
+        self.decide("request-changes", code=2)
+        done = self.cli("local-test", self.run_id, "--", *self.runner())
+        self.assertEqual((done["status"], done["next"]), ("verified", "complete"))
+        self.assertEqual(done["verification"]["passed"], 2)
+        self.assertEqual(done["verdict"], "approve")
+        self.assertEqual(self.cli("coordinate", self.run_id), done)
+        self.assertEqual(self.cli("local-check", self.run_id, data=self.report), done)
+        self.cli("local-test", self.run_id, "--", *self.runner(), code=2)
+        self.assertNotIn(b"KIT_TEST_LOG_DIR", self.state.read_bytes())
+
+    def test_request_changes_is_terminal(self):
+        result = self.decide("request-changes", code=1)
+        self.assertEqual(result["next"], "stop")
+        self.assertEqual(result["verdict"], "request-changes")
+        self.decide(code=2)
+        self.cli("local-test", self.run_id, "--", *self.runner(), code=2)
+
+    def test_absent_invalid_and_failing_evidence_cannot_complete(self):
+        for kwargs, expected in [({"mode":"missing"}, "unverified"), ({"started":0}, "unverified"),
+                                 ({"started":2**50}, "unverified"), ({"passed":0}, "unverified"),
+                                 ({"passed":True}, "unverified"), ({"failed":1}, "failed"),
+                                 ({"exit":1}, "failed"), ({"exit_code":1}, "failed")]:
+            with self.subTest(kwargs=kwargs):
+                task, report = self.checked()
+                run = task["run"]
+                local.decide(self.db, run, report, "approve")
+                result = local.test(self.db, run, self.runner(**kwargs))
+                self.assertEqual(result["status"], expected)
+                self.assertEqual(result["next"], "stop")
+
+    def test_reject_other_inputs_before_launch_and_changes_during_execution(self):
+        self.decide()
+        self.source.write_text("different")
+        self.assertRaises(ValueError, local.test, self.db, self.run_id, self.runner())
+        self.source.write_text("after")
+        other = self.repo / "extra"
+        other.write_text("untracked")
+        self.assertRaises(ValueError, local.test, self.db, self.run_id, self.runner())
+        other.unlink()
+        self.assertEqual(local.test(self.db, self.run_id, self.runner("modify"))["status"],
+                         "unverified")
+
+    def test_committed_verification_rejects_staged_input_and_later_head(self):
+        self.git("commit", "-qm", "review")
+        task, report = self.checked("HEAD~1")
+        run = task["run"]
+        local.decide(self.db, run, report, "approve")
+        self.source.write_text("other")
+        self.git("add", "source")
+        self.assertRaises(ValueError, local.test, self.db, run, self.runner())
+        self.source.write_text("after")
+        self.git("add", "source")
+        self.assertEqual(local.test(self.db, run, self.runner())["next"], "complete")
+        self.git("commit", "--allow-empty", "-qm", "later")
+        self.assertEqual(self.cli("coordinate", run, code=1)["status"], "stale")
+
+    def test_running_check_survives_restart_and_cancellation_rejects_late_evidence(self):
+        self.decide()
+
+        def during_check(repo, command):
+            self.assertEqual(self.cli("coordinate", self.run_id)["next"], "reconcile")
+            self.cli("local-test", self.run_id, "--", *self.runner(), code=2)
+            self.cli("cancel", self.run_id)
+            return dict(status="verified", reason=None, passed=1)
+
+        with patch("runtime.vvkit.checks.execute", side_effect=during_check):
+            self.assertRaises(ValueError, local.test, self.db, self.run_id, self.runner())
+        self.assertEqual(self.cli("coordinate", self.run_id, code=1)["status"], "cancelled")
+        self.decide(code=2)
+
+    def test_failed_or_unavailable_test_cannot_be_overridden_by_a_verdict(self):
+        self.decide()
+        result = local.test(self.db, self.run_id, ["/does/not/exist"])
+        self.assertEqual(result["status"], "unverified")
+        self.assertEqual(self.decide(code=1)["status"], "unverified")
+        self.assertRaises(ValueError, local.test, self.db, self.run_id, self.runner())

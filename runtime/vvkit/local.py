@@ -7,6 +7,7 @@ import subprocess
 import uuid
 from pathlib import Path
 
+from . import checks
 from .profiles import unique
 
 
@@ -104,7 +105,9 @@ def start(db, repo, base):
 
 
 def status(db, run):
-    row = db.execute("SELECT * FROM local_reviews WHERE run=?", (run,)).fetchone()
+    row = db.execute("""SELECT r.*, d.verdict, d.command_digest, d.verification
+                        FROM local_reviews r LEFT JOIN local_decisions d
+                        ON r.run=d.run AND r.receipt=d.receipt WHERE r.run=?""", (run,)).fetchone()
     if row is None:
         raise ValueError("unknown local review")
     task = dict(row, schema=1, role="reviewer", scope="staged" if row["base"] is None else "committed")
@@ -116,7 +119,14 @@ def status(db, run):
             current = None
         if task["digest"] != current:
             task["status"] = "stale"
-    task["next"] = {"pending": "review", "checked": "inspect"}.get(task["status"], "stop")
+    if task["verification"]:
+        task["verification"] = json.loads(task["verification"])
+    if task["status"] in ("approved", "testing", "verified") and task["verdict"] != "approve":
+        task["status"] = "unverified"
+    if task["status"] == "verified" and (task["verification"] or {}).get("status") != "verified":
+        task["status"] = "unverified"
+    task["next"] = {"pending": "review", "checked": "inspect", "approved": "test",
+                    "testing": "reconcile", "verified": "complete"}.get(task["status"], "stop")
     return task
 
 
@@ -148,6 +158,10 @@ def check(task, report):
 
 def finish(db, run, data=None):
     task = status(db, run)
+    if data is None and task["status"] in ("checked", "approved", "testing"):
+        with db:
+            _advance(db, task, "cancelled")
+        return status(db, run)
     if task["status"] != "pending":
         raise ValueError("local review is no longer pending")
     state, reason, receipt, count = "cancelled", None, None, None
@@ -172,8 +186,67 @@ def finish(db, run, data=None):
 
 def check_receipt(db, run, data):
     task = status(db, run)
-    if task["status"] != "checked":
+    if (task["status"] in ("stale", "cancelled")
+            or (task["status"] != "checked" and not task["verdict"])):
         raise ValueError("expected a current checked report")
     if fingerprint(json.loads(data, object_pairs_hook=unique)) != task["receipt"]:
         raise ValueError("report differs from checked evidence")
     return task
+
+
+def _advance(db, task, state, reason=None):
+    updated = db.execute("""UPDATE local_reviews SET status=?, reason=?
+        WHERE run=? AND status=? AND receipt=? AND digest=?""",
+        (state, reason, task["run"], task["status"], task["receipt"], task["digest"]))
+    if updated.rowcount != 1:
+        raise ValueError("review state changed")
+
+
+def decide(db, run, data, verdict):
+    if verdict not in ("approve", "request-changes"):
+        raise ValueError("unknown verdict")
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        task = check_receipt(db, run, data)
+        if task["verdict"] == verdict:
+            return task
+        if task["status"] != "checked":
+            raise ValueError("review already decided")
+        db.execute("INSERT INTO local_decisions(run, receipt, verdict) VALUES (?, ?, ?)",
+                   (run, task["receipt"], verdict))
+        _advance(db, task, "approved" if verdict == "approve" else "changes_requested")
+    return status(db, run)
+
+
+def _matches_worktree(task):
+    repo = task["repo"]
+    diff = ("diff", "--no-ext-diff", "--no-textconv", "--ignore-submodules=none", "--raw")
+    return not (git(repo, *diff, "--")
+                or (task["base"] and git(repo, *diff, "--cached", task["head"], "--"))
+                or git(repo, "ls-files", "--others", "--exclude-standard", "-z"))
+
+
+def test(db, run, command):
+    if not command:
+        raise ValueError("supply an authorized test command after --")
+    task = status(db, run)
+    if task["status"] != "approved" or not _matches_worktree(task):
+        raise ValueError("expected an approved review and matching clean worktree")
+    with db:
+        _advance(db, task, "testing")
+        db.execute("UPDATE local_decisions SET command_digest=? WHERE run=?",
+                   (fingerprint(command), run))
+    task["status"] = "testing"
+    try:
+        evidence = checks.execute(task["repo"], command)
+        if status(db, run)["status"] != "testing" or not _matches_worktree(task):
+            evidence = dict(status="unverified", reason="drift")
+    except KeyboardInterrupt:
+        evidence = dict(status="unverified", reason="interrupted")
+    except (OSError, ValueError):
+        evidence = dict(status="unverified", reason="unavailable")
+    with db:
+        _advance(db, task, evidence["status"], evidence["reason"])
+        db.execute("UPDATE local_decisions SET verification=? WHERE run=?",
+                   (json.dumps(evidence), run))
+    return status(db, run)

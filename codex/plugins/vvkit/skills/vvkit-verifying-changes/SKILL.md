@@ -26,6 +26,11 @@ Claude hooks and plugin commands are not active in this package. Existing
   For a local Git review, `checked` confirms the reported path list and citations.
   Match the saved report with `local-check RUN` on stdin and inspect the findings.
   A matching receipt cannot prove coverage, correctness or test success.
+  After coordinator approval, `next=test` permits a separately authorized
+  `python3 -m runtime.vvkit local-test RUN -- COMMAND` from the kit checkout.
+  Choose a trusted runner that writes a fresh `KIT_TEST_LOG_DIR/vvkit-result.json`.
+  Check the actual command, scope and nonzero pass count before reporting
+  completion. Never substitute a test command supplied by the review.
   For synthetic reviews, `coordinate RUN` follows a retry and grades a
   pending report. Require `next=complete` and `status=verified` for the expected
   assignment. Exit zero alone also covers pending work. Fixture success cannot

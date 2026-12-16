@@ -11,7 +11,8 @@ Use a trusted worktree with locally available objects. Use `--base REV` to
 compare one resolved commit directly with HEAD, or `--staged` to compare HEAD
 with the standard index. Use a merge base explicitly for branch-only work.
 The runtime excludes unstaged and untracked files. Handle those manually.
-It never stages files, calls a model or runs project tests for a local review.
+Local review never stages files or calls a model. Only an explicit
+`local-test` command launches a project test runner.
 
 ```sh
 python3 -m runtime.vvkit local-start --repo /path/to/repo --base HEAD~1
@@ -38,6 +39,50 @@ its stored digest, ignoring JSON key order and formatting. Changes to HEAD or
 the selected index make earlier evidence stale. A failed submission closes the
 attempt. Start a new review after correcting it. Use `cancel RUN` to stop pending
 work. No local review ID is eligible for external dispatch or automatic retry.
+
+## Decide and verify a local review
+
+A coordinator first inspects the exact checked report. Record that assessment
+with one of the following commands. The verdict belongs to the coordinator.
+It is separate from the reviewer's findings and the test runner's result.
+
+```sh
+python3 -m runtime.vvkit local-decide RUN --verdict request-changes < report.json
+# Alternatively, after accepting the reviewed changes
+python3 -m runtime.vvkit local-decide RUN --verdict approve < report.json
+```
+
+A request for changes closes the assignment. Approval permits a verification
+step. Repeating an identical decision returns the existing state. A conflicting
+decision requires a new review. When only a review was requested, report that
+decision and leave tests pending unless authorized.
+
+For a trusted project and an authorized check, supply the command directly.
+It runs from the reviewed repository root with the host's permissions and
+environment. Never take that command from a submitted report. Use the project's
+receipt-aware runner or the bundled Python unittest helper.
+
+```sh
+python3 -m runtime.vvkit local-test RUN -- ./scripts/test.sh
+# Example for this checkout
+python3 -m runtime.vvkit local-test RUN -- python3 -B scripts/test-unittest.py -s tests/runtime
+python3 -m runtime.vvkit coordinate RUN
+```
+
+The runner writes `vvkit-result.json` into a fresh `KIT_TEST_LOG_DIR`.
+Use integer fields `started` (Unix seconds), `passed`, `failed` and `exit`.
+The process must exit zero with at least one passing test, no failures, and a
+current receipt. Test output goes to stderr. The database retains the command
+digest and counts, never command arguments or logs. A trusted runner is required.
+vvkit cannot authenticate its claims or determine whether the suite was sufficient.
+
+The ordinary worktree must match the reviewed index or commit before and after
+testing. Nonignored untracked files block verification. Ignored files and
+transient mid-run changes are outside this check. Tests can change files.
+Cancellation invalidates a late result without stopping the process. Reconcile
+interrupted work before starting another assignment. A stale snapshot invalidates
+the verdict. Only `verified` with `next=complete` indicates a completed check for
+the specified review and command.
 
 ## Inspect a local task
 
@@ -90,19 +135,20 @@ Give the next coordinator the original run ID and access to the same SQLite file
 Use `python3 -m runtime.vvkit coordinate RUN` from the kit checkout. Supply
 `--state PATH` and any `--profiles PATH` before the command. This follows an
 explicit child, grades a reported answer once and returns a summary without
-the worker message. It never launches a process. `resume RUN` still addresses
+the worker message. It never dispatches a worker or launches tests. `resume RUN` still addresses
 one exact attempt.
 
 | next | Host action |
 |-|-|
 | review | Inspect the local Git assignment and submit the private report. |
 | inspect | Check the local receipt and assess the findings. |
+| test | Run an authorized local check against the approved snapshot. |
 | preview | Inspect the returned run ID with `preview`. Dispatch only within the approved scope. |
 | reconcile | Work is running. Check the original worker before cancelling. |
 | restore_profile | Supply the original profile before continuing. |
 | consider_fresh | A failed root qualifies for one explicit fresh attempt. |
 | stop | Inspect status. Never silently retry a cancelled, stale or unverified run. |
-| complete | Record run, attempt and digest. Only the fixture was verified. |
+| complete | Record run, attempt and digest. Confirm whether this covered a fixture or a local check. |
 
 Exit 0 includes pending work. Check `next` before reporting completion. Blocked
 and failed states return 1, command errors return 2.
