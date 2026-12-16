@@ -14,6 +14,7 @@ GUIDES = {
     "delegating-work": ("worker-routing.md", "subagent-reference.md"),
     "choosing-subagent-models": ("host.md",),
     "reviewing-code": ("local-review.md",),
+    "reflecting-on-changes": ("self-review.md",),
     "verifying-changes": (),
 }
 

@@ -13,9 +13,10 @@ def inventory(repo, base):
     def paths(*args):
         return [os.fsdecode(path) for path in git(*args).split(b"\0") if path]
 
-    start = git("rev-parse", "--verify", "--end-of-options", base + "^{commit}").decode().strip()
-    head = git("rev-parse", "--verify", "HEAD").decode().strip()
-    diff = ("diff", "--no-renames", "--name-only", "-z")
+    start = local.revision(repo, base)
+    head = local.revision(repo, "HEAD")
+    diff = ("diff", "--no-ext-diff", "--no-textconv", "--ignore-submodules=none",
+            "--no-renames", "--name-only", "-z")
     return {
         "base": start, "head": head,
         "committed": paths(*diff, start, head, "--"),

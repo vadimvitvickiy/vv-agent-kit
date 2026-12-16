@@ -22,17 +22,20 @@ class ReviewScope(unittest.TestCase):
             git("add", ".")
             git("commit", "-qm", "base")
             base = git("rev-parse", "HEAD")
+            git("config", "diff.ignoreSubmodules", "all")
             file.write_text("worker")
             git("commit", "-qam", "worker")
             file.write_text("staged")
             git("add", ".")
+            git("update-index", "--add", "--cacheinfo", "160000", base, "vendor")
             file.write_text("pending")
             (repo / "new\nfile").write_text("private content")
             cmd = [sys.executable, "-m", "runtime.vvkit", "scope",
                    "--repo", directory, "--base", base]
             report = json.loads(subprocess.check_output(cmd))
-            for layer in ("committed", "staged", "unstaged"):
-                self.assertEqual(report[layer], ["mixed.txt"])
+            self.assertEqual(report["committed"], ["mixed.txt"])
+            self.assertEqual(report["staged"], ["mixed.txt", "vendor"])
+            self.assertEqual(report["unstaged"], ["mixed.txt", "vendor"])
             self.assertEqual(report["untracked"], ["new\nfile"])
             self.assertNotIn("private content", str(report))
             self.assertEqual(git("show", ":mixed.txt"), "staged")

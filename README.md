@@ -10,7 +10,7 @@ same local review process through JSON and a command line.
 ## Start without a plugin
 
 From this checkout with Python 3.9+, use `python3 -m runtime.vvkit guide` to
-list the six portable workflows. Read one with `python3 -m runtime.vvkit guide
+list the portable workflows. Read one with `python3 -m runtime.vvkit guide
 planning-changes`. Each guide lists its optional references.
 
 With Git, start a review of staged changes

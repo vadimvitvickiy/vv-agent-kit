@@ -30,10 +30,11 @@ any selected worker client and the authorized project test command.
 python3 -I /path/to/vvkit.pyz guide
 python3 -I /path/to/vvkit.pyz guide reviewing-code
 python3 -I /path/to/vvkit.pyz guide reviewing-code --reference local-review.md
+python3 -I /path/to/vvkit.pyz guide reflecting-on-changes --reference self-review.md
 ```
 
 The index contains only names and triggers for design, planning, delegation,
-worker selection, review and verification. Load one body at a time and
+worker selection, review, self-review and verification. Load one body at a time and
 request references by their listed filenames. The SHA-256 digest identifies
 the exact returned body. Generic host notes replace native plugin settings.
 Use the same launcher when following examples written for a checkout.
@@ -226,7 +227,8 @@ the specified review and command.
 
 From the kit checkout, run `python3 -m runtime.vvkit scope --repo /path/to/repo --base REV`
 with the task's starting revision. This lists committed, staged, unstaged and
-untracked paths separately. Compare them with the initial dirty paths before
+untracked paths separately. It includes changed submodule paths even when
+Git normally hides them. Inspect submodules manually. Compare the inventory with the initial dirty paths before
 attributing changes. It does not open a workflow database or send data to a worker.
 
 ## Offline walkthrough
