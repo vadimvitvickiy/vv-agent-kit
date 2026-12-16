@@ -5,6 +5,25 @@ checks evidence against a real Git diff. External worker commands only handle
 the synthetic recurrence fixtures. Any coordinator with local access can
 continue by run ID and database location.
 
+## Run outside the checkout
+
+Build a single Python archive in a trusted directory. Use a new destination.
+The builder includes the runtime modules and license. No plugin, state,
+profiles or credentials travel with it.
+
+```sh
+python3 scripts/build-runtime.py /path/to/vvkit.pyz
+python3 -I /path/to/vvkit.pyz routes
+python3 -I /path/to/vvkit.pyz --state /private/path/review.sqlite coordinate RUN
+```
+
+Use the archive in place of `python3 -m runtime.vvkit` for every example below.
+The default state path is relative to the current directory. Use an absolute
+`--state` path to resume from different directories. A local Git assignment
+also requires the original worktree at the recorded path. Keep the archive and
+database outside that worktree. The host still supplies Git, Python 3.9+,
+any selected worker client and the authorized project test command.
+
 ## Coordination decisions
 
 `coordinate RUN` returns the next action and a `decision` object for both

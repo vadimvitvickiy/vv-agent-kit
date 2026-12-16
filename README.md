@@ -18,6 +18,7 @@ python3 -m runtime.vvkit local-brief RUN
 python3 -m runtime.vvkit local-lines RUN --file 0
 ```
 
+For hosts without a checkout, [build a single Python archive](runtime/README.md#run-outside-the-checkout).
 Any authorized local coordinator can continue with the same state database
 and run ID. The host chooses how to perform each role. The [runtime guide](runtime/README.md)
 explains structured guidance, report submission and independent checks.
