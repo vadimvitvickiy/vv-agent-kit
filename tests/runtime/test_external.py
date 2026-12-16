@@ -60,8 +60,7 @@ print(json.dumps({"schema":1,"model":request["model"],
                        '{"schema":1,"schema":1,"model":"local/team/model:small","result":{}}',
                        '{"schema":1,"model":"local/team/model:small","result":{},"tool":"x"}']:
             run = review.start(self.db, "weekly", "lab", self.routes)
-            with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess(
-                    [], 0, output)):
+            with patch("runtime.vvkit.external.process.run", return_value=output):
                 self.assertRaises((ValueError, RuntimeError), review.dispatch,
                                   self.db, run, MODEL, self.routes, worker_path=sys.executable)
             self.assertEqual(review.status(self.db, run)["status"], "unverified")

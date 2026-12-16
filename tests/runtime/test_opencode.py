@@ -46,6 +46,9 @@ class Peer:
                 self.send({"id": 54, "method": "session/request_permission", "params": {}})
             if self.fault == "tool":
                 self.update({"sessionUpdate": "tool_call_update", "status": "failed"})
+            if self.fault == "oversized":
+                for _ in range(32):
+                    self.update({"sessionUpdate": "agent_thought_chunk", "text": "a" * 32768})
             for part in ['{"line":5,', '"date":"2026-01-12"}']:
                 self.update({"sessionUpdate": "agent_message_chunk",
                              "content": {"type": "text", "text": part}})
@@ -59,6 +62,11 @@ class Peer:
 
 
 class AdapterTests(unittest.IsolatedAsyncioTestCase):
+    async def test_limit_counts_all_events_even_when_answer_is_small(self):
+        peer = Peer("oversized")
+        with self.assertRaisesRegex(RuntimeError, "stdout limit"):
+            await exchange(peer.reader, peer, "/tmp", "provider/model", "question")
+
     async def test_chunks(self):
         peer = Peer()
         result = await exchange(peer.reader, peer, "/tmp", "provider/model", "question")

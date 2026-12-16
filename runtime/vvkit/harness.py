@@ -2,10 +2,10 @@
 import json
 import os
 import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 
+from . import process
 from .profiles import HARNESS_MODEL, unique
 
 BUNDLED = Path("/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh")
@@ -56,11 +56,6 @@ def run_worker(prompt, model, timeout=90):
         config.write_text(overlay())
         cmd = [executable(), "headless", "--patch", str(config), "--permission-mode",
                "read-only", "--approval-policy", "never", "--json", "-"]
-        try:
-            proc = subprocess.run(cmd, input=prompt, cwd=cwd, text=True, capture_output=True,
-                                  env={"HOME": str(Path.home()), "PATH": os.defpath}, timeout=timeout)
-        except subprocess.TimeoutExpired as exc:
-            raise TimeoutError("Harness deadline exceeded") from exc
-        if proc.returncode:
-            raise RuntimeError(f"Harness exited with status {proc.returncode}")
-        return decode(proc.stdout)
+        output = process.run(cmd, cwd=cwd, prompt=prompt, timeout=timeout,
+                             env={"HOME": str(Path.home()), "PATH": os.defpath})
+        return decode(output)

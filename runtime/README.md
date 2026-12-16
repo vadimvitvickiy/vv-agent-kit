@@ -203,8 +203,12 @@ enforce the requested destination, disable tools and avoid sending other data.
 Use the same trusted adapter on retry. The executable itself is not pinned.
 
 Read one JSON object from stdin. Send only `prompt` to the requested model.
-Write one JSON object to stdout and exit zero within 90 seconds. Example shapes
-with an abbreviated prompt follow.
+Write one JSON object to stdout and exit zero within 90 seconds. For external
+workers, Codex, OpenCode ACP and DeepSeek Harness, the stdout stream must be valid
+UTF-8 within 1 MiB, including any CLI events. The coordinator discards stderr
+and rejects oversized replies without accepting a partial answer.
+
+Example shapes with an abbreviated prompt follow.
 
 ```json
 {"schema":1,"role":"reviewer","model":"local/team/model:small","prompt":"Review ..."}

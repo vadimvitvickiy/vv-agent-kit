@@ -1,9 +1,9 @@
 """Read one schema-constrained response from a noninteractive Codex process."""
 import json
-import subprocess
 import tempfile
 from pathlib import Path
 
+from . import process
 from .profiles import unique
 
 SCHEMA = {
@@ -45,11 +45,4 @@ def run_worker(prompt, model, timeout=90):
             "--disable", "hooks", "--disable", "multi_agent", "-c", 'web_search="disabled"',
             "--model", model.removeprefix("openai/"), "--output-schema", str(schema), "-",
         ]
-        try:
-            proc = subprocess.run(command, input=prompt, cwd=workspace, text=True,
-                                  capture_output=True, timeout=timeout, check=True)
-        except subprocess.TimeoutExpired as exc:
-            raise TimeoutError("Codex deadline exceeded") from exc
-        except subprocess.CalledProcessError as exc:
-            raise RuntimeError(f"Codex exited with status {exc.returncode}") from exc
-        return decode(proc.stdout)
+        return decode(process.run(command, cwd=workspace, prompt=prompt, timeout=timeout))

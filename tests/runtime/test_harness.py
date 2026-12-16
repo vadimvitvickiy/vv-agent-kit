@@ -1,5 +1,4 @@
 import json
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -24,21 +23,21 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(cmd[cmd.index("--approval-policy")+1], "never")
             self.assertNotIn("DEEPSEEK_API_KEY", opts["env"])
             self.assertNotIn("--session-id", cmd)
-            self.assertEqual(opts["input"], review.assignment("weekly"))
+            self.assertEqual(opts["prompt"], review.assignment("weekly"))
             config = overlay.read_text()
             self.assertIn("provider: deepseek-account", config)
             self.assertIn("model: deepseek-flash", config)
             for name in ("tool-bash", "tool-web", "tool-fs", "tool-subagent",
                          "llm-deepseek", "llm-retry", "agent-instructions"):
                 self.assertIn(f"id: {name}\n  disabled: true", config)
-            return subprocess.CompletedProcess(cmd, 0, events({"type":"thinking","text":"ignored"}))
+            return events({"type":"thinking","text":"ignored"})
 
         with tempfile.TemporaryDirectory() as tmp:
             db = review.connect(Path(tmp) / "db.sqlite")
             self.addCleanup(db.close)
             run = review.start(db, "weekly", "harness")
             with patch.object(harness, "executable", return_value="/test/dsh"), \
-                    patch.object(subprocess, "run", side_effect=execute) as worker:
+                    patch.object(harness.process, "run", side_effect=execute) as worker:
                 self.assertRaises(ValueError, review.dispatch, db, run, "deepseek/deepseek-flash")
                 review.dispatch(db, run, "deepseek-account/deepseek-flash")
                 self.assertEqual(worker.call_count, 1)
@@ -53,7 +52,6 @@ class HarnessTests(unittest.TestCase):
 
     def test_process_failure_never_accepted(self):
         with patch.object(harness, "executable", return_value="/test/dsh"):
-            with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess(
-                    [], 1, events())):
+            with patch.object(harness.process, "run", side_effect=RuntimeError("exit 1")):
                 self.assertRaises(RuntimeError, harness.run_worker, "task",
                                   "deepseek-account/deepseek-flash")

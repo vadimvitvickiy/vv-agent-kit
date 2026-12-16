@@ -1,5 +1,4 @@
 import json
-import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -33,7 +32,7 @@ class CodexTests(unittest.TestCase):
                 codex.decode(stream(*events))
 
     def test_failed_process_cannot_return_a_verdict(self):
-        for fault in (subprocess.TimeoutExpired("codex", 90), subprocess.CalledProcessError(1, "codex")):
-            with self.subTest(fault=fault), patch("subprocess.run", side_effect=fault):
+        for fault in (TimeoutError(), RuntimeError("exit 1")):
+            with self.subTest(fault=fault), patch.object(codex.process, "run", side_effect=fault):
                 with self.assertRaises((TimeoutError, RuntimeError)):
                     codex.run_worker("question", "openai/test")

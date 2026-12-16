@@ -6,6 +6,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from .process import LIMIT, abort
 from .profiles import RateLimited, unique
 
 MODE = "vvkit-review"
@@ -14,15 +15,20 @@ MODE = "vvkit-review"
 async def exchange(reader, writer, cwd, model, prompt):
     session = None
     chunks = []
+    remaining = LIMIT
 
     async def call(number, method, **params):
+        nonlocal remaining
         request = dict(jsonrpc="2.0", id=number, method=method, params=params)
         writer.write((json.dumps(request) + "\n").encode())
         while True:
             line = await reader.readline()
+            remaining -= len(line)
+            if remaining < 0:
+                raise RuntimeError("ACP exceeded stdout limit")
             if not line:
                 raise RuntimeError("ACP closed before completing the request")
-            message = json.loads(line, object_pairs_hook=unique)
+            message = json.loads(line.decode(), object_pairs_hook=unique)
             if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
                 raise RuntimeError("invalid ACP response")
             if message.get("method") == "session/update":
@@ -93,7 +99,7 @@ Return the requested JSON only. Do not call tools.
         process = await asyncio.create_subprocess_exec(
             executable, "acp", cwd=workspace, env={"HOME": home, "PATH": os.defpath},
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL)
+            stderr=asyncio.subprocess.DEVNULL, start_new_session=os.name == "posix")
         try:
             return await asyncio.wait_for(exchange(process.stdout, process.stdin,
                                                    str(workspace), model, prompt), timeout)
@@ -106,8 +112,7 @@ Return the requested JSON only. Do not call tools.
             try:
                 await asyncio.wait_for(process.wait(), 3)
             except asyncio.TimeoutError:
-                process.kill()
-                await process.wait()
+                await abort(process)
 
 
 def run_worker(prompt, model, timeout=90):
