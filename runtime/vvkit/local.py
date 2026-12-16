@@ -89,7 +89,7 @@ def changed_lines(repo, old_blob, new_blob):
     return lines
 
 
-def start(db, repo, base, criteria=None):
+def start(db, repo, base, criteria=None, task_id=None):
     root = str(Path(repo).resolve())
     if git(root, "rev-parse", "--show-toplevel").removesuffix(b"\n") != os.fsencode(root):
         raise ValueError("--repo must be a worktree root")
@@ -102,6 +102,14 @@ def start(db, repo, base, criteria=None):
         changed_lines(root, *pair)
     run = "local-" + uuid.uuid4().hex
     with db:
+        if task_id is not None:
+            db.execute("BEGIN IMMEDIATE")
+            task = tasks.status(db, task_id)
+            if task["next"] != "implement" or task["criteria_sha256"] != criteria_sha256:
+                raise ValueError("expected a planned task and matching --criteria document")
+            if db.execute("SELECT 1 FROM task_reviews WHERE task=?", (task_id,)).fetchone():
+                raise ValueError("task already assigned, resume it by ID")
+            db.execute("INSERT INTO task_reviews VALUES (?, ?)", (task_id, run))
         db.execute("""INSERT INTO local_reviews
             (run, repo, base, head, paths, digest, attempt, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')""",
@@ -110,6 +118,23 @@ def start(db, repo, base, criteria=None):
             db.execute("INSERT INTO local_criteria VALUES (?, ?, ?)",
                        (run, str(criteria.absolute()), criteria_sha256))
     return status(db, run)
+
+
+def development_status(db, run):
+    task = tasks.status(db, run)
+    link = db.execute("SELECT review FROM task_reviews WHERE task=?", (run,)).fetchone()
+    if link is None:
+        return task
+    evidence = status(db, link["review"])
+    if evidence["criteria_sha256"] != task["criteria_sha256"]:
+        raise ValueError("review no longer matches task criteria")
+    task.update(review=evidence, stage="review", next=evidence["next"],
+                decision=evidence["decision"])
+    if evidence["next"] in ("test", "reconcile", "complete"):
+        task["stage"] = "verification"
+    if evidence["next"] in ("complete", "stop"):
+        task["status"] = evidence["status"]
+    return task
 
 
 def status(db, run):

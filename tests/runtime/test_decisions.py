@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from runtime.vvkit import local, review
+from runtime.vvkit import local, review, tasks
 
 
 RUNNER = """
@@ -67,6 +67,34 @@ class Decisions(unittest.TestCase):
 
     def runner(self, mode="normal", exit_code=0, **updates):
         return [sys.executable, "-c", RUNNER, mode, json.dumps(updates), str(exit_code)]
+
+    def test_task_follows_linked_evidence_through_restart_and_drift(self):
+        doc = self.repo / ".git" / "criteria.md"
+        doc.write_text("Preserve drafts")
+        project = tasks.save_project(self.db, "Inbox", doc)
+        run = tasks.start(self.db, project["project"], "Save", doc)["run"]
+        args = ["local-start", "--repo", self.repo, "--staged", "--task", run, "--criteria"]
+        self.cli(*args, doc, code=2)
+        for stage in ("design", "plan"):
+            tasks.record(self.db, run, stage, doc)
+        self.cli(*args, self.source, code=2)
+        linked = self.cli(*args, doc)
+        self.cli(*args, doc, code=2)
+        self.assertEqual(self.cli("resume", run)["review"], linked)
+        report = json.dumps(dict(attempt=linked["attempt"], digest=linked["digest"],
+                                 reviewed=linked["paths"], findings=[]))
+        local.finish(self.db, linked["run"], report)
+        self.assertEqual(self.cli("coordinate", run)["next"], "inspect")
+        local.decide(self.db, linked["run"], report, "approve")
+        self.assertEqual(self.cli("coordinate", run)["next"], "test")
+        local.test(self.db, linked["run"], self.runner())
+        result = self.cli("resume", run)
+        self.assertEqual((result["status"], result["next"]), ("verified", "complete"))
+        self.assertEqual(result["review"]["verification"]["passed"], 2)
+        self.source.write_text("another change")
+        self.git("add", "source")
+        stale = self.cli("coordinate", run, code=1)
+        self.assertEqual((stale["status"], stale["next"]), ("stale", "stop"))
 
     def test_external_criteria_change_invalidates_verified_snapshot_after_restart(self):
         criteria = self.repo / ".git" / "rule.md"

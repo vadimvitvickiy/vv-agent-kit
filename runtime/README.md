@@ -36,9 +36,25 @@ A different document for that stage or a skipped stage is rejected.
 
 The host owns the work. The runtime records supplied documents and reports
 the last recorded stage and next action. At `next=implement` the host can
-begin implementation. No worker runs automatically. Implementation tracking
-and review linkage remain separate work. Task records cannot establish
-verification or authorize execution.
+implement the plan. No worker runs automatically. After implementing, check
+that the selected repository and diff correspond to this task. The project
+name and context alone cannot prove that association.
+
+```sh
+kit local-start --task TASK_ID --repo /path/to/project --base BASE_COMMIT --criteria criteria.md
+kit resume TASK_ID
+```
+
+For staged work use `--staged` in place of `--base BASE_COMMIT`. Supply the
+same criteria bytes and keep that file available for subsequent checks.
+One task links to one review. Repeated starts are rejected. After interruption
+use `coordinate TASK_ID` and follow the current `next` action. Use `review.run`
+for the local review commands below. Resume with a runtime that supports
+`local-start --task`. Older launchers cannot see the link.
+
+Only the linked review's live evidence can yield `verified` and `complete`.
+A changed snapshot stops the task. Rework currently requires a new task.
+Review decisions and test execution still require separate authorization.
 
 ## Run outside the checkout
 

@@ -33,6 +33,7 @@ def main():
     inventory.add_argument("--repo", default=".")
     local_start = commands.add_parser("local-start")
     local_start.add_argument("--repo", required=True)
+    local_start.add_argument("--task", help="attach this review to a planned development task")
     local_start.add_argument("--criteria", type=Path, help="bind a local acceptance document")
     target = local_start.add_mutually_exclusive_group(required=True)
     target.add_argument("--base")
@@ -90,13 +91,14 @@ def main():
             if args.command == "task-start":
                 result = tasks.start(db, args.project, args.objective, args.criteria)
             elif args.command == "task-record":
-                result = tasks.record(db, args.run, args.stage, args.file)
+                tasks.record(db, args.run, args.stage, args.file)
+                result = local.development_status(db, args.run)
             elif getattr(args, "run", "").startswith("task-"):
                 if args.command not in ("resume", "coordinate", "status"):
                     raise ValueError("development tasks cannot use review actions")
-                result = tasks.status(db, args.run)
+                result = local.development_status(db, args.run)
             elif args.command == "local-start":
-                result = local.start(db, args.repo, args.base, args.criteria)
+                result = local.start(db, args.repo, args.base, args.criteria, args.task)
             elif args.command == "local-brief":
                 result = briefs.local_brief(local.status(db, args.run), args.guidance)
                 if args.criteria is not None:
@@ -125,9 +127,6 @@ def main():
                     result = local.status(db, args.run)
                 else:
                     raise ValueError("local reviews cannot dispatch to workers")
-                if args.command == "coordinate":
-                    print(json.dumps(result))
-                    return int(result["next"] == "stop")
             elif args.command == "start":
                 result = review.status(db, review.start(db, args.fixture, args.profile, routes))
             elif args.command == "correct":
@@ -144,6 +143,8 @@ def main():
             else:
                 result = getattr(review, args.command)(db, args.run)
             print(json.dumps(result))
+            if result.get("next") == "stop" and args.command == "coordinate":
+                return 1
             return int(result["status"] in ("failed", "unverified", "stale", "changes_requested"))
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
