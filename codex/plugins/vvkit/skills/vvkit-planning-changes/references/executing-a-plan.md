@@ -20,7 +20,10 @@ managed runs. Never infer success from a worker's summary alone.
   with the current files, commit range and test results before continuing.
   Ignore a ledger naming another plan.
 - **Managed runs.** Treat the runtime as the sole owner of task status.
-  Resume by run ID. Check the assignment digest, attempt and verdict before
+  For vvkit's optional synthetic review pilot, keep the root ID, database location
+  and profile name. From the kit checkout use `python3 -m runtime.vvkit coordinate RUN`
+  to follow a retry across hosts without dispatch. Check the active run ID,
+  assignment digest, attempt and verdict before
   accepting completion. A human-readable summary may point to the run.
   Never use a ledger marker to override a stale, missing or failed result.
 - **Interrupted work.** Reconcile running attempts before retrying. Resume

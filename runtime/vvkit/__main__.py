@@ -21,11 +21,12 @@ def main():
     correct = commands.add_parser("correct")
     correct.add_argument("run")
     correct.add_argument("--strategy", choices=["fresh"], required=True)
-    for name in ("preview", "dispatch", "verify", "resume", "status", "cancel"):
+    for name in ("coordinate", "preview", "dispatch", "verify", "resume", "status", "cancel"):
         action = commands.add_parser(name)
         action.add_argument("run")
         if name == "dispatch":
             action.add_argument("--allow-model")
+            action.add_argument("--worker", type=Path)
     args = parser.parse_args()
     try:
         if args.command == "scope":
@@ -39,10 +40,15 @@ def main():
                 result = review.status(db, review.start(db, args.fixture, args.profile, routes))
             elif args.command == "correct":
                 result = review.status(db, review.correct(db, args.run, args.strategy, routes))
+            elif args.command == "coordinate":
+                result = review.coordinate(db, args.run, routes)
+                print(json.dumps(result))
+                return int(result["next"] in ("stop", "restore_profile", "consider_fresh"))
             elif args.command == "preview":
                 result = review.preview(db, args.run, routes)
             elif args.command == "dispatch":
-                result = review.dispatch(db, args.run, args.allow_model, routes)
+                result = review.dispatch(db, args.run, args.allow_model, routes,
+                                         worker_path=args.worker)
             else:
                 result = getattr(review, args.command)(db, args.run)
             print(json.dumps(result))

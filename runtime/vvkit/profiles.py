@@ -4,7 +4,12 @@ import re
 
 GUIDANCE = ("native", "minimal", "guided", "structured")
 
+HARNESS_MODEL = "deepseek-account/deepseek-flash"
+DIRECT_MODEL = "deepseek/deepseek-flash"
+
 BUILTINS = {
+    "harness": {"runtime": "harness", "model": HARNESS_MODEL},
+    "deepseek": {"runtime": "deepseek", "model": DIRECT_MODEL},
     "offline": {"runtime": "fixture", "model": None},
     "codex": {"runtime": "codex", "model": "openai/gpt-6-sol"},
     "hybrid": {"runtime": "opencode", "model": "opencode/deepseek-v4.1-flash-free"},
@@ -13,7 +18,7 @@ BUILTINS = {
 
 class RateLimited(RuntimeError):
     def __init__(self, retry_ms):
-        self.retry_ms = retry_ms if type(retry_ms) is int and retry_ms >= 0 else None
+        self.retry_ms = retry_ms if type(retry_ms) is int and 0 <= retry_ms < 2**63 else None
         delay = "" if self.retry_ms is None else f", retry after {self.retry_ms} ms"
         super().__init__("Provider rate limit (429)" + delay)
 
@@ -30,6 +35,19 @@ def validate(route):
             or route.get("guidance", "native") not in GUIDANCE):
         raise ValueError("expected runtime, model and optional guidance level")
     if route["runtime"] == "fixture" and route["model"] is None:
+        return
+    if route["runtime"] == "external":
+        if (not isinstance(route["model"], str)
+                or not re.fullmatch(r"[\w.-]+/[^\s\x00-\x1f]+", route["model"])):
+            raise ValueError("expected external provider/model")
+        return
+    if route["runtime"] == "harness":
+        if route["model"] != HARNESS_MODEL:
+            raise ValueError("unsupported Harness model")
+        return
+    if route["runtime"] == "deepseek":
+        if route["model"] != DIRECT_MODEL:
+            raise ValueError("unsupported DeepSeek model")
         return
     if (route["runtime"] not in ("opencode", "codex") or not isinstance(route["model"], str)
             or not re.fullmatch(r"\w[\w.-]*/\w[\w.-]*", route["model"])):

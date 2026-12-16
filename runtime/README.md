@@ -49,6 +49,91 @@ after cancellation. A child cannot request another retry. Resume never launches
 work. Stale evidence, invalid dates or line numbers, transport errors and changed
 routes block correction. A quota error remains unverified.
 
+## Continue from any host
+
+Give the next coordinator the original run ID and access to the same SQLite file.
+Use `python3 -m runtime.vvkit coordinate RUN` from the kit checkout. Supply
+`--state PATH` and any `--profiles PATH` before the command. This follows an
+explicit child, grades a reported answer once and returns a summary without
+the worker message. It never launches a process. `resume RUN` still addresses
+one exact attempt.
+
+| next | Host action |
+|-|-|
+| preview | Inspect the returned run ID with `preview`. Dispatch only within the approved scope. |
+| reconcile | Work is running. Check the original worker before cancelling. |
+| restore_profile | Supply the original profile before continuing. |
+| consider_fresh | A failed root qualifies for one explicit fresh attempt. |
+| stop | Inspect status. Never silently retry a cancelled, stale or unverified run. |
+| complete | Record run, attempt and digest. Only the fixture was verified. |
+
+Exit 0 includes pending work. Check `next` before reporting completion. Blocked
+and failed states return 1, command errors return 2.
+
+## DeepSeek without OpenCode
+
+The `harness` profile uses an existing DeepSeek Harness sign-in. On macOS it
+finds the bundled CLI inside DeepSeek Harness.app. Elsewhere install `dsh` on
+PATH. Tested with Harness 0.3.0-rc.2. The temporary headless overlay selects
+the account provider, disables bundled tools and API-key fallback, and uses
+read-only mode with approvals disabled. Harness manages its own stored login
+and may retain sessions. Use a trusted installation and headless profile.
+The CLI confirms session completion, not the backend's identity.
+
+```sh
+python3 -m runtime.vvkit start --profile harness
+# Set id to the returned run ID.
+python3 -m runtime.vvkit preview "$id"
+python3 -m runtime.vvkit dispatch "$id" --allow-model deepseek-account/deepseek-flash
+python3 -m runtime.vvkit coordinate "$id"
+```
+
+The separate `deepseek` profile calls the official HTTPS chat API directly.
+It requires `DEEPSEEK_API_KEY` in the dispatch environment and explicit
+`--allow-model deepseek/deepseek-flash`. It never uses the desktop login.
+A missing key leaves the review ready. Both profiles support only the built-in
+synthetic review. Neither is an automatic fallback.
+
+## Connect another model
+
+Use a named Codex profile for another model available through that CLI.
+For a provider with its own client, set a trusted local profile in `workers.json`.
+
+```json
+{"lab":{"runtime":"external","model":"local/team/model:small","guidance":"structured"}}
+```
+
+```sh
+python3 -m runtime.vvkit --profiles workers.json start --profile lab
+# Set id to the returned run ID.
+python3 -m runtime.vvkit --profiles workers.json preview "$id"
+python3 -m runtime.vvkit --profiles workers.json dispatch "$id" \
+  --allow-model local/team/model:small --worker /absolute/path/to/trusted-adapter
+python3 -m runtime.vvkit --profiles workers.json coordinate "$id"
+```
+
+The host supplies a trusted executable at dispatch. Profiles cannot specify
+commands. The process receives no arguments, a temporary working directory,
+a separate temporary HOME and a system PATH. This is **not an OS sandbox**.
+The adapter runs with the host's privileges. It must handle authentication,
+enforce the requested destination, disable tools and avoid sending other data.
+Use the same trusted adapter on retry. The executable itself is not pinned.
+
+Read one JSON object from stdin. Send only `prompt` to the requested model.
+Write one JSON object to stdout and exit zero within 90 seconds. Example shapes
+with an abbreviated prompt follow.
+
+```json
+{"schema":1,"role":"reviewer","model":"local/team/model:small","prompt":"Review ..."}
+```
+
+```json
+{"schema":1,"model":"local/team/model:small","result":{"line":5,"date":"2026-01-12"}}
+```
+
+The model field is the adapter's assertion. Wrong routes, unexpected fields,
+duplicate keys and nonzero exits fail closed. The coordinator grades the result.
+
 ## Optional OpenCode worker
 
 Requires OpenCode 2 with ACP and an explicitly approved provider. Only the synthetic

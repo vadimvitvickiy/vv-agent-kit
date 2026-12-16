@@ -13,6 +13,10 @@ before claiming completion. Distinguish a resumed run from work you ran yourself
 - In a managed run, use the current run ID, input digest, attempt and verifier
   verdict. A worker report, plan checkbox or Stop hook exit cannot establish success.
   Treat changed inputs, missing counts and incomplete results as unverified.
+  In the portable review pilot, `coordinate RUN` follows a retry and grades a
+  pending report. Require `next=complete` and `status=verified` for the expected
+  assignment. Exit zero alone also covers pending work. Fixture success cannot
+  establish that a project diff passed review.
 - In a manual workflow use the runner's actual exit, counts and scope. Confirm that
   the intended cases ran. Recheck after edits, including edits made during testing.
 

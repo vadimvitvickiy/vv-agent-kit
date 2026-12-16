@@ -6,10 +6,10 @@ import uuid
 from datetime import date
 from pathlib import Path
 
-from . import codex, opencode
+from . import codex, deepseek, external, harness, opencode
 from .profiles import BUILTINS, RateLimited, resolve
 
-WORKERS = {"codex": codex, "opencode": opencode}
+WORKERS = {"codex": codex, "deepseek": deepseek, "harness": harness, "opencode": opencode}
 
 SOURCE = """from datetime import date, timedelta
 
@@ -65,6 +65,8 @@ def connect(path):
         route TEXT, status TEXT, attempt TEXT UNIQUE, result TEXT)""")
     db.execute("""CREATE TABLE IF NOT EXISTS corrections (
         parent TEXT PRIMARY KEY, child TEXT UNIQUE NOT NULL, strategy TEXT NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS rate_limits (
+        attempt TEXT PRIMARY KEY, retry_after_ms INTEGER)""")
     return db
 
 
@@ -156,7 +158,7 @@ def status(db, run):
     return task
 
 
-def transition(db, task, before, after, result=None):
+def transition(db, task, before, after, result=None, *, rate_limit=None):
     attempt = task["attempt"]
     with db:
         changed = db.execute(
@@ -167,6 +169,8 @@ def transition(db, task, before, after, result=None):
              task["run"], before, attempt, task["digest"]))
         if changed.rowcount != 1:
             raise ValueError("stale attempt or invalid transition")
+        if rate_limit is not None:
+            db.execute("INSERT INTO rate_limits VALUES (?, ?)", (attempt, rate_limit.retry_ms))
     return status(db, task["run"])
 
 
@@ -181,11 +185,19 @@ def claim(db, run, profiles=BUILTINS, allowed_model=None):
     return _claim(db, run, profiles, allowed_model)[0]
 
 
-def _claim(db, run, profiles, allowed_model):
+def _claim(db, run, profiles, allowed_model, worker_path=None):
     task = preview(db, run, profiles)
     route = task["route"]
     if route["runtime"] != "fixture" and route["model"] != allowed_model:
         raise ValueError("external dispatch requires --allow-model with the exact route")
+    if route["runtime"] == "external":
+        external.executable(worker_path)
+    elif worker_path is not None:
+        raise ValueError("--worker is only valid for external profiles")
+    if route["runtime"] == "harness":
+        harness.executable()
+    if route["runtime"] == "deepseek":
+        deepseek.api_key()
     return transition(db, task, "ready", "running"), task["prompt"]
 
 
@@ -200,21 +212,24 @@ def cancel(db, run):
     return transition(db, task, task["status"], "cancelled")
 
 
-def dispatch(db, run, allowed_model=None, profiles=BUILTINS):
-    task, prompt = _claim(db, run, profiles, allowed_model)
+def dispatch(db, run, allowed_model=None, profiles=BUILTINS, *, worker_path=None):
+    task, prompt = _claim(db, run, profiles, allowed_model, worker_path)
     route = task["route"]
     if route["runtime"] == "fixture":
         # Frozen synthetic responses exercise transport and state without inference.
         result = {"line": 5 if task["fixture"] == "weekly" else 0, "date": "2026-01-12"}
     else:
-        worker = WORKERS[route["runtime"]]
         try:
-            result = worker.run_worker(prompt, route["model"])
-        except (RuntimeError, OSError, ValueError, KeyboardInterrupt) as exc:
+            if route["runtime"] == "external":
+                result = external.run_worker(prompt, route["model"], worker_path)
+            else:
+                result = WORKERS[route["runtime"]].run_worker(prompt, route["model"])
+        except (RuntimeError, OSError, ValueError, RecursionError, KeyboardInterrupt) as exc:
             failure = {"error": type(exc).__name__}
             if isinstance(exc, RateLimited):
                 failure.update(status=429, retry_after_ms=exc.retry_ms)
-            transition(db, task, "running", "unverified", failure)
+            transition(db, task, "running", "unverified", failure,
+                       rate_limit=exc if isinstance(exc, RateLimited) else None)
             raise
     return report(db, task, result)
 
@@ -239,3 +254,45 @@ def resume(db, run):
     """A fresh coordinator may grade a report, never repeat an assignment."""
     task = status(db, run)
     return verify(db, run) if task["status"] == "reported" else task
+
+
+def coordinate(db, run, profiles=BUILTINS):
+    """Resolve a review family and grade a pending report without launching a worker."""
+    with db:
+        # Serialize the child lookup and grade with correction creation and other hosts.
+        db.execute("BEGIN IMMEDIATE")
+        task = status(db, run)
+        root = task.get("parent", run)
+        if root == run:
+            link = db.execute("SELECT child FROM corrections WHERE parent=?", (root,)).fetchone()
+            if link:
+                task = status(db, link["child"])
+        if task["status"] == "reported":
+            task = verify(db, task["run"])
+
+    state = task["status"]
+    action = "stop"
+    if state == "ready" or (state == "failed" and root == task["run"] and _eligible(task)):
+        name = task["profile"]
+        if name not in profiles or resolve(profiles, name) != task["route"]:
+            action = "restore_profile"
+        else:
+            action = "preview" if state == "ready" else "consider_fresh"
+    elif state == "running":
+        action = "reconcile"
+    elif state == "verified":
+        action = "complete"
+
+    # This record can enter another host's context. Never forward a worker message.
+    summary = {k: task[k] for k in ("schema", "run", "role", "fixture", "profile",
+                                    "route", "status", "attempt", "digest")}
+    summary.update(root=root, next=action)
+    if state == "unverified":
+        # A malformed model answer may itself contain a status or retry delay.
+        limit = db.execute("SELECT retry_after_ms FROM rate_limits WHERE attempt=?",
+                           (task["attempt"],)).fetchone()
+        if limit:
+            summary["provider_status"] = 429
+            if limit["retry_after_ms"] is not None:
+                summary["retry_after_ms"] = limit["retry_after_ms"]
+    return summary
