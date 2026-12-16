@@ -177,6 +177,16 @@ It requires `DEEPSEEK_API_KEY` in the dispatch environment and explicit
 A missing key leaves the review ready. Both profiles support only the built-in
 synthetic review. Neither is an automatic fallback.
 
+## Inspect worker profiles
+
+Run `python3 -m runtime.vvkit routes` or
+`python3 -m runtime.vvkit --profiles workers.json routes` before selecting a
+synthetic reviewer. The command returns JSON without creating state, running
+workers or contacting providers. Each profile lists its model, guidance,
+required dispatch flags and missing local prerequisites. An empty
+`missing_local` leaves sign-in, model availability, quota and any host-supplied
+adapter unchecked. Selecting and authorizing the model stays with the host.
+
 ## Connect another model
 
 Use a named Codex profile for another model available through that CLI.

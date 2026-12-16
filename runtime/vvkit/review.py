@@ -1,6 +1,8 @@
 """One read-only review, one attempt, independent verification."""
 import hashlib
 import json
+import os
+import shutil
 import sqlite3
 import uuid
 from datetime import date
@@ -10,6 +12,36 @@ from . import codex, deepseek, external, harness, opencode
 from .profiles import BUILTINS, RateLimited, resolve
 
 WORKERS = {"codex": codex, "deepseek": deepseek, "harness": harness, "opencode": opencode}
+
+
+def routes(profiles=BUILTINS):
+    """Describe synthetic review routes without opening state or contacting a model."""
+    inventory = {}
+    for name in sorted(profiles):
+        route = resolve(profiles, name)
+        runtime = route["runtime"]
+        missing = []
+        flags = [] if runtime == "fixture" else ["--allow-model"]
+        if runtime == "external":
+            flags.append("--worker")
+        elif runtime in ("codex", "opencode"):
+            if not shutil.which(runtime):
+                missing.append(runtime)
+        elif runtime == "harness":
+            try:
+                if not os.access(harness.executable(), os.X_OK):
+                    missing.append("dsh")
+            except ValueError:
+                missing.append("dsh")
+        elif runtime == "deepseek":
+            try:
+                deepseek.api_key()
+            except ValueError:
+                missing.append("DEEPSEEK_API_KEY")
+        inventory[name] = dict(route, guidance=route.get("guidance", "native"),
+                               missing_local=missing, dispatch_flags=flags)
+    return dict(schema=1, scope="synthetic-review", profiles=inventory)
+
 
 SOURCE = """from datetime import date, timedelta
 

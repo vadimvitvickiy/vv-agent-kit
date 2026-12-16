@@ -13,6 +13,7 @@ def main():
     parser.add_argument("--state", default=".agents/state/vvkit.sqlite")
     parser.add_argument("--profiles", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("routes", help="inspect worker profiles without starting a review")
     inventory = commands.add_parser("scope")
     inventory.add_argument("--base", required=True)
     inventory.add_argument("--repo", default=".")
@@ -49,6 +50,9 @@ def main():
         routes = profiles.BUILTINS.copy()
         if args.profiles:
             routes.update(profiles.parse(args.profiles.read_text()))
+        if args.command == "routes":
+            print(json.dumps(review.routes(routes)))
+            return 0
         with closing(review.connect(args.state)) as db:
             if args.command == "local-start":
                 result = local.start(db, args.repo, args.base)
