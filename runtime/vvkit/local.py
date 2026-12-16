@@ -5,9 +5,10 @@ import os
 import re
 import subprocess
 import uuid
+from itertools import islice
 from pathlib import Path
 
-from . import checks
+from . import checks, coordination
 from .profiles import unique
 
 
@@ -127,6 +128,7 @@ def status(db, run):
         task["status"] = "unverified"
     task["next"] = {"pending": "review", "checked": "inspect", "approved": "test",
                     "testing": "reconcile", "verified": "complete"}.get(task["status"], "stop")
+    task["decision"] = coordination.decision(task["next"], local=True)
     return task
 
 
@@ -250,3 +252,31 @@ def test(db, run, command):
         db.execute("UPDATE local_decisions SET verification=? WHERE run=?",
                    (json.dumps(evidence), run))
     return status(db, run)
+
+
+def lines(db, run, index, offset):
+    """Page the same immutable changed lines used by the citation checker."""
+    task = status(db, run)
+    if task["next"] not in ("review", "inspect"):
+        raise ValueError("expected an active local review or inspection")
+    if not 0 <= index < len(task["paths"]) or offset < 0:
+        raise ValueError("invalid file index or offset")
+    path = task["paths"][index]
+    _, digest, blobs = snapshot(task["repo"], task["base"])
+    if digest != task["digest"]:
+        raise ValueError("scope changed during review")
+    changes = changed_lines(task["repo"], *blobs[path])
+    if offset >= len(changes):
+        raise ValueError("offset outside changed lines")
+    page = []
+    size = 0
+    for (side, line), quote in islice(changes.items(), offset, offset + 100):
+        size += len(json.dumps(quote))
+        if size > 65536:
+            if not page:
+                raise ValueError("oversized line requires manual inspection")
+            break
+        page.append(dict(side=side, line=line, quote=quote))
+    end = offset + len(page)
+    return dict(schema=1, run=run, attempt=task["attempt"], digest=digest, path=path,
+                lines=page, next_offset=end if end < len(changes) else None)

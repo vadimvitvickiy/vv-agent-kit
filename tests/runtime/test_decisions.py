@@ -77,6 +77,7 @@ class Decisions(unittest.TestCase):
         self.decide("request-changes", code=2)
         done = self.cli("local-test", self.run_id, "--", *self.runner())
         self.assertEqual((done["status"], done["next"]), ("verified", "complete"))
+        self.assertEqual(done["decision"], dict(owner=None, kind="complete", evidence="test-receipt"))
         self.assertEqual(done["verification"]["passed"], 2)
         self.assertEqual(done["verdict"], "approve")
         self.assertEqual(self.cli("coordinate", self.run_id), done)

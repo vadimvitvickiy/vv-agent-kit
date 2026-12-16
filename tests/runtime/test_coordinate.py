@@ -31,6 +31,7 @@ class CoordinatorTests(unittest.TestCase):
                 root = review.start(self.db, "weekly", profile)
                 ready = self.cli(root)
                 self.assertEqual(ready["next"], "preview")
+                self.assertEqual(ready["decision"]["kind"], "authorize")
                 model = ready["route"]["model"]
                 self.assertRaises(ValueError, review.dispatch, self.db, root, "wrong")
                 self.assertEqual(self.cli(root), ready)
@@ -49,6 +50,7 @@ class CoordinatorTests(unittest.TestCase):
                 self.assertEqual(done["run"], child)
                 self.assertEqual(done["attempt"], retry["attempt"])
                 self.assertEqual(done["next"], "complete")
+                self.assertEqual(done["decision"], dict(owner=None, kind="complete", evidence="fixture-answer"))
                 self.assertEqual(self.cli(child), done)
                 self.assertEqual(review.status(self.db, root)["status"], "failed")
 
@@ -90,5 +92,6 @@ class CoordinatorTests(unittest.TestCase):
                       {"error": "RateLimited", "status": 429, "retry_after_ms": 60000})
         summary = review.coordinate(self.db, run)
         self.assertEqual(summary["next"], "stop")
+        self.assertIsNone(summary["decision"]["owner"])
         self.assertNotIn("provider_status", summary)
         self.assertNotIn("retry_after_ms", summary)

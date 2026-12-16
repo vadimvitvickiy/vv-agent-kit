@@ -3,17 +3,25 @@
 [![validate](https://github.com/vadimvitvickiy/vv-agent-kit/actions/workflows/validate.yml/badge.svg)](https://github.com/vadimvitvickiy/vv-agent-kit/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Claude Code and Codex plugins holding agent practices that survive leaving the repo they were learned in.
+vvkit combines reusable development skills with a portable review workflow.
+Claude Code and Codex have native plugin packages. Other hosts can use the
+same local review process through JSON and a command line.
 
-Most agent setups rot the same way. A convention is discovered in one project, written into that
-project's `CLAUDE.md`, copied into the next project, edited locally, and within a year the three
-copies contradict each other and nobody knows which is current. This plugin exists to make that
-impossible: anything portable lives in the plugin and is updated once for every project at once,
-and anything repo-specific is scaffolded *into* the project, which then owns it outright.
+## Start without a plugin
 
-The optional [portable review runtime](runtime/README.md) runs from a checkout with Python 3.9+.
-Check citations against committed or staged Git changes locally. Model adapters
-remain limited to synthetic examples.
+From this checkout with Python 3.9+ and Git, start a review of staged changes
+and use the returned run ID in place of RUN.
+
+```sh
+python3 -m runtime.vvkit local-start --repo /path/to/project --staged
+python3 -m runtime.vvkit local-brief RUN
+python3 -m runtime.vvkit local-lines RUN --file 0
+```
+
+Any authorized local coordinator can continue with the same state database
+and run ID. The host chooses how to perform each role. The [runtime guide](runtime/README.md)
+explains structured guidance, report submission and independent checks.
+Real Git reviews stay local. Model adapters currently handle synthetic examples only.
 
 ## Install in Codex
 

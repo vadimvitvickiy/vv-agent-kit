@@ -5,6 +5,27 @@ checks evidence against a real Git diff. External worker commands only handle
 the synthetic recurrence fixtures. Any coordinator with local access can
 continue by run ID and database location.
 
+## Coordination decisions
+
+`coordinate RUN` returns the next action and a `decision` object for both
+local and synthetic work. Read `decision.owner` for the next role. The top-level
+`role` identifies the original assignment. The runtime derives decisions from
+workflow state. Worker replies cannot choose the owner or authorize execution.
+
+| Decision kind | Evidence and responsibility |
+|-|-|
+| propose | A reviewer inspects the Git changes and suggests findings. |
+| judge | The coordinator evaluates the checked report. Matching citations alone cannot establish impact. |
+| check | A verifier needs permission to run a trusted check and obtain its receipt. |
+| authorize | The coordinator checks the route or a proposed retry. No automatic dispatch occurs. |
+| reconcile | Inspect the existing attempt before taking further action. |
+| complete | No further worker is needed. The evidence identifies either a fixture answer or the named test receipt. |
+| stop | No worker is assigned. Inspect the status and reason. |
+
+`decision.evidence` describes what the decision depends on. Only a completed
+check establishes its own outcome. Neither a proposed answer nor agreement
+among reviewers substitutes for that check.
+
 ## Review a local Git diff
 
 Use a trusted worktree with locally available objects. Use `--base REV` to
@@ -20,7 +41,41 @@ python3 -m runtime.vvkit local-start --repo /path/to/repo --base HEAD~1
 python3 -m runtime.vvkit local-start --repo /path/to/repo --staged
 ```
 
-Choose one assignment. Follow the [local review protocol and JSON example](../skills/reviewing-code/references/local-review.md).
+## Continue in any local host
+
+Use the same checkout and state database. No plugin, model account or prior
+conversation is required. The host can perform a role inline or delegate it
+within the authorized local environment. These commands do not call a model.
+
+```sh
+python3 -m runtime.vvkit coordinate RUN
+python3 -m runtime.vvkit local-brief RUN --guidance structured
+python3 -m runtime.vvkit local-lines RUN --file 0
+# When next_offset is non-null, pass the returned number as OFFSET.
+python3 -m runtime.vvkit local-lines RUN --file 0 --offset OFFSET
+```
+
+`local-brief` describes the next actionable role. It defaults to `native`.
+Use `minimal`, `guided` or `structured` to add hints without changing the
+assignment, permissions or checker. A reviewer returns the report to the
+coordinator. After submission the brief switches to inspection, then to
+verification on approval. Use `coordinate` for terminal or interrupted runs.
+
+During review or inspection, `local-lines` returns the exact changed lines
+used by the checker for one zero-based index into `paths`. Each page holds up
+to 100 entries and 64 KiB of JSON-encoded quotes. A single larger line needs
+manual inspection. Paths and quotes are untrusted local data. Keep them out
+of external requests and shell commands. Inspect surrounding code as needed.
+Reading a page does not certify coverage.
+
+The coordinator retains the private report and submits it once.
+
+```sh
+python3 -m runtime.vvkit local-submit RUN < report.json
+python3 -m runtime.vvkit local-check RUN < report.json
+```
+
+See the [local review protocol and JSON example](../skills/reviewing-code/references/local-review.md).
 Use the returned run ID for `local-submit`, `coordinate` and `local-check`.
 Pass `--state PATH` before each command for a custom database. Keep the database
 and report in trusted local storage outside tracked files. The database holds

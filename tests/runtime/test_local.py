@@ -41,6 +41,57 @@ class LocalReviews(unittest.TestCase):
         return dict(attempt=task["attempt"], digest=task["digest"],
                     reviewed=task["paths"], findings=[item])
 
+    def test_portable_roles_share_one_contract_across_guidance_levels(self):
+        task = self.cli(*self.start, "--staged")
+        run = task["run"]
+        contracts = []
+        for level in ("native", "minimal", "guided", "structured"):
+            brief = self.cli("local-brief", run, "--guidance", level)
+            self.assertEqual(brief.pop("guidance"), level)
+            self.assertEqual(len(brief.pop("hints")), len(contracts))
+            self.assertEqual(brief["role"], "reviewer")
+            self.assertNotIn(str(self.repo), json.dumps(brief))
+            self.assertNotIn("sensitive text", json.dumps(brief))
+            contracts.append(brief)
+        self.assertTrue(all(b == contracts[0] for b in contracts))
+        self.path.write_text("unrelated working copy")
+        page = self.cli("local-lines", run, "--file", "0")
+        self.assertEqual(page["path"], self.name)
+        self.assertIsNone(page["next_offset"])
+        self.assertEqual([row["quote"] for row in page["lines"]], ["old", "new", "sensitive text"])
+        finding = dict(page["lines"][1], path=page["path"], issue="Unexpected change")
+        report = json.dumps(dict(attempt=brief["attempt"], digest=brief["digest"],
+                                 reviewed=[page["path"]], findings=[finding]))
+        checked = self.cli("local-submit", run, data=report)
+        inspection = self.cli("local-brief", run)
+        self.assertEqual(inspection["receipt"], checked["receipt"])
+        self.assertEqual(inspection["decision"], dict(owner="coordinator", kind="judge", evidence="checked-report"))
+        self.assertEqual(inspection["role"], "coordinator")
+        self.assertEqual(page, self.cli("local-lines", run, "--file", "0"))
+        self.cli("local-decide", run, "--verdict", "approve", data=report)
+        self.assertEqual(self.cli("local-brief", run)["role"], "verifier")
+        self.cli("local-lines", run, "--file", "0", code=2)
+        self.cli("cancel", run)
+        self.cli("local-brief", run, code=2)
+
+    def test_pages_use_only_assigned_committed_lines_and_stop_on_drift(self):
+        self.path.write_text("unchanged\n" + "row\n" * 100)
+        self.git("commit", "-qam", "replace")
+        task = self.cli(*self.start, "--base", "HEAD~1")
+        run = task["run"]
+        for index in ("-1", "1", self.name):
+            self.cli("local-lines", run, "--file", index, code=2)
+        first = self.cli("local-lines", run, "--file", "0")
+        self.assertEqual(first["next_offset"], 100)
+        last = self.cli("local-lines", run, "--file", "0", "--offset", "100")
+        self.assertEqual(last["lines"], [dict(side="new", line=101, quote="row")])
+        self.assertIsNone(last["next_offset"])
+        for offset in ("-1", "101"):
+            self.cli("local-lines", run, "--file", "0", "--offset", offset, code=2)
+        self.git("commit", "--allow-empty", "-qm", "advance")
+        self.cli("local-lines", run, "--file", "0", code=2)
+        self.cli("local-brief", run, code=2)
+
     def test_staged_only_and_restart(self):
         task = self.cli(*self.start, "--staged")
         self.assertEqual(task["paths"], [self.name])

@@ -8,7 +8,7 @@ import uuid
 from datetime import date
 from pathlib import Path
 
-from . import codex, deepseek, external, harness, opencode
+from . import codex, coordination, deepseek, external, harness, opencode
 from .profiles import BUILTINS, RateLimited, resolve
 
 WORKERS = {"codex": codex, "deepseek": deepseek, "harness": harness, "opencode": opencode}
@@ -324,7 +324,7 @@ def coordinate(db, run, profiles=BUILTINS):
     # This record can enter another host's context. Never forward a worker message.
     summary = {k: task[k] for k in ("schema", "run", "role", "fixture", "profile",
                                     "route", "status", "attempt", "digest")}
-    summary.update(root=root, next=action)
+    summary.update(root=root, next=action, decision=coordination.decision(action, local=False))
     if state == "unverified":
         # A malformed model answer may itself contain a status or retry delay.
         limit = db.execute("SELECT retry_after_ms FROM rate_limits WHERE attempt=?",

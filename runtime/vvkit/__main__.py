@@ -5,7 +5,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from . import local, profiles, review, scope
+from . import briefs, local, profiles, review, scope
 
 
 def main():
@@ -22,6 +22,13 @@ def main():
     target = local_start.add_mutually_exclusive_group(required=True)
     target.add_argument("--base")
     target.add_argument("--staged", action="store_true")
+    brief = commands.add_parser("local-brief", help="describe the next local role without dispatch")
+    brief.add_argument("run")
+    brief.add_argument("--guidance", choices=profiles.GUIDANCE, default="native")
+    lines = commands.add_parser("local-lines", help="read changed lines for one assigned file")
+    lines.add_argument("run")
+    lines.add_argument("--file", type=int, required=True)
+    lines.add_argument("--offset", type=int, default=0)
     for name in ("local-submit", "local-check"):
         commands.add_parser(name).add_argument("run")
     decision = commands.add_parser("local-decide")
@@ -56,6 +63,11 @@ def main():
         with closing(review.connect(args.state)) as db:
             if args.command == "local-start":
                 result = local.start(db, args.repo, args.base)
+            elif args.command == "local-brief":
+                result = briefs.local_brief(local.status(db, args.run), args.guidance)
+            elif args.command == "local-lines":
+                print(json.dumps(local.lines(db, args.run, args.file, args.offset)))
+                return 0
             elif args.command == "local-decide":
                 result = local.decide(db, args.run, sys.stdin.read(), args.verdict)
             elif args.command == "local-test":
