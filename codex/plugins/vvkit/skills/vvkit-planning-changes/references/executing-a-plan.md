@@ -28,8 +28,9 @@ managed runs. Never infer success from a worker's summary alone.
   Never use a ledger marker to override a stale, missing or failed result.
 - **Local Git reviews.** When requested, use `python3 -m runtime.vvkit local-start
   --repo ROOT --base REV` for committed changes or replace `--base REV` with
-  `--staged` for the index. Keep the run ID, state location and private report
-  location. Use `$vvkit-reviewing-code` for submission and the coordinator's
+  `--staged` for the index. When an external acceptance document matters,
+  bind it with `--criteria FILE`. Use a stable document separate from the
+  progress log. Keep the run ID, state location and private report location. Use `$vvkit-reviewing-code` for submission and the coordinator's
   explicit decision. When tests are in scope, use `$vvkit-verifying-changes`
   for the approved snapshot. Leave other scopes manual.
 - **Interrupted work.** Reconcile running attempts before retrying. Resume

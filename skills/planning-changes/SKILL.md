@@ -12,14 +12,11 @@ gets reinvented, differently.
 Use the user's agreed outcome and constraints. Resolve material ambiguity with
 `vvkit:designing-changes`. A clear, authorized task can proceed directly.
 
-## Map the files before the tasks
+## Identify dependencies
 
-- List each file created or changed and its one responsibility. This is where the decomposition is
-  decided; tasks follow from it.
-- For uncertain ownership, check sibling implementations using
-  `vvkit:architecture-surveyor` inline or through authorized delegation.
-- Files that change together stay together. Follow the existing layout. Split a file the plan already
-  touches if it has grown unwieldy; leave untouched files alone.
+Name the affected components and who owns shared interfaces. For uncertain
+ownership, use `vvkit:architecture-surveyor` inline or through authorized
+delegation. List exact files when another task or a fresh worker needs them.
 
 ## Size tasks by what a reviewer could reject
 
@@ -30,26 +27,17 @@ Use the user's agreed outcome and constraints. Resolve material ambiguity with
 - Leave the implementation method open for independent work. When structured
   guidance is selected, give ordered steps, commands, expected observations
   and a stop condition for unexpected results.
-- **Repetitive work across many sites:** one task does a unit by hand, the next builds the script that
-  matches it for the rest.
 
-## Carry the constraints verbatim
+## Carry the constraints
 
-- Open with the goal in one sentence, the approach in two or three, the design's path, and the
-  project-wide constraints — version floors, naming rules, platform requirements — copied exactly. A
-  paraphrased constraint is a second constraint.
-- Add a **review focus**: inputs and failure modes the design implies but no task's tests exercise. A
-  design's silence on an input is not permission to break on it. For each, add the test to the task
-  that owns the code.
+Keep the original goals, non-negotiable constraints and their sources available
+to the executor. Link each material requirement to its owning task and a
+specific check. Include the version when one exists. Distinguish tests already
+linked to a rule from checks that still need to run.
 
-## No placeholders
-
-Each is a defect, because the executor fills it with a guess:
-
-- "TBD", "TODO", "similar to Task 3" — tasks get read out of order.
-- "Add error handling", "handle edge cases" — which errors, which inputs?
-- "Write tests for the above" with no test in the step.
-- A name or type used in one task and defined in none.
+Where an unresolved decision blocks work, name it and continue independent
+tasks. Replace vague steps with the relevant failure case and expected result.
+Keep sensitive or held-out test inputs outside worker briefs.
 
 ## Review it against the design
 
@@ -68,6 +56,6 @@ review: `references/executing-a-plan.md`. Read it before the first task.
 
 - [ ] The intended outcome and applicable approvals are clear
 - [ ] Every task has boundaries and independently checkable acceptance criteria
-- [ ] Constraints are copied, not paraphrased
+- [ ] The executor can recover the authoritative constraints
 - [ ] The review focus lists what no test covers yet, or says nothing is missing
 - [ ] No placeholder survives, and every name matches across tasks

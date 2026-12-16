@@ -19,12 +19,14 @@ def main():
     inventory.add_argument("--repo", default=".")
     local_start = commands.add_parser("local-start")
     local_start.add_argument("--repo", required=True)
+    local_start.add_argument("--criteria", type=Path, help="bind a local acceptance document")
     target = local_start.add_mutually_exclusive_group(required=True)
     target.add_argument("--base")
     target.add_argument("--staged", action="store_true")
     brief = commands.add_parser("local-brief", help="describe the next local role without dispatch")
     brief.add_argument("run")
     brief.add_argument("--guidance", choices=profiles.GUIDANCE, default="native")
+    brief.add_argument("--criteria", type=Path, help="include matching local criteria in this brief")
     lines = commands.add_parser("local-lines", help="read changed lines for one assigned file")
     lines.add_argument("run")
     lines.add_argument("--file", type=int, required=True)
@@ -65,9 +67,14 @@ def main():
             return 0
         with closing(review.connect(args.state)) as db:
             if args.command == "local-start":
-                result = local.start(db, args.repo, args.base)
+                result = local.start(db, args.repo, args.base, args.criteria)
             elif args.command == "local-brief":
                 result = briefs.local_brief(local.status(db, args.run), args.guidance)
+                if args.criteria is not None:
+                    content, digest = local.read_criteria(args.criteria)
+                    if digest != result.get("criteria_sha256"):
+                        raise ValueError("criteria differ from this assignment")
+                    result["criteria"] = content
             elif args.command == "local-lines":
                 print(json.dumps(local.lines(db, args.run, args.file, args.offset)))
                 return 0

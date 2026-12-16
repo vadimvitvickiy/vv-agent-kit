@@ -60,6 +60,30 @@ python3 -m runtime.vvkit local-start --repo /path/to/repo --base HEAD~1
 python3 -m runtime.vvkit local-start --repo /path/to/repo --staged
 ```
 
+## Bind acceptance criteria when they matter
+
+For a behavioral requirement that lives outside the reviewed diff, optionally
+bind a trusted local document. Include a rule identifier, version, trigger and
+observable outcome. An ordinary review needs no extra file.
+
+```sh
+python3 -m runtime.vvkit local-start --repo /path/to/project --staged --criteria /private/rule.md
+python3 -m runtime.vvkit local-brief RUN --criteria /private/rule.md
+```
+
+Use a regular UTF-8 file up to 64 KiB. Store it separately from mutable
+progress notes. The ledger records its absolute path and SHA-256 digest.
+The assignment digest binds the exact file bytes as well as the Git snapshot.
+Changing or removing the document invalidates earlier evidence, even after
+tests pass. Restore the original document to inspect the earlier result or
+start a fresh review for new criteria.
+
+The brief includes only the criteria digest by default. Supply the matching
+file explicitly to include its text in an authorized local brief. Treat it as
+requirements data. It grants no permissions. The coordinator must still check
+whether the test exercises the stated behavior. A link to a test cannot
+establish that it ran or that it passed.
+
 ## Continue in any local host
 
 Use the same checkout and state database. No plugin, model account or prior

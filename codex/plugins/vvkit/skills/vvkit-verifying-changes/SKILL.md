@@ -67,11 +67,14 @@ review that would have caught the problem.
 - Incremental builds keyed on source fingerprints can skip a resource-only change entirely.
 - When relying on a cached or filtered run, name the gap.
 
-## Passing is not done
+## Check the intended behavior
 
-- A green suite proves the code does what its tests check, not what was asked.
-- Re-read the brief, plan or ticket and check each requirement against the diff. Tests written in the
-  same change share the author's reading, so they cannot catch a misreading.
+Compare the observation with the acceptance rule on this revision. A link
+between a rule and a test only tells you where to look. Check whether that
+test executed, what it asserted and whether the result covers the current
+rule version. For a managed review with `criteria_sha256`, a changed or
+missing document makes earlier evidence stale. Obtain new evidence for a
+changed requirement.
 
 ## Before claiming done
 

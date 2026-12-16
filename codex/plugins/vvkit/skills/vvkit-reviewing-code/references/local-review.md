@@ -11,6 +11,11 @@ Use `coordinate RUN` to identify the next action and `decision.owner`.
 For an active assignment, `local-brief RUN` supplies the contract.
 Add `--guidance structured` for ordered checks when useful.
 
+For a run with `criteria_sha256`, recover the matching acceptance document
+before assessing the behavior. Use `local-brief RUN --criteria FILE` to
+include that text locally when authorized. Preserve the digest across roles.
+Changed or missing criteria invalidate earlier results.
+
 ## Reviewer
 
 For `next=review`, inspect every assigned path. Use the specified Git

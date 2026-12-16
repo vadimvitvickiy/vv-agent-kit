@@ -68,6 +68,45 @@ class Decisions(unittest.TestCase):
     def runner(self, mode="normal", exit_code=0, **updates):
         return [sys.executable, "-c", RUNNER, mode, json.dumps(updates), str(exit_code)]
 
+    def test_external_criteria_change_invalidates_verified_snapshot_after_restart(self):
+        criteria = self.repo / ".git" / "rule.md"
+        criteria.write_text("SYNC 1. Commit each queued operation once.")
+        task = self.cli("local-start", "--repo", str(self.repo), "--staged", "--criteria", str(criteria))
+        run = task["run"]
+        self.assertNotEqual(task["digest"], self.task["digest"])
+        self.assertNotIn("Commit each", json.dumps(self.cli("local-brief", run)))
+        brief = self.cli("local-brief", run, "--criteria", str(criteria))
+        self.assertEqual(brief["criteria"], criteria.read_text())
+        self.assertEqual(brief["criteria_sha256"], task["criteria_sha256"])
+        self.cli("local-brief", run, "--criteria", str(self.source), code=2)
+        report = json.dumps(dict(attempt=task["attempt"], digest=brief["digest"],
+                                 reviewed=["source"], findings=[]))
+        self.cli("local-submit", run, data=report)
+        self.cli("local-compare", self.run_id, run,
+                 data=json.dumps([json.loads(self.report), json.loads(report)]), code=2)
+        self.cli("local-decide", run, "--verdict", "approve", data=report)
+        verified = self.cli("local-test", run, "--", *self.runner())
+        self.assertEqual(verified["next"], "complete")
+        self.assertNotIn(b"Commit each", self.state.read_bytes())
+        criteria.write_text("SYNC 2. Include lost acknowledgements.")
+        stale = self.cli("coordinate", run, code=1)
+        self.assertEqual((stale["status"], stale["next"], stale["reason"]),
+                         ("stale", "stop", "criteria"))
+        self.cli("local-check", run, data=report, code=2)
+        self.assertEqual(self.cli("coordinate", self.run_id)["next"], "inspect")
+
+    def test_missing_or_invalid_criteria_never_silently_drop_the_requirement(self):
+        criteria = self.repo / ".git" / "acceptance.txt"
+        args = ["local-start", "--repo", str(self.repo), "--staged", "--criteria", str(criteria)]
+        for data in (b"", b"  ", b"bad\0text", b"\xff", b"x" * 65537):
+            criteria.write_bytes(data)
+            self.cli(*args, code=2)
+        criteria.write_text("Expected behavior")
+        task = self.cli(*args)
+        criteria.unlink()
+        self.assertEqual(self.cli("coordinate", task["run"], code=1)["reason"], "criteria")
+        self.cli("local-brief", task["run"], code=2)
+
     def test_explicit_decision_then_verified_completion_survives_restart(self):
         self.cli("local-test", self.run_id, "--", *self.runner(), code=2)
         self.cli("local-decide", self.run_id, "--verdict", "approve", data="{}", code=2)

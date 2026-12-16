@@ -34,7 +34,18 @@ def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
-def snapshot(repo, base):
+def read_criteria(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("expected a regular acceptance criteria file")
+    with path.open("rb") as stream:
+        data = stream.read(65537)
+    text = data.decode()
+    if len(data) > 65536 or b"\0" in data or not text.strip():
+        raise ValueError("expected nonempty UTF-8 criteria up to 64 KiB")
+    return text, hashlib.sha256(data).hexdigest()
+
+
+def snapshot(repo, base, criteria_sha256=None):
     head = revision(repo, "HEAD")
     target = ("--cached", head) if base is None else (base, head)
     diff = ("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--no-color",
@@ -51,6 +62,8 @@ def snapshot(repo, base):
             raise ValueError("unsupported or ambiguous change requires manual inspection")
         blobs[path] = (old.decode(), new.decode())
     identity = ["local-v1", repo, base, head, hashlib.sha256(raw).hexdigest()]
+    if criteria_sha256 is not None:
+        identity.append(criteria_sha256)
     return head, fingerprint(identity), {os.fsdecode(k): v for k, v in blobs.items()}
 
 
@@ -87,12 +100,13 @@ def changed_lines(repo, old_blob, new_blob):
     return lines
 
 
-def start(db, repo, base):
+def start(db, repo, base, criteria=None):
     root = str(Path(repo).resolve())
     if git(root, "rev-parse", "--show-toplevel").removesuffix(b"\n") != os.fsencode(root):
         raise ValueError("--repo must be a worktree root")
     base = revision(root, base) if base is not None else None
-    head, digest, blobs = snapshot(root, base)
+    criteria_sha256 = read_criteria(criteria)[1] if criteria is not None else None
+    head, digest, blobs = snapshot(root, base, criteria_sha256)
     if not blobs:
         raise ValueError("empty or ambiguous review scope")
     for pair in blobs.values():
@@ -103,20 +117,33 @@ def start(db, repo, base):
             (run, repo, base, head, paths, digest, attempt, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')""",
                    (run, root, base, head, json.dumps(list(blobs)), digest, uuid.uuid4().hex))
+        if criteria is not None:
+            db.execute("INSERT INTO local_criteria VALUES (?, ?, ?)",
+                       (run, str(criteria.absolute()), criteria_sha256))
     return status(db, run)
 
 
 def status(db, run):
-    row = db.execute("""SELECT r.*, d.verdict, d.command_digest, d.verification
+    row = db.execute("""SELECT r.*, d.verdict, d.command_digest, d.verification,
+                               c.path AS criteria_path, c.sha256 AS criteria_sha256
                         FROM local_reviews r LEFT JOIN local_decisions d
-                        ON r.run=d.run AND r.receipt=d.receipt WHERE r.run=?""", (run,)).fetchone()
+                        ON r.run=d.run AND r.receipt=d.receipt
+                        LEFT JOIN local_criteria c ON r.run=c.run WHERE r.run=?""", (run,)).fetchone()
     if row is None:
         raise ValueError("unknown local review")
     task = dict(row, schema=1, role="reviewer", scope="staged" if row["base"] is None else "committed")
     task["paths"] = json.loads(row["paths"])
+    path = task.pop("criteria_path")
+    if path is not None and task["status"] != "cancelled":
+        try:
+            actual = read_criteria(Path(path))[1]
+        except (ValueError, OSError):
+            actual = None
+        if actual != task["criteria_sha256"]:
+            task.update(status="stale", reason="criteria")
     if task["status"] != "cancelled":
         try:
-            current = snapshot(task["repo"], task["base"])[1]
+            current = snapshot(task["repo"], task["base"], task["criteria_sha256"])[1]
         except ValueError:
             current = None
         if task["digest"] != current:
@@ -141,7 +168,7 @@ def check(task, report):
     if not isinstance(report["findings"], list):
         return "findings"
     repo = task["repo"]
-    _, digest, blobs = snapshot(repo, task["base"])
+    _, digest, blobs = snapshot(repo, task["base"], task["criteria_sha256"])
     if digest != task["digest"]:
         raise ValueError("scope changed during review")
     cache = {}
@@ -293,7 +320,7 @@ def lines(db, run, index, offset):
     if not 0 <= index < len(task["paths"]) or offset < 0:
         raise ValueError("invalid file index or offset")
     path = task["paths"][index]
-    _, digest, blobs = snapshot(task["repo"], task["base"])
+    _, digest, blobs = snapshot(task["repo"], task["base"], task["criteria_sha256"])
     if digest != task["digest"]:
         raise ValueError("scope changed during review")
     changes = changed_lines(task["repo"], *blobs[path])

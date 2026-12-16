@@ -21,35 +21,25 @@ the wrong thing, found when the human reads a finished diff.
 - Ask only about consequential unresolved choices. Reuse decisions already made.
   When the scope expands, explain what changed before making a new commitment.
 
-## Say the premises out loud
+## Define the observable outcome
 
-- A premise is what was already true and nobody said. Nothing checks it, so rounds of careful design
-  on a wrong one deliver the wrong thing more convincingly each time.
-- Ask **what would have to be true for this to be the right approach?** — who needs it, what the
-  problem costs today, what it is assumed to be free of. Write the answers in the note.
-- Measure a premise that is cheap to measure. Compensation code for an unmeasured problem is the
-  typical casualty.
-- **Premises stay live after approval.** Re-read them when fixes keep landing on new variants of one
-  problem, or when work goes unusually smoothly.
+Identify the input, trigger and result that would distinguish the change
+from the current behavior. For a refactor, name the behavior to preserve.
+When an existing requirement is versioned, retain its identifier and record
+a new version if the expected behavior changes. Reuse an existing spec or
+ticket where possible. A small fix can keep its acceptance case inline.
 
-## Shape the design
+For consequential changes, include a case capable of exposing a plausible
+mistake. For example, after a lost acknowledgement, count committed records
+by operation ID. A successful retry alone cannot detect duplication.
 
-- **Data shape first.** Get the types and their states right before the logic; make illegal states
-  unrepresentable rather than checked for.
-- **Parse at the boundary, trust inside.** Validate outside data once, where it enters; keep business
-  logic in pure functions behind that boundary.
-- **Redesign, do not bolt on.** Ask what you would have built had the requirement been there from the
-  start; deliver that in pieces. A requirement bolted onto the old shape leaves both shapes behind.
-- **Subtract before you add.** Look for complexity the change lets you remove first.
-- **Operations that can be retried or interrupted are idempotent** — run twice, or after a crash
-  halfway, they end in the same state.
-- **Shared mutable state gets one writer**, enforced by the structure. If two parts do not need the
-  same mutable thing, give each its own.
-- **Extend, never disguise data.** A function that takes another type is asking for a sibling that
-  takes yours. Hand-building another layer's type from data that never came from there invents fields
-  everything downstream trusts.
-- In an existing codebase, follow its patterns. Improve what the change touches when it gets in the
-  way; propose nothing that does not serve the goal.
+## Check the design where it can fail
+
+Test assumptions that could change the decision. For changing data contracts,
+check compatibility and validation at the boundary. For shared state, identify
+write ownership. For interrupted operations, specify how to tell whether a
+prior attempt took effect before retrying. Prefer the existing design when
+it meets the requirement without unrelated changes.
 
 ## Present the decision
 
