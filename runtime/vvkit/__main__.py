@@ -48,6 +48,11 @@ def main():
     impact.add_argument("--base", required=True)
     impact.add_argument("--repo", default=".")
     task = commands.add_parser("task-start", help="capture requirements against a project snapshot")
+    task.add_argument("--mode", choices=tasks.MODES)
+    task.add_argument("--guidance", choices=profiles.GUIDANCE)
+    prerequisite = commands.add_parser("task-refactor", help="bind a verified solo refactor")
+    prerequisite.add_argument("run")
+    prerequisite.add_argument("--review", required=True)
     task.add_argument("--project", required=True)
     task.add_argument("--objective", required=True)
     criteria = task.add_mutually_exclusive_group(required=True)
@@ -96,7 +101,7 @@ def main():
     target.add_argument("--staged", action="store_true")
     brief = commands.add_parser("local-brief", help="describe the next local role without dispatch")
     brief.add_argument("run")
-    brief.add_argument("--guidance", choices=profiles.GUIDANCE, default="native")
+    brief.add_argument("--guidance", choices=profiles.GUIDANCE)
     brief.add_argument("--criteria", type=Path, help="include matching local criteria in this brief")
     lines = commands.add_parser("local-lines", help="read changed lines for one assigned file")
     lines.add_argument("run")
@@ -191,7 +196,9 @@ def main():
                 result = tasks.assess(db, args.run, work.read_json(args.file))
             elif args.command == "task-start":
                 result = tasks.start(db, args.project, args.objective, args.criteria or args.rules,
-                                     versioned=args.rules is not None)
+                                     versioned=args.rules is not None, mode=args.mode, guidance=args.guidance)
+            elif args.command == "task-refactor":
+                result = local.solo_refactor(db, args.run, args.review)
             elif args.command == "task-export":
                 result = tasks.export(db, args.run, args.document, args.output)
             elif args.command == "task-claim":

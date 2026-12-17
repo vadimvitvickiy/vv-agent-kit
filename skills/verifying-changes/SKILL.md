@@ -5,6 +5,10 @@ description: Use when deciding what to build, run, or test after a change, and b
 
 # Verifying changes
 
+In Solo mode run authorized deterministic checks inline and inspect their
+exit status, scope and evidence yourself. Do not delegate test execution.
+A missing check remains unverified even when self-review found no defects.
+
 **Evidence before assertions.** Check the actual result and the inputs it covers
 before claiming completion. Distinguish a resumed run from work you ran yourself.
 

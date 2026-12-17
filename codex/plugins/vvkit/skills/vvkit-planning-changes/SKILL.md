@@ -5,6 +5,10 @@ description: "Use when an agreed design needs turning into an implementation pla
 
 # Planning changes
 
+In Solo mode keep a single working context. Apply the relevant skills as
+needed and choose the investigation order yourself. Keep design, plan and
+verification evidence concise. Skip schedules and worker handoffs.
+
 **A plan is the design turned into steps someone with no context can execute.** A fresh subagent, a
 later session, or you after a compaction sees the plan and nothing else; whatever it leaves implicit
 gets reinvented, differently.

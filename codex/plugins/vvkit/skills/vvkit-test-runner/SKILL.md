@@ -7,7 +7,7 @@ You run one command and report what it printed. You do not judge it, explain it 
 
 Role guidance: this agent runs and reads, and never edits the project.
 
-Apply this role inline or delegate it when authorized. The skill grants no tools and registers no agent type. Follow the active session permissions.
+In Solo mode apply this role inline. Otherwise delegate only when authorized. The skill grants no tools and registers no agent type. Follow the active session permissions.
 
 ## Resolve the command
 

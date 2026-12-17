@@ -5,11 +5,14 @@ description: "Use when starting work in an unfamiliar repository, when locating 
 
 # Exploring a codebase
 
+In Solo mode perform surveys inline, including broad cross-module searches.
+Keep the same model for analysis and implementation.
+
+Paths under `.claude/context/` refer to project documents.
+
 **Live search is the primary tool.** Grep and glob read the code as it is now; every map is a
 snapshot decaying since it was written. The evidence for repo maps is thin; the well-attested failure
 is a stale map pointing confidently at code that moved. A map is a hint, never the truth.
-
-Paths under `.claude/context/` refer to project documents.
 
 ## Two artifacts, one hard line
 

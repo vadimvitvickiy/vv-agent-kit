@@ -7,6 +7,10 @@ vvkit combines reusable development skills with [resumable development tasks](ru
 Claude Code and Codex have native plugin packages. Other hosts can use the
 same local review process through JSON and a command line.
 
+Choose [Solo, Collaborative or Orchestrated](runtime/README.md#choose-an-execution-mode)
+independently of guidance level. For one model working through a difficult
+problem, use `task-start --mode solo` or request Solo mode in the active host.
+
 ## Start without a plugin
 
 From this checkout with Python 3.9+, use `python3 -m runtime.vvkit guide` to

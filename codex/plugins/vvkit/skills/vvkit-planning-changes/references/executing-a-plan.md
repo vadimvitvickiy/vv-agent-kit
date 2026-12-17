@@ -3,6 +3,9 @@
 **Resume from evidence for this assignment.** Separate manual work from
 managed runs. Never infer success from a worker's summary alone.
 
+In Solo mode perform all steps inline. A plan step is a checkpoint for the
+same model. Skip worker routing and preserve the original acceptance checks.
+
 ## Before the first task
 
 - Record the starting revision and existing changes, including untracked files.

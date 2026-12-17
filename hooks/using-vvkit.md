@@ -4,6 +4,9 @@ Select the skills needed for this task. Read the applicable body and relevant
 references before relying on a rule. Check what the instructions actually cover.
 For a narrow request, leave unrelated procedures unloaded.
 
+Honor Solo mode before routing work. Keep all roles on the active model,
+including self-review and test execution. Use deterministic tools directly.
+
 | Situation | Skill |
 |-|-|
 | A change is asked for and the approach is not agreed yet | `vvkit:designing-changes` |

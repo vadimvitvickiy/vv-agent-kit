@@ -1,5 +1,7 @@
 # Native workers
 
+In Solo mode keep every role inline on the active model. Skip worker launches.
+
 Use the current host's actual role, history and permission controls. Check
 whether delegation is available and authorized for this assignment. When
 a role cannot be launched, apply its guidance inline if that still meets the

@@ -8,6 +8,14 @@ CORE = ROOT / "codex/plugins/vvkit/skills"
 
 
 class HostInstructions(unittest.TestCase):
+    def test_solo_survives_generation_for_each_workflow_and_role(self):
+        for name in ("choosing-subagent-models", "delegating-work", "designing-changes",
+                     "exploring-a-codebase", "planning-changes", "reviewing-code",
+                     "reflecting-on-changes", "verifying-changes", "test-runner",
+                     "architecture-surveyor", "commit-reviewer"):
+            with self.subTest(skill=name):
+                self.assertIn("Solo", (CORE / ("vvkit-" + name) / "SKILL.md").read_text())
+
     def test_role_adaptation_does_not_spread_to_unrelated_skills(self):
         for role in (ROOT / "agents").glob("*.md"):
             text = (CORE / ("vvkit-" + role.stem) / "SKILL.md").read_text()

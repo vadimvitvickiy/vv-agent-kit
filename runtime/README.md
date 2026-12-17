@@ -120,12 +120,58 @@ Only the linked review's live evidence can yield `verified` and `complete`.
 A changed snapshot makes that evidence stale.
 Review decisions and test execution still require separate authorization.
 
+## Choose an execution mode
+
+Select the mode once at task creation. Omitting it keeps the original workflow
+for existing scripts. Resume by ID to recover the recorded `execution` policy.
+The host remains responsible for model selection and for honoring the policy
+when using its own tools. The ledger cannot attest the active model or prevent
+an unrelated process from launching workers.
+
+| Mode | Who does the work | Guidance default |
+|-|-|-|
+| `solo` | One active model handles every role inline. The scheduler rejects worker assignments. | `minimal` |
+| `collaborative` | The host implements directly or schedules selected authorized assignments. | `native` |
+| `orchestrated` | The host schedules assignments and completes their dependencies before review. | `native` |
+
+Use `--guidance native|minimal|guided|structured` independently of mode.
+Solo review briefs use the pinned level. In the other modes an explicit
+assignment, role or profile level takes precedence over the task default.
+No mode grants access or launches a worker on its own.
+
+### Solo walkthrough
+
+```sh
+kit task-start --project PROJECT_ID --objective "Save drafts" --criteria criteria.md --mode solo
+kit task-assess TASK_ID --file assessment.json
+kit task-record TASK_ID --stage design --file design.md
+kit task-record TASK_ID --stage plan --file plan.md
+kit resume TASK_ID
+```
+
+Keep the [architecture assessment](#assess-architecture-and-observability)
+and documents concise. At `next=implement`, work directly on the change.
+For `next=verify-refactor`, review the refactor commit separately with the
+exact regression criteria and run its checks. Bind the verified result with
+`kit task-refactor TASK_ID --review REVIEW_ID` before developing the feature.
+Use that commit as the feature base.
+
+Run `local-start --task TASK_ID` as usual. Inspect the diff yourself, submit
+the self-review report, check it and record a decision. Run authorized
+deterministic tests inline with `local-test`. Resume the task to check for
+`verified` and `complete`. Preserve any required independent review as a
+separate outstanding obligation. A self-review cannot satisfy that requirement.
+
+For manual Solo work without a ledger, tell the host to stay on the active
+model and use the relevant guides inline. Keep the same architecture,
+observability, regression and verification checks. Skip worker routing.
+
 ## Assess architecture and observability
 
 Before recording the design, have the architect inspect callers, existing
 extension points, ownership and tests. For a feature, pin the assessment
-with `kit task-assess TASK_ID --file assessment.json`. This step is optional
-for existing workflows. The decision travels with every assignment brief.
+with `kit task-assess TASK_ID --file assessment.json`. Solo requires this
+step. Other modes keep it optional. The decision travels with every assignment brief.
 
 ```json
 {

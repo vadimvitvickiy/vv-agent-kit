@@ -30,7 +30,7 @@ def runtime_notes(source, name, body):
         return SWIFT_ADAPTATION
     notes = []
     if source.parent == ROOT / 'agents':
-        notes.append('Apply this role inline or delegate it when authorized. The skill grants '
+        notes.append('In Solo mode apply this role inline. Otherwise delegate only when authorized. The skill grants '
                      'no tools and registers no agent type. Follow the active session permissions.')
     if '.claude/context/' in body:
         notes.append('Paths under `.claude/context/` refer to project documents.')

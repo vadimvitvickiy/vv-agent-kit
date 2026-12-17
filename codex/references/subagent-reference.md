@@ -1,5 +1,7 @@
 # Subagents in Codex
 
+In Solo mode apply the roles inline without launching a subagent.
+
 Use the collaboration tools and contracts available in the current session. Role
 skills `$vvkit-architecture-surveyor`, `$vvkit-commit-reviewer`, and
 `$vvkit-test-runner` provide instructions to pass to a generic agent or apply inline.

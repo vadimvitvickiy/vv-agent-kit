@@ -18,7 +18,37 @@ it. Keep the dedicated project on its clean `baseline` branch. Expect four
 failures out of seven tests on this revision. The source template here stays
 broken intentionally.
 
-## Run one trial
+## Run a Solo trial
+
+Use the [Solo workflow](../../runtime/README.md#solo-walkthrough) to test
+one model without any external inference. From the kit checkout, create an
+isolated working copy and confirm the four expected failures.
+
+```sh
+trial=$(mktemp -d)
+git clone --no-local --branch baseline .agents/state/parcel-lab/project "$trial/project"
+(cd "$trial/project" && python3 -B -m unittest checks)
+```
+
+Keep the task ledger and documents outside the trial checkout. Start with
+`--mode solo` and use the clone's `brief.txt` as criteria. Assess the owner
+of weight rounding, record the design and plan, then edit and stage
+`pricing.py` in the clone. Inspect the staged diff in a separate self-review
+pass. Start a staged review linked to the task, submit and check the report,
+and record the decision. After approval, run the checks from the kit root.
+
+```sh
+kit local-test REVIEW_ID -- python3 -B "$PWD/scripts/test-unittest.py" -s . -p checks.py
+python3 -I -B examples/parcel/oracle.py "$trial/project"
+kit resume TASK_ID
+kit trace TASK_ID
+```
+
+Expect seven passing tests, 15,030 matching oracle cases, a verified task
+and no assignment events. Use a fresh clone for each repetition. Retain the
+clone while inspecting live evidence. Removing it invalidates that evidence.
+
+## Run one DeepSeek trial
 
 Review [the outbound description](brief.txt) before authorizing its digest.
 The worker receives that description and the output format. The test module,

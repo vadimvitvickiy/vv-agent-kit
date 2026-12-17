@@ -5,6 +5,10 @@ description: Use when reading a diff or pull request for defects, when acting as
 
 # Reviewing code
 
+In Solo mode review your own diff in a separate read-only pass against the
+requirements. Look for counterexamples and inspect failure paths. Label the
+result as self-review. Keep any explicitly required independent review pending.
+
 **Identify consequential defects in the assigned changes.** Support each
 finding with a reachable scenario and a precise location. Keep review and
 implementation separate.

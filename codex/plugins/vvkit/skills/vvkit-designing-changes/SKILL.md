@@ -5,6 +5,10 @@ description: "Use when asked to build, add or change behavior and the approach h
 
 # Designing changes
 
+In Solo mode inspect callers and alternatives inline. Record the architecture
+decision, regression case and diagnostic coverage before design. Keep the
+design proportional to the risk and revisit it when evidence changes.
+
 **Agree on what to build before building it.** The expensive failure is a correct implementation of
 the wrong thing, found when the human reads a finished diff.
 

@@ -5,6 +5,10 @@ description: Use when selecting a model or context strategy for an authorized wo
 
 # Choosing a worker
 
+In Solo mode keep the active model and skip worker selection. Apply any
+needed role guidance inline. A change of guidance level cannot authorize
+a different model or a worker launch.
+
 Keep the coordinator and worker choices independent. Start with the requested
 route and check that the host permits the role, input and destination. If the
 route is unavailable, report the missing capability. Never silently substitute

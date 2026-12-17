@@ -29,14 +29,14 @@ def read_json(path):
         raise ValueError("assignment configuration too deep") from exc
 
 
-def settings(config, routes):
+def settings(config, routes, default_guidance="native"):
     profile = label(config.get("profile"))
     if profile == "local" and profile in routes:
         raise ValueError("use a distinct profile name for a configured route")
     route = {} if profile == "local" else profiles.resolve(routes, profile)
     if route.get("runtime") == "fixture":
         raise ValueError("fixture profiles cannot implement development tasks")
-    guidance = config.get("guidance", route.get("guidance", "native"))
+    guidance = config.get("guidance", route.get("guidance", default_guidance))
     if guidance not in profiles.GUIDANCE:
         raise ValueError("unknown guidance level")
     result = dict(profile=profile, guidance=guidance)
@@ -48,7 +48,7 @@ def settings(config, routes):
     return result
 
 
-def role_map(path, routes):
+def role_map(path, routes, default_guidance):
     roles = read_json(path)
     if not isinstance(roles, dict) or not roles:
         raise ValueError("expected an object mapping roles to local settings")
@@ -56,12 +56,12 @@ def role_map(path, routes):
     for role, config in roles.items():
         if not isinstance(config, dict) or config.keys() - {"profile", "guidance", "guide"}:
             raise ValueError("unexpected role settings")
-        result[label(role)] = settings(config, routes)
+        result[label(role)] = settings(config, routes, default_guidance)
     return result
 
 
-def parse(path, routes, roles_path):
-    roles = role_map(roles_path, routes) if roles_path else None
+def parse(path, routes, roles_path, default_guidance="native"):
+    roles = role_map(roles_path, routes, default_guidance) if roles_path else None
     steps = read_json(path)
     if not isinstance(steps, list) or not steps:
         raise ValueError("expected a nonempty array of assignments")
@@ -74,7 +74,7 @@ def parse(path, routes, roles_path):
         role = label(step.get("role"))
         if roles is None:
             step.setdefault("profile", "local")
-            step.update(settings(step, routes))
+            step.update(settings(step, routes, default_guidance))
         else:
             if role not in roles or "profile" in step or "guidance" in step:
                 raise ValueError("configure every role only in --roles")
@@ -95,7 +95,10 @@ def parse(path, routes, roles_path):
 
 
 def schedule(db, run, path, routes, roles_path=None):
-    steps = parse(path, routes, roles_path)
+    policy = tasks.execution(db, run)
+    if policy and policy["mode"] == "solo":
+        raise ValueError("solo tasks run inline without worker assignments")
+    steps = parse(path, routes, roles_path, policy["guidance"] if policy else "native")
     with db:
         db.execute("BEGIN IMMEDIATE")
         task = tasks.status(db, run)
@@ -103,7 +106,7 @@ def schedule(db, run, path, routes, roles_path=None):
             roots = [s for s in steps if not s["after"]]
             if len(roots) != 1 or roots[0]["role"] != "refactor":
                 raise ValueError("start with one refactor role and depend on it")
-        if task["next"] != "implement" or db.execute(
+        if task["next"] not in ("implement", "schedule") or db.execute(
                 "SELECT 1 FROM task_reviews WHERE task=?", (run,)).fetchone():
             raise ValueError("schedule a planned task before starting review")
         existing = db.execute("SELECT spec FROM schedules WHERE task=?", (run,)).fetchone()
@@ -210,6 +213,8 @@ def brief(db, run, attempt):
     for field in ("rules", "architecture"):
         if field in task:
             payload[field] = task[field]
+    if "execution" in task:
+        payload["execution"] = task["execution"]
     if "refactor" in task and step["after"]:
         payload["refactor"] = task["refactor"]
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

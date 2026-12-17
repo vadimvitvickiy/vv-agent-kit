@@ -11,6 +11,7 @@ def install(db):
         db.execute(f"CREATE INDEX IF NOT EXISTS workflow_{field} ON workflow_events({field})")
     for name, operation, task, action in (
         ("start", "INSERT ON tasks", "NEW.run", "'task.started'"),
+        ("mode", "INSERT ON execution_modes", "NEW.task", "'mode.' || NEW.mode"),
         ("design", "UPDATE OF design ON tasks", "NEW.run", "'design.recorded'"),
         ("plan", "UPDATE OF plan ON tasks", "NEW.run", "'plan.recorded'"),
         ("schedule", "INSERT ON schedules", "NEW.task", "'schedule.created'"),

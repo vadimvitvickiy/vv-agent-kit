@@ -8,7 +8,7 @@ REVIEW = (
     "Check decomposition, modularisation, SOLID, DRY and YAGNI. Cite concrete effects of "
     "duplicated policy, broken contracts, speculative layers and lost diagnostic context. "
     "Check that safe operation IDs survive asynchronous handoffs and that failures exclude secrets. "
-    "Return a JSON report to the coordinator. Report incomplete coverage instead of claiming success."
+    "Record a JSON report. Report incomplete coverage instead of claiming success."
 )
 INSPECT = (
     "Recover the original private report and validate it with local-check before deciding. "
@@ -50,6 +50,10 @@ GUIDES = {
 
 
 def local_brief(task, guidance):
+    execution = task.get("execution")
+    if execution and execution["mode"] == "solo" and guidance and guidance != execution["guidance"]:
+        raise ValueError("use the pinned solo guidance level")
+    guidance = guidance or (execution["guidance"] if execution else "native")
     step = task["next"]
     if step not in GUIDES:
         raise ValueError("no actionable local assignment, use coordinate to check status")
@@ -58,6 +62,11 @@ def local_brief(task, guidance):
     result.update(role=task["decision"]["owner"],
                   boundary="local-only", objective={"review": REVIEW, "inspect": INSPECT, "test": TEST}[step],
                   guidance=guidance, hints=GUIDES[step][:GUIDANCE.index(guidance)])
+    if execution:
+        result["execution"] = execution
+        if execution["mode"] == "solo":
+            result["objective"] = ("Stay on the active model. Do all work inline, including "
+                                   "self-review and running authorized checks. " + result["objective"])
     if task["criteria_sha256"] is not None:
         result.update(criteria_sha256=task["criteria_sha256"],
                       requirement="Check the bound criteria. Obtain them locally before assessing behavior. "

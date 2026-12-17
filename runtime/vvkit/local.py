@@ -111,11 +111,25 @@ def verify_refactor(db, task, attempt, regression, *, review):
     db.execute("INSERT INTO refactor_checks VALUES (?,?,?,?)", (task, attempt, review, evidence["head"]))
 
 
+def solo_refactor(db, run, review):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        task = tasks.status(db, run)
+        if task.get("execution", {}).get("mode") != "solo":
+            raise ValueError("use task-accept for a scheduled refactor")
+        if task.get("refactor", {}).get("review") == review:
+            return task
+        if task["next"] != "verify-refactor":
+            raise ValueError("expected a pending solo refactor")
+        verify_refactor(db, run, None, task["architecture"]["regression"], review=review)
+        return tasks.status(db, run)
+
+
 def link_review(db, task_id, run, previous, *, relocating, root, base, head, digest, criteria_sha256):
     task = work.progress(db, tasks.status(db, task_id))
     if task["next"] not in ("implement", "local-start") or task["criteria_sha256"] != criteria_sha256:
         raise ValueError("expected a planned task and matching --criteria document")
-    if "steps" in task and task.get("architecture", {}).get("choice") == "refactor-first":
+    if ("steps" in task or "refactor" in task) and task.get("architecture", {}).get("choice") == "refactor-first":
         check = db.execute("""SELECT c.head,r.repo FROM refactor_checks c
             JOIN local_reviews r ON r.run=c.review WHERE c.task=?""", (task_id,)).fetchone()
         if (not check or root != check["repo"] or (base or head) != check["head"]
@@ -206,6 +220,8 @@ def development_status(db, run):
         raise ValueError("review no longer matches task criteria")
     task.update(review=evidence, stage="review", next=evidence["next"], guide="reviewing-code",
                 decision=evidence["decision"])
+    if task.get("execution", {}).get("mode") == "solo":
+        task["guide"] = "reflecting-on-changes"
     if evidence["next"] in ("test", "reconcile", "complete"):
         task["stage"] = "verification"
         task["guide"] = "verifying-changes"
@@ -257,6 +273,13 @@ def status(db, run):
     task["next"] = {"pending": "review", "checked": "inspect", "approved": "test",
                     "testing": "reconcile", "verified": "complete"}.get(task["status"], "stop")
     task["decision"] = coordination.decision(task["next"], local=True)
+    link = db.execute("SELECT task FROM review_attempts WHERE review=?", (run,)).fetchone()
+    if link:
+        policy = tasks.execution(db, link["task"])
+        if policy:
+            task["execution"] = policy
+            if policy["mode"] == "solo" and task["decision"]["owner"]:
+                task["decision"]["owner"] = "self"
     return task
 
 

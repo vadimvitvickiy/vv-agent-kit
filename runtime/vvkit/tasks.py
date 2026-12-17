@@ -5,9 +5,20 @@ import os
 import tempfile
 import uuid
 
-from . import rules
+from . import profiles, rules
 
 DOCUMENTS = ("context", "criteria", "design", "plan")
+MODES = ("solo", "collaborative", "orchestrated")
+
+
+def execution(db, run):
+    row = db.execute("SELECT mode,guidance FROM execution_modes WHERE task=?", (run,)).fetchone()
+    if not row:
+        return None
+    policy = dict(row)
+    if policy["mode"] == "solo":
+        policy.update(model="inherit", delegation="disabled", review="self")
+    return policy
 
 
 def document(path):
@@ -86,7 +97,11 @@ def projects(db, name=None):
     return dict(schema=1, scope="recorded", projects=list(snapshots.values()))
 
 
-def start(db, project, objective, criteria, *, versioned=False):
+def start(db, project, objective, criteria, *, versioned=False, mode=None, guidance=None):
+    if mode is not None and mode not in MODES:
+        raise ValueError("unknown execution mode")
+    if guidance is not None and (not mode or guidance not in profiles.GUIDANCE):
+        raise ValueError("task guidance requires an execution mode and a known guidance level")
     if not objective.strip():
         raise ValueError("missing task objective")
     text, digest = document(criteria)
@@ -97,6 +112,9 @@ def start(db, project, objective, criteria, *, versioned=False):
             (run, objective, text, digest, project))
         if not created.rowcount:
             raise ValueError("unknown project snapshot")
+        if mode:
+            default = "minimal" if mode == "solo" else "native"
+            db.execute("INSERT INTO execution_modes VALUES (?,?,?)", (run, mode, guidance or default))
         if versioned:
             rules.bind(db, run, text)
     return status(db, run)
@@ -120,7 +138,7 @@ def assess(db, run, assessment):
         task = status(db, run)
         if task.get("architecture") == assessment:
             return task
-        if "architecture" in task or task["next"] != "design":
+        if "architecture" in task or task["next"] not in ("assess", "design"):
             raise ValueError("record the architecture decision once before design")
         db.execute("INSERT INTO architecture VALUES (?,?,?)",
                    (run, assessment["choice"], json.dumps(assessment)))
@@ -141,12 +159,24 @@ def status(db, run):
     guide = {"design": "designing-changes", "plan": "planning-changes",
              "implement": "delegating-work"}[action]
     task = dict(row, schema=1, status="active", stage=stage, next=action, guide=guide)
+    policy = execution(db, run)
+    if policy:
+        task["execution"] = policy
     assessment = db.execute("SELECT assessment FROM architecture WHERE task=?", (run,)).fetchone()
     if assessment:
         task["architecture"] = json.loads(assessment[0])
     prerequisite = db.execute("SELECT review,head,attempt FROM refactor_checks WHERE task=?", (run,)).fetchone()
     if prerequisite:
         task["refactor"] = dict(prerequisite)
+    if policy and policy["mode"] == "solo":
+        if not assessment:
+            task.update(next="assess", guide="applying-architecture-principles")
+        elif action == "implement":
+            task["guide"] = "planning-changes"
+            if task["architecture"]["choice"] == "refactor-first" and not prerequisite:
+                task.update(next="verify-refactor", guide="verifying-changes")
+    elif policy and policy["mode"] == "orchestrated" and action == "implement":
+        task["next"] = "schedule"
     if db.execute("SELECT 1 FROM rule_bindings WHERE task=?", (run,)).fetchone():
         task["rules"] = rules.links(row["criteria"])
     return task

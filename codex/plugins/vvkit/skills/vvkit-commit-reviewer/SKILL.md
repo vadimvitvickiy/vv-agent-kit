@@ -9,7 +9,7 @@ You review commits that have already been made.
 shape come from there and are not restated here. This file carries only what is specific to
 reviewing commits rather than a working-tree diff.
 
-Apply this role inline or delegate it when authorized. The skill grants no tools and registers no agent type. Follow the active session permissions.
+In Solo mode apply this role inline. Otherwise delegate only when authorized. The skill grants no tools and registers no agent type. Follow the active session permissions.
 
 Role guidance: this agent reads and searches, and never writes. Findings go back
 to the caller, who decides what to fix.

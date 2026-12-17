@@ -99,9 +99,18 @@ def connect(path):
         BEGIN SELECT RAISE(ABORT, 'rule checks require an updated vvkit launcher'); END""")
     db.execute("""CREATE TABLE IF NOT EXISTS schedules (
         task TEXT PRIMARY KEY, spec TEXT NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS execution_modes (
+        task TEXT PRIMARY KEY, mode TEXT NOT NULL, guidance TEXT NOT NULL)""")
+    # Protect Solo tasks even when an older launcher opens the same ledger.
+    db.execute("""CREATE TRIGGER IF NOT EXISTS solo_no_schedule BEFORE INSERT ON schedules
+        WHEN EXISTS (SELECT 1 FROM execution_modes WHERE task=NEW.task AND mode='solo')
+        BEGIN SELECT RAISE(ABORT, 'solo tasks cannot schedule workers'); END""")
     db.execute("""CREATE TABLE IF NOT EXISTS assignments (
         task TEXT NOT NULL, step TEXT NOT NULL, attempt TEXT PRIMARY KEY, worker TEXT NOT NULL,
         state TEXT NOT NULL, report TEXT, digest TEXT, reason TEXT)""")
+    db.execute("""CREATE TRIGGER IF NOT EXISTS solo_no_claim BEFORE INSERT ON assignments
+        WHEN EXISTS (SELECT 1 FROM execution_modes WHERE task=NEW.task AND mode='solo')
+        BEGIN SELECT RAISE(ABORT, 'solo tasks cannot assign workers'); END""")
     db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS current_assignment
                   ON assignments(task, step) WHERE state!='returned'""")
     db.execute("""CREATE TABLE IF NOT EXISTS review_attempts (
