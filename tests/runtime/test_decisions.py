@@ -289,6 +289,11 @@ class Decisions(unittest.TestCase):
         self.assertEqual(past["passed"], 1)
         doc.write_text("changed")
         self.assertEqual(self.cli("resume", run, code=1)["status"], "stale")
+        recovered = doc.with_name("recovered.json")
+        self.cli("task-export", run, "--document", "criteria", "--output", recovered)
+        self.assertEqual(json.loads(recovered.read_text())[0]["id"], "SAVE")
+        self.assertEqual(doc.read_text(), "changed")
+        self.assertEqual(self.cli("resume", run, code=1)["status"], "stale")
         history = self.cli("rule-history", "SAVE", "--name", "Inbox")
         self.assertEqual(history["scope"], "recorded")
         attempts = history["tasks"][0]["reviews"]

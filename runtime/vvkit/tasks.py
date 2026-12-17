@@ -1,9 +1,13 @@
 """Local development tasks pinned to immutable project memory."""
 import hashlib
 import json
+import os
+import tempfile
 import uuid
 
 from . import rules
+
+DOCUMENTS = ("context", "criteria", "design", "plan")
 
 
 def document(path):
@@ -17,11 +21,15 @@ def document(path):
     return text, hashlib.sha256(data).hexdigest()
 
 
+def project_id(name, digest):
+    return hashlib.sha256(json.dumps([name, digest]).encode()).hexdigest()
+
+
 def save_project(db, name, path):
     if not name.strip():
         raise ValueError("missing project name")
     context, digest = document(path)
-    project = hashlib.sha256(json.dumps([name, digest]).encode()).hexdigest()
+    project = project_id(name, digest)
     with db:
         db.execute("""INSERT INTO projects(project, name, context) VALUES (?, ?, ?)
                       ON CONFLICT(project) DO NOTHING""", (project, name, context))
@@ -33,6 +41,8 @@ def project_context(db, project):
     if row is None:
         raise ValueError("unknown project snapshot")
     digest = hashlib.sha256(row["context"].encode()).hexdigest()
+    if project_id(row["name"], digest) != project:
+        raise ValueError("saved project context digest mismatch")
     return dict(row, schema=1, context_sha256=digest)
 
 
@@ -116,6 +126,25 @@ def status(db, run):
     if db.execute("SELECT 1 FROM rule_bindings WHERE task=?", (run,)).fetchone():
         task["rules"] = rules.links(row["criteria"])
     return task
+
+
+def export(db, run, name, destination):
+    task = status(db, run)
+    if name not in DOCUMENTS or task[name] is None:
+        raise ValueError("requested task document is unavailable")
+    data = task[name].encode()
+    digest = hashlib.sha256(data).hexdigest()
+    if name == "criteria" and digest != task["criteria_sha256"]:
+        raise ValueError("saved criteria digest mismatch")
+    if name == "context" and project_id(task["name"], digest) != task["project"]:
+        raise ValueError("saved project context digest mismatch")
+    # Publish only a complete private file. A hard link fails if any entry,
+    # including a dangling symlink, already occupies the destination.
+    with tempfile.NamedTemporaryFile(dir=destination.parent) as staged:
+        staged.write(data)
+        staged.flush()
+        os.link(staged.name, destination)
+    return dict(schema=1, run=run, document=name, sha256=digest, bytes=len(data))
 
 
 def record(db, run, stage, path):

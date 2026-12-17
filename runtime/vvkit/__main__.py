@@ -38,6 +38,10 @@ def main():
     record.add_argument("run")
     record.add_argument("--stage", choices=("design", "plan"), required=True)
     record.add_argument("--file", type=Path, required=True)
+    export = commands.add_parser("task-export", help="recover a pinned document into a new private file")
+    export.add_argument("run")
+    export.add_argument("--document", required=True, choices=tasks.DOCUMENTS)
+    export.add_argument("--output", required=True, type=Path)
     for name in ("schedule", "claim", "brief", "guide", "submit", "accept", "return"):
         assignment = commands.add_parser("task-" + name)
         assignment.add_argument("run")
@@ -135,6 +139,8 @@ def main():
             if args.command == "task-start":
                 result = tasks.start(db, args.project, args.objective, args.criteria or args.rules,
                                      versioned=args.rules is not None)
+            elif args.command == "task-export":
+                result = tasks.export(db, args.run, args.document, args.output)
             elif args.command == "task-claim":
                 result = work.claim(db, args.run, args.step, args.worker)
             elif args.command == "task-brief":

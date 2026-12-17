@@ -1,5 +1,6 @@
 import hashlib
 import json
+import sqlite3
 from pathlib import Path
 import subprocess
 import sys
@@ -156,6 +157,44 @@ class PortableArchive(unittest.TestCase):
         self.assertEqual(call("resume", run)["next"], "reconcile")
         self.assertEqual(call("project-show", previous["project"]), dict(original, context="Private context"))
         call("project-show", "unknown", expected=2)
+
+    def test_export_restores_exact_bytes_without_overwriting_files(self):
+        call = self.ledger_call
+        doc = self.directory / "input"
+        doc.write_bytes(b"private context\r\n")
+        project = call("project-save", "--name", "Inbox", "--context", doc)["project"]
+        original = "Résumé\r\nno trailing newline".encode()
+        doc.write_bytes(original)
+        task = call("task-start", "--objective", "Save", "--criteria", doc, "--project", project)
+        run = task["run"]
+        doc.unlink()
+        export = ["task-export", run, "--output", doc, "--document"]
+        call(*export, "plan", expected=2)
+        self.assertFalse(doc.exists())
+        result = call(*export, "criteria")
+        self.assertEqual(doc.read_bytes(), original)
+        self.assertEqual(result["bytes"], len(original))
+        self.assertEqual(result["sha256"], task["criteria_sha256"])
+        self.assertEqual(doc.stat().st_mode & 0o077, 0)
+        self.assertNotIn("Résumé", str(result))
+        call(*export, "context", expected=2)
+        self.assertEqual(doc.read_bytes(), original)
+        doc.unlink()
+        target = self.directory / "target"
+        doc.symlink_to(target)
+        call(*export, "criteria", expected=2)
+        self.assertFalse(target.exists())
+        doc.unlink()
+        call(*export, "context")
+        self.assertEqual(doc.read_bytes(), b"private context\r\n")
+        doc.unlink()
+        with sqlite3.connect(self.directory / "tasks.sqlite") as db:
+            db.execute("UPDATE tasks SET criteria='corrupt' WHERE run=?", (run,))
+            db.execute("UPDATE projects SET context='corrupt' WHERE project=?", (project,))
+        call(*export, "context", expected=2)
+        self.assertFalse(doc.exists())
+        call(*export, "criteria", expected=2)
+        self.assertFalse(doc.exists())
 
     def test_offline_coordination_does_not_depend_on_provider_modules(self):
         minimal = self.directory / "without-workers.pyz"

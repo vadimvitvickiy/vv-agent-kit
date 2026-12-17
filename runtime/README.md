@@ -58,6 +58,21 @@ cannot establish that the newer requirements passed. The inventory reads
 only the ledger, so resume the selected task to check its current Git
 snapshot and criteria before acting on a recorded result.
 
+To recover exact bytes for a missing task document, choose a new destination
+in a trusted private directory on a filesystem that supports hard links.
+
+```sh
+kit task-export TASK_ID --document criteria --output /private/path/recovered.json
+```
+
+Choose `context`, `criteria`, `design` or `plan`. Use `criteria` for both
+plain and versioned requirements. The command checks stored criteria and
+context digests when exporting those documents and returns the byte count
+and SHA-256 digest. It refuses existing files, symlinks and missing stages.
+Exporting a copy leaves the review bound to the original path. If that path
+is missing, establish which requirements are authoritative before restoring
+anything. Never replace changed requirements to revive an old verdict.
+
 The host owns the work. The runtime records supplied documents and reports
 the last recorded stage and next action. At `next=implement` the host can
 implement the plan directly or [schedule assignments](#schedule-assignments).
