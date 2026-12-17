@@ -208,7 +208,7 @@ def status(db, run):
             task["status"] = "stale"
     if task["verification"]:
         task["verification"] = json.loads(task["verification"])
-    links = rules.for_review(db, run)
+    links = rules.for_review(db, run, task["paths"])
     if links:
         task["rules"] = links
         if task["status"] == "verified":

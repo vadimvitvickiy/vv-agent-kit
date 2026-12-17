@@ -16,6 +16,11 @@ before assessing the behavior. Use `local-brief RUN --criteria FILE` to
 include that text locally when authorized. Preserve the digest across roles.
 Changed or missing criteria invalidate earlier results.
 
+For versioned rules, inspect the relevant assertions and compare the linked
+implementation paths with `changed_paths` in the brief. Check for removals,
+renames and changes outside those links. The full assigned path list still
+defines review coverage.
+
 ## Reviewer
 
 For `next=review`, inspect every assigned path. Use the specified Git

@@ -45,6 +45,10 @@ Failures:
 
 - Preserve exact test names, locations and relevant failure details within
   the approved output boundary.
+- Use the outer runner's receipt for suite counts. A test may launch a
+  second suite with deliberate failures or skips. Keep those fixture
+  results separate. When the receipt and outer summary disagree, report
+  both and flag the discrepancy for the coordinator.
 - **Exit 0 is not a pass by itself.** When the output shows zero tests ran, `Counts` says so — a
   filter matching nothing exits green.
 - Include the failure count and representative errors when the list is long.

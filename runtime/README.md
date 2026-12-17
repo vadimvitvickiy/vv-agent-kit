@@ -72,6 +72,7 @@ with a counts-only runner. The rules file is the acceptance document.
     "id": "DRAFT-1",
     "version": 2,
     "text": "Restore a saved draft after restarting the editor.",
+    "paths": ["src/editor/drafts.py"],
     "tests": ["test_drafts.Drafts.test_restore_after_restart"]
   }
 ]
@@ -91,6 +92,15 @@ case. Within a ledger, the project name identifies the version history across
 context snapshots. Increase the version when changing text or the set of tests.
 Older tasks retain their pinned requirements and evidence. A new task needs
 its own review and checks even if it uses an existing rule version.
+
+When the project identifies implementation files, copy their repository-relative
+names into the optional `paths` array. Use forward slashes and exact case.
+Each review shows the intersection with its saved Git diff in `changed_paths`.
+Renames appear as a deletion and an addition. A path match can represent a
+deletion. The runtime treats names literally and never opens files from the
+list. Inspect the full diff even if no linked path changed. Moving a file
+alone can keep the rule version. Capture the updated links in a new task
+because the original acceptance file stays pinned.
 
 Review the assertions and the links. A test name alone cannot establish
 what its assertions cover. Follow the normal approval and `local-test`

@@ -35,6 +35,12 @@ to the executor. Link each material requirement to its owning task and a
 specific check. Include the version when one exists. Distinguish tests already
 linked to a rule from checks that still need to run.
 
+For managed tasks, choose the evidence the project can produce. Use
+`task-start` with `--criteria FILE` for ordinary acceptance text. When the
+project tracks versioned rules and its trusted runner reports exact passing
+test IDs, use `--rules FILE`. Preserve the project's rule IDs, test names
+and known implementation paths. Keep manual plans lightweight.
+
 Where an unresolved decision blocks work, name it and continue independent
 tasks. Replace vague steps with the relevant failure case and expected result.
 Keep sensitive or held-out test inputs outside worker briefs.

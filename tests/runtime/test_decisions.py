@@ -246,7 +246,9 @@ class Decisions(unittest.TestCase):
     def test_versioned_task_requires_observed_passes_and_retains_rework_evidence(self):
         doc = self.repo / ".git" / "rules.json"
         required = "test_drafts.Drafts.test_save"
-        doc.write_text(json.dumps([dict(id="SAVE", version=2, text="Persist drafts", tests=[required])]))
+        paths = ["source", "source.extra", "test_*.py"]
+        doc.write_text(json.dumps([dict(id="SAVE", version=2, text="Persist drafts",
+                                        tests=[required], paths=paths)]))
         project = tasks.save_project(self.db, "Inbox", doc)
         task = self.cli("task-start", "--rules", doc, "--project", project["project"],
                         "--objective", "Save")
@@ -264,13 +266,18 @@ class Decisions(unittest.TestCase):
             self.git("add", sample.name)
             review = self.cli(*start, *previous)
             rid = review["run"]
+            brief = self.cli("local-brief", rid)
+            self.assertEqual(brief["rules"][0]["paths"], paths)
+            self.assertEqual(brief["rules"][0]["changed_paths"], ["source"])
+            self.assertEqual(set(brief["paths"]), {"source", "test_drafts.py"})
             report = json.dumps(dict(attempt=review["attempt"], digest=review["digest"],
                                      reviewed=review["paths"], findings=[]))
             local.finish(self.db, rid, report)
             local.decide(self.db, rid, report, "approve")
             with self.db, self.assertRaisesRegex(sqlite3.IntegrityError, "rule"):
                 self.db.execute("UPDATE local_reviews SET status='testing' WHERE run=?", (rid,))
-            result = local.test(self.db, rid, [sys.executable, "-B", str(runner)])
+            result = self.cli("local-test", rid, "--", sys.executable, "-B", str(runner),
+                              code=1 if expected == "unverified" else 0)
             self.assertEqual(result["status"], expected)
             previous = ["--rework", rid]
         resumed = self.cli("resume", run)
@@ -285,6 +292,7 @@ class Decisions(unittest.TestCase):
         history = self.cli("rule-history", "SAVE", "--name", "Inbox")
         self.assertEqual(history["scope"], "recorded")
         attempts = history["tasks"][0]["reviews"]
+        self.assertEqual(attempts[0]["changed_paths"], ["source"])
         self.assertEqual([a["recorded_status"] for a in attempts], ["unverified", "verified"])
         self.assertEqual(attempts[0]["evidence"]["missing"], [required])
         self.assertEqual(attempts[1]["evidence"]["passed"], [required])

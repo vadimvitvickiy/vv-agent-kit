@@ -26,10 +26,17 @@ managed runs. Never infer success from a worker's summary alone.
   assignment digest, attempt and verdict before
   accepting completion. A human-readable summary may point to the run.
   Never use a ledger marker to override a stale, missing or failed result.
+- **Development tasks.** Keep the ledger location and task ID. Recover a
+  missing ID with `task-list` or `rule-history RULE_ID --name PROJECT_NAME`.
+  History reports stored outcomes. Run `resume TASK_ID` for the live state.
+  At `next=reconcile`, inspect the existing attempt before claiming more work.
+  For a scheduled step, `task-brief TASK_ID ATTEMPT` recovers the pinned inputs.
 - **Local Git reviews.** When requested, use `python3 -m runtime.vvkit local-start
   --repo ROOT --base REV` for committed changes or replace `--base REV` with
   `--staged` for the index. When an external acceptance document matters,
-  bind it with `--criteria FILE`. Use a stable document separate from the
+  bind it with `--criteria FILE`. For a managed development task, include
+  `--task TASK_ID` and supply the original criteria or rules file as
+  `--criteria FILE`. Use a stable document separate from the
   progress log. Keep the run ID, state location and private report location. Use `vvkit:reviewing-code` for submission and the coordinator's
   explicit decision. When tests are in scope, use `vvkit:verifying-changes`
   for the approved snapshot. Leave other scopes manual.

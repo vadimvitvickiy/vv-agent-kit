@@ -66,6 +66,14 @@ rule version. For a managed review with `criteria_sha256`, a changed or
 missing document makes earlier evidence stale. Obtain new evidence for a
 changed requirement.
 
+For a task created with `--rules`, match each rule ID and version against
+`review.verification.rules` on `resume TASK_ID`. Check the required test IDs
+against the reported passes and investigate every missing ID. The trusted
+runner must supply `vvkit-passed.json` alongside the counts when
+`KIT_TEST_IDS=1`. A skipped required test leaves the rule unverified even
+when the suite passes. Use `rule-history` to find previous attempts and
+confirm current evidence on the live task before reporting completion.
+
 ## Before claiming done
 
 - [ ] The result covers the current inputs, including after a handoff

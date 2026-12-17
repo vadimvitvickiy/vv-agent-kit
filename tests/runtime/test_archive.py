@@ -93,25 +93,31 @@ class PortableArchive(unittest.TestCase):
         save = ["project-save", "--name", "Inbox", "--context", doc]
         project = call(*save)["project"]
         start = ["task-start", "--objective", "Save", "--rules", doc, "--project"]
-        rule = dict(id="SAVE", version=1, text="Persist", tests=["test_save"])
+        rule = dict(id="SAVE", version=1, text="Persist", tests=["test_save"], paths=["src/draft.py"])
         doc.write_text(json.dumps([rule]))
         original = call(*start, project)
         doc.write_text("Changed context")
         project = call(*save)["project"]
         for invalid in ([], [rule, rule], [dict(rule, version=True)], [dict(rule, tests=[])],
+                        [dict(rule, paths=["../draft"])], [dict(rule, paths=["/outside"])],
+                        [dict(rule, paths=["a", "a"])], [dict(rule, paths="a")],
                         [dict(rule, tests=["renamed"])], [dict(rule, text="Changed")],
                         [dict(rule, id="OTHER", version=2), dict(rule, text="Changed")]):
             doc.write_text(json.dumps(invalid))
             call(*start, project, expected=2)
+        doc.write_text(json.dumps([dict(rule, paths=["src/renamed.py"])]))
+        moved = call(*start, project)
         doc.write_text(json.dumps([dict(rule, id="OTHER"), dict(rule, version=2, text="Changed")]))
         self.assertEqual(call(*start, project)["rules"][1]["version"], 2)
         doc.write_text(json.dumps([rule]))
         call(*start, project, expected=2)
         self.assertEqual(call("resume", original["run"]), original)
-        self.assertEqual(len(call("task-list")["tasks"]), 2)
+        self.assertEqual(len(call("task-list")["tasks"]), 3)
         history = call("rule-history", "SAVE", "--name", "Inbox")
-        self.assertEqual([entry["version"] for entry in history["tasks"]], [2, 1])
-        self.assertEqual(history["tasks"][1]["run"], original["run"])
+        self.assertEqual([entry["version"] for entry in history["tasks"]], [2, 1, 1])
+        self.assertEqual(history["tasks"][1]["run"], moved["run"])
+        self.assertEqual(history["tasks"][1]["paths"], ["src/renamed.py"])
+        self.assertEqual(history["tasks"][2]["paths"], ["src/draft.py"])
         self.assertEqual(history["tasks"][0]["reviews"], [])
         self.assertEqual(call("rule-history", "SAVE", "--name", "Other")["tasks"], [])
 
@@ -143,6 +149,9 @@ class PortableArchive(unittest.TestCase):
             return json.loads(subprocess.check_output([*command, *args], cwd=self.directory))
 
         index = read()
+        self.assertIn("task-start", read("planning-changes")["body"])
+        self.assertIn("rule-history", read("planning-changes", "--reference", "executing-a-plan.md")["body"])
+        self.assertIn("review.verification.rules", read("verifying-changes")["body"])
         self.assertEqual(index, guides.read())
         self.assertNotIn("body", index)
         for name in index["guides"]:
