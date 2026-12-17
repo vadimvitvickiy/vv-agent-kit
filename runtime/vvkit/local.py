@@ -8,7 +8,7 @@ import uuid
 from itertools import islice
 from pathlib import Path
 
-from . import checks, coordination, tasks
+from . import checks, coordination, tasks, work
 from .host import child_environment
 from .profiles import unique
 
@@ -104,8 +104,8 @@ def start(db, repo, base, criteria=None, task_id=None):
     with db:
         if task_id is not None:
             db.execute("BEGIN IMMEDIATE")
-            task = tasks.status(db, task_id)
-            if task["next"] != "implement" or task["criteria_sha256"] != criteria_sha256:
+            task = work.progress(db, tasks.status(db, task_id))
+            if task["next"] not in ("implement", "local-start") or task["criteria_sha256"] != criteria_sha256:
                 raise ValueError("expected a planned task and matching --criteria document")
             if db.execute("SELECT 1 FROM task_reviews WHERE task=?", (task_id,)).fetchone():
                 raise ValueError("task already assigned, resume it by ID")
@@ -121,19 +121,21 @@ def start(db, repo, base, criteria=None, task_id=None):
 
 
 def development_status(db, run):
-    task = tasks.status(db, run)
+    task = work.progress(db, tasks.status(db, run))
     link = db.execute("SELECT review FROM task_reviews WHERE task=?", (run,)).fetchone()
     if link is None:
         return task
     evidence = status(db, link["review"])
     if evidence["criteria_sha256"] != task["criteria_sha256"]:
         raise ValueError("review no longer matches task criteria")
-    task.update(review=evidence, stage="review", next=evidence["next"],
+    task.update(review=evidence, stage="review", next=evidence["next"], guide="reviewing-code",
                 decision=evidence["decision"])
     if evidence["next"] in ("test", "reconcile", "complete"):
         task["stage"] = "verification"
+        task["guide"] = "verifying-changes"
     if evidence["next"] in ("complete", "stop"):
         task["status"] = evidence["status"]
+        task["guide"] = None
     return task
 
 

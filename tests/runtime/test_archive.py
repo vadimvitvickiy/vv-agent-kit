@@ -45,6 +45,8 @@ class PortableArchive(unittest.TestCase):
         call(*start, "unknown", expected=2)
         task = call(*start, project)
         run = task["run"]
+        self.assertEqual(call("task-list", launcher=source)["tasks"],
+                         [dict(run=run, name="Inbox", objective="Save drafts", review=None)])
         self.assertEqual(task["next"], "design")
         record = ["task-record", run, "--file", doc, "--stage"]
         call(*record, "plan", expected=2)
@@ -64,6 +66,17 @@ class PortableArchive(unittest.TestCase):
         self.assertEqual(planned["design"], "Store drafts in SQLite")
         self.assertEqual(planned["plan"], "Add store and wire editor")
         self.assertEqual(planned["next"], "implement")
+        doc.write_text('[{"id":"save","role":"developer","objective":"Persist drafts","profile":"dev"}]')
+        profiles = self.directory / "profiles.json"
+        profiles.write_text('{"dev":{"runtime":"external","model":"local/small","guidance":"guided"}}')
+        scheduled = call("--profiles", profiles, "task-schedule", run, "--file", doc, launcher=source)
+        profiles.unlink()
+        self.assertEqual(call("guide", scheduled["guide"])["name"], "delegating-work")
+        brief = call("task-claim", run, "save", "--worker", "inline")
+        self.assertEqual(brief["requested"]["model"], "local/small")
+        self.assertEqual(brief["guidance"], "guided")
+        self.assertEqual(call("task-brief", run, brief["attempt"], launcher=source), brief)
+        call("dispatch", run, expected=2)
 
     def test_offline_coordination_does_not_depend_on_provider_modules(self):
         minimal = self.directory / "without-workers.pyz"

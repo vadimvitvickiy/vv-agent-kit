@@ -77,6 +77,16 @@ class Decisions(unittest.TestCase):
         self.cli(*args, doc, code=2)
         for stage in ("design", "plan"):
             tasks.record(self.db, run, stage, doc)
+        schedule = doc.with_name("schedule.json")
+        schedule.write_text('[{"id":"save","role":"developer","objective":"Save"}]')
+        self.cli("task-schedule", run, "--file", schedule)
+        self.cli(*args, doc, code=2)
+        claim = self.cli("task-claim", run, "save", "--worker", "inline")
+        attempt = claim["attempt"]
+        submitted = self.cli("task-submit", run, attempt, "--file", doc,
+                             "--digest", claim["input_sha256"])
+        self.cli(*args, doc, code=2)
+        self.cli("task-accept", run, attempt, "--digest", submitted["steps"][0]["digest"])
         self.cli(*args, self.source, code=2)
         linked = self.cli(*args, doc)
         self.cli(*args, doc, code=2)

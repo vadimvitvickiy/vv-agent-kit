@@ -81,6 +81,13 @@ def connect(path):
         criteria TEXT NOT NULL, criteria_sha256 TEXT NOT NULL, design TEXT, plan TEXT)""")
     db.execute("""CREATE TABLE IF NOT EXISTS task_reviews (
         task TEXT PRIMARY KEY, review TEXT UNIQUE NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS schedules (
+        task TEXT PRIMARY KEY, spec TEXT NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS assignments (
+        task TEXT NOT NULL, step TEXT NOT NULL, attempt TEXT PRIMARY KEY, worker TEXT NOT NULL,
+        state TEXT NOT NULL, report TEXT, digest TEXT, reason TEXT)""")
+    db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS current_assignment
+                  ON assignments(task, step) WHERE state!='returned'""")
     return db
 
 

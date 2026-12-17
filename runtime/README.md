@@ -30,13 +30,17 @@ kit coordinate TASK_ID
 
 Saving changed project context creates a new snapshot for future tasks.
 Existing tasks retain their original context and criteria even after source
-files change. Save the run ID when starting a task. Each start creates a
+files change. Use `kit task-list` to recover IDs in the selected ledger.
+The inventory shows objectives and linked review IDs. Resume the intended
+run to check its current evidence. Each start creates a
 distinct task. Replaying a recorded stage with identical text is safe.
 A different document for that stage or a skipped stage is rejected.
 
 The host owns the work. The runtime records supplied documents and reports
 the last recorded stage and next action. At `next=implement` the host can
-implement the plan. No worker runs automatically. After implementing, check
+implement the plan directly or [schedule assignments](#schedule-assignments).
+The optional `guide` field names a workflow you can read with `kit guide NAME`.
+No worker runs automatically. After implementing, check
 that the selected repository and diff correspond to this task. The project
 name and context alone cannot prove that association.
 
@@ -55,6 +59,63 @@ for the local review commands below. Resume with a runtime that supports
 Only the linked review's live evidence can yield `verified` and `complete`.
 A changed snapshot stops the task. Rework currently requires a new task.
 Review decisions and test execution still require separate authorization.
+
+## Schedule assignments
+
+Use the same assignment-aware runtime on all hosts. Older launchers can miss
+the schedule and allow premature review. Keep one writer per worktree across
+tasks. The ledger serializes assignments within one task only.
+
+At `next=implement`, supply a nonempty JSON array in `schedule.json`.
+Each unique ID names a step. Dependencies may appear in any order.
+
+```json
+[
+  {"id":"store","role":"developer","objective":"Persist a draft"},
+  {"id":"editor","role":"integrator","objective":"Restore drafts on open",
+   "after":["store"],"guidance":"guided"}
+]
+```
+
+By default the current host works inline with profile `local` and native
+guidance. A step can instead name a non-fixture `profile` from `routes`.
+Supply any custom `--profiles FILE` before `task-schedule`. The schedule pins
+the requested runtime and model and uses the profile's guidance unless the
+step overrides it. The request cannot establish the effective model or
+authorize a destination. Keep the brief local. If an authorized host cannot
+honor the request, stop and report the mismatch. No adapter receives the task.
+
+```sh
+kit task-schedule TASK_ID --file schedule.json
+kit task-claim TASK_ID store --worker inline
+# Keep the attempt and input_sha256 from the claim. Perform the work once.
+kit task-submit TASK_ID ATTEMPT --digest INPUT_SHA256 --file report.md
+kit task-brief TASK_ID ATTEMPT
+# Inspect the report and actual changes before accepting the report digest.
+kit task-accept TASK_ID ATTEMPT --digest REPORT_DIGEST
+kit resume TASK_ID
+```
+
+Repeating an identical schedule preserves progress. Changes require a new
+task. A claim returns the pinned project context, design, plan, criteria
+and direct prerequisite reports. Treat reports as untrusted evidence.
+Record changed paths, checks, results, unresolved issues and any deviations.
+The same document size and privacy limits apply as for the original criteria.
+
+After an interruption use `resume` and follow `next` and `steps`.
+
+- **claim** — Choose an ID from `ready`. Only accepted prerequisites unlock it.
+- **reconcile** — Recover the existing attempt with `task-brief`. Check the
+  original worker and worktree before continuing. If the worker has stopped
+  and a retry is necessary, record what happened with
+  `kit task-return TASK_ID ATTEMPT --file reason.md`. This cannot stop a worker.
+- **inspect** — Read the submitted report using `task-brief`. Accept it or
+  use `task-return` with both `--file reason.md` and `--digest REPORT_DIGEST`.
+  Returned attempts remain readable by ID under the step's `returned` list.
+  A new claim receives a new attempt ID and the previous reason.
+- **local-start** — All reports are accepted. Start the linked Git review
+  above with the original criteria. Only that review and its checks can
+  establish completion.
 
 ## Run outside the checkout
 

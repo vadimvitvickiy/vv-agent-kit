@@ -1,0 +1,111 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from runtime.vvkit import review, tasks
+
+
+class Work(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.doc = self.root / "input"
+        self.doc.write_text("Preserve drafts")
+        self.state = self.root / "db"
+        db = review.connect(self.state)
+        self.addCleanup(db.close)
+        project = tasks.save_project(db, "Inbox", self.doc)
+        self.run_id = tasks.start(db, project["project"], "Save", self.doc)["run"]
+        for stage in ("design", "plan"):
+            tasks.record(db, self.run_id, stage, self.doc)
+        self.steps = [
+            dict(id="store", role="developer", objective="Persist the draft"),
+            dict(id="ui", role="integrator", objective="Connect editor", after=["store"],
+                 profile="codex", guidance="structured"),
+        ]
+
+    def cli(self, command, *args, error=False):
+        result = subprocess.run([sys.executable, "-B", "-m", "runtime.vvkit",
+                                 "--state", self.state, command, self.run_id, *args],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2 if error else 0, result.stderr)
+        if not error:
+            return json.loads(result.stdout)
+
+    def schedule(self, steps, error=False):
+        self.doc.write_text(json.dumps(steps))
+        return self.cli("task-schedule", "--file", self.doc, error=error)
+
+    def test_dependency_requires_accepted_report_across_processes(self):
+        self.assertEqual(self.schedule(self.steps)["ready"], ["store"])
+        self.cli("task-claim", "ui", "--worker", "local", error=True)
+        claim = self.cli("task-claim", "store", "--worker", "one")
+        attempt = claim["attempt"]
+        self.cli("task-claim", "store", "--worker", "two", error=True)
+        self.assertEqual(self.cli("resume")["next"], "reconcile")
+        self.assertEqual(self.schedule(self.steps)["ready"], [])
+        self.doc.write_text("Added SQLite")
+        self.cli("task-submit", attempt, "--digest", "wrong", "--file", self.doc, error=True)
+        self.cli("task-submit", attempt, "--digest", claim["input_sha256"], "--file", self.doc)
+        self.assertEqual(self.cli("coordinate")["next"], "inspect")
+        self.cli("task-claim", "ui", "--worker", "local", error=True)
+        digest = self.cli("task-brief", attempt)["digest"]
+        self.cli("task-accept", attempt, "--digest", "wrong", error=True)
+        self.cli("task-accept", attempt, "--digest", digest)
+        brief = self.cli("task-claim", "ui", "--worker", "two")
+        self.assertEqual(brief["inputs"], {"store": "Added SQLite"})
+        self.assertEqual(brief["profile"], "codex")
+        self.assertEqual(brief["requested"]["runtime"], "codex")
+        self.assertEqual(brief["boundary"], "local-only")
+        self.assertEqual(brief["context"], "Preserve drafts")
+        self.assertNotEqual(brief["input_sha256"], claim["input_sha256"])
+        self.assertEqual(brief["guidance"], "structured")
+        self.assertEqual(brief["criteria"], "Preserve drafts")
+        self.cli("task-submit", brief["attempt"], "--digest", brief["input_sha256"], "--file", self.doc)
+        self.cli("task-accept", brief["attempt"], "--digest", digest)
+        self.assertEqual(self.cli("resume")["next"], "local-start")
+
+    def test_invalid_graph_and_schedule_replacement_are_rejected(self):
+        first, last = self.steps
+        for bad in ([], [first, first], [last], [dict(first, after=["ui"]), last],
+                    [dict(first, command="delete")], [dict(first, after=[{}])],
+                    [dict(first, profile="missing")], [dict(first, profile="offline")]):
+            self.schedule(bad, error=True)
+        self.schedule(self.steps)
+        self.schedule([first], error=True)
+        self.assertEqual(self.cli("resume")["ready"], ["store"])
+
+    def test_return_preserves_history_and_late_reply_cannot_replace_new_work(self):
+        self.schedule(self.steps)
+        claim = self.cli("task-claim", "store", "--worker", "local")
+        old = claim["attempt"]
+        self.doc.write_text("Stopped before editing, proceed locally")
+        self.cli("task-return", old, "--file", self.doc)
+        new = self.cli("task-claim", "store", "--worker", "local")
+        self.assertNotEqual(old, new["attempt"])
+        self.assertEqual(new["previous"], {"attempt": old, "reason": self.doc.read_text()})
+        self.cli("task-submit", old, "--digest", claim["input_sha256"], "--file", self.doc, error=True)
+        self.assertEqual(self.cli("task-brief", old)["state"], "returned")
+        self.assertEqual(self.cli("task-brief", new["attempt"]), new)
+
+    def test_independent_step_waits_for_reconciliation_and_inspection(self):
+        self.schedule([self.steps[0], dict(self.steps[1], after=[])])
+        claim = self.cli("task-claim", "store", "--worker", "one")
+        attempt = claim["attempt"]
+        self.assertEqual(self.cli("resume")["next"], "reconcile")
+        self.cli("task-claim", "ui", "--worker", "two", error=True)
+        self.doc.write_text("Partial change")
+        self.cli("task-submit", attempt, "--digest", claim["input_sha256"], "--file", self.doc)
+        self.cli("task-claim", "ui", "--worker", "two", error=True)
+        self.cli("task-return", attempt, "--file", self.doc, error=True)
+        digest = self.cli("task-brief", attempt)["digest"]
+        self.doc.write_text("Missing tests")
+        self.cli("task-return", attempt, "--digest", digest, "--file", self.doc)
+        resumed = self.cli("resume")
+        self.assertEqual(resumed["ready"], ["store", "ui"])
+        self.assertEqual(resumed["steps"][0]["returned"], [attempt])
+        self.assertEqual(self.cli("task-brief", attempt)["report"], "Partial change")

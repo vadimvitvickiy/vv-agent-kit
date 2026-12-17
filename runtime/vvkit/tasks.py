@@ -40,6 +40,13 @@ def start(db, project, objective, criteria):
     return status(db, run)
 
 
+def inventory(db):
+    rows = db.execute("""SELECT t.run, p.name, t.objective, r.review
+        FROM tasks t JOIN projects p ON t.project=p.project
+        LEFT JOIN task_reviews r ON t.run=r.task ORDER BY t.rowid DESC""")
+    return dict(schema=1, tasks=[dict(row) for row in rows])
+
+
 def status(db, run):
     row = db.execute("""SELECT t.*, p.name, p.context FROM tasks t
                         JOIN projects p ON t.project=p.project WHERE t.run=?""", (run,)).fetchone()
@@ -51,7 +58,9 @@ def status(db, run):
         stage, action = "design", "plan"
     else:
         stage, action = "plan", "implement"
-    return dict(row, schema=1, status="active", stage=stage, next=action)
+    guide = {"design": "designing-changes", "plan": "planning-changes",
+             "implement": "delegating-work"}[action]
+    return dict(row, schema=1, status="active", stage=stage, next=action, guide=guide)
 
 
 def record(db, run, stage, path):

@@ -5,7 +5,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from . import briefs, host, local, profiles, review, scope, tasks
+from . import briefs, host, local, profiles, review, scope, tasks, work
 
 
 def main():
@@ -16,6 +16,7 @@ def main():
     project = commands.add_parser("project-save", help="save a local project context snapshot")
     project.add_argument("--name", required=True)
     project.add_argument("--context", type=Path, required=True)
+    commands.add_parser("task-list", help="find task IDs in this ledger without running checks")
     task = commands.add_parser("task-start", help="capture requirements against a project snapshot")
     task.add_argument("--project", required=True)
     task.add_argument("--objective", required=True)
@@ -24,6 +25,18 @@ def main():
     record.add_argument("run")
     record.add_argument("--stage", choices=("design", "plan"), required=True)
     record.add_argument("--file", type=Path, required=True)
+    for name in ("schedule", "claim", "brief", "submit", "accept", "return"):
+        assignment = commands.add_parser("task-" + name)
+        assignment.add_argument("run")
+        if name == "claim":
+            assignment.add_argument("step")
+            assignment.add_argument("--worker", required=True)
+        elif name != "schedule":
+            assignment.add_argument("attempt")
+        if name in ("submit", "accept", "return"):
+            assignment.add_argument("--digest", required=name != "return")
+        if name in ("schedule", "submit", "return"):
+            assignment.add_argument("--file", type=Path, required=True)
     commands.add_parser("routes", help="inspect worker profiles without starting a review")
     guide = commands.add_parser("guide", help="list or read portable workflow guidance")
     guide.add_argument("name", nargs="?")
@@ -88,10 +101,23 @@ def main():
             if args.command == "project-save":
                 print(json.dumps(tasks.save_project(db, args.name, args.context)))
                 return 0
+            if args.command == "task-list":
+                print(json.dumps(tasks.inventory(db)))
+                return 0
             if args.command == "task-start":
                 result = tasks.start(db, args.project, args.objective, args.criteria)
-            elif args.command == "task-record":
-                tasks.record(db, args.run, args.stage, args.file)
+            elif args.command == "task-claim":
+                result = work.claim(db, args.run, args.step, args.worker)
+            elif args.command == "task-brief":
+                result = work.brief(db, args.run, args.attempt)
+            elif args.command.startswith("task-"):
+                if args.command == "task-record":
+                    tasks.record(db, args.run, args.stage, args.file)
+                elif args.command == "task-schedule":
+                    work.schedule(db, args.run, args.file, routes)
+                else:
+                    work.transition(db, args.run, args.attempt, args.command[5:],
+                                    getattr(args, "file", None), getattr(args, "digest", None))
                 result = local.development_status(db, args.run)
             elif getattr(args, "run", "").startswith("task-"):
                 if args.command not in ("resume", "coordinate", "status"):
@@ -145,7 +171,7 @@ def main():
             print(json.dumps(result))
             if result.get("next") == "stop" and args.command == "coordinate":
                 return 1
-            return int(result["status"] in ("failed", "unverified", "stale", "changes_requested"))
+            return int(result.get("status") in ("failed", "unverified", "stale", "changes_requested"))
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
 
