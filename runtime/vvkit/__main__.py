@@ -5,7 +5,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from . import briefs, host, local, profiles, review, rules, scope, tasks, work
+from . import briefs, diagnostics, host, local, profiles, review, rules, scope, tasks, work
 
 
 def main():
@@ -21,6 +21,11 @@ def main():
     show = commands.add_parser("project-show", help="recover a saved project context by ID")
     show.add_argument("project")
     commands.add_parser("task-list", help="find task IDs in this ledger without running checks")
+    for name in ("trace", "troubleshoot"):
+        commands.add_parser(name, help="inspect recorded workflow events").add_argument("reference")
+    assessment = commands.add_parser("task-assess", help="pin the architect's pre-design decision")
+    assessment.add_argument("run")
+    assessment.add_argument("--file", type=Path, required=True)
     history = commands.add_parser("rule-history", help="find recorded tasks and evidence for a rule")
     history.add_argument("rule")
     history.add_argument("--name", required=True, help="project name across context snapshots")
@@ -138,7 +143,13 @@ def main():
             if args.command == "rule-impact":
                 print(json.dumps(rules.impact(db, args.name, scope.inventory(args.repo, args.base))))
                 return 0
-            if args.command == "task-start":
+            if args.command in ("trace", "troubleshoot"):
+                result = diagnostics.inspect(db, args.reference)
+                if args.command == "troubleshoot":
+                    result["investigation"] = diagnostics.troubleshoot(result, args.reference)
+            elif args.command == "task-assess":
+                result = tasks.assess(db, args.run, work.read_json(args.file))
+            elif args.command == "task-start":
                 result = tasks.start(db, args.project, args.objective, args.criteria or args.rules,
                                      versioned=args.rules is not None)
             elif args.command == "task-export":

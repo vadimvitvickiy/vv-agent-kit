@@ -122,6 +122,22 @@ class Decisions(unittest.TestCase):
         stale = self.cli("coordinate", run, code=1)
         self.assertEqual((stale["status"], stale["next"]), ("stale", "stop"))
 
+    def test_troubleshooting_separates_bad_report_from_missing_history(self):
+        run, doc = self.planned_task()
+        with self.db:
+            self.db.execute("DELETE FROM workflow_events WHERE task=?", (run,))
+        incomplete = self.cli("troubleshoot", run)
+        self.assertTrue(incomplete["partial"])
+        self.assertEqual(incomplete["investigation"]["action"], "recover_evidence")
+        review = self.cli("local-start", "--repo", self.repo, "--staged", "--task", run,
+                          "--criteria", doc)
+        report = dict(attempt=review["attempt"], digest=review["digest"], reviewed=[], findings=[])
+        local.finish(self.db, review["run"], json.dumps(report))
+        trace = self.cli("troubleshoot", review["attempt"])
+        self.assertEqual(trace["investigation"]["action"], "inspect_report")
+        self.assertEqual(trace["events"][-1]["error_type"], "coverage")
+        self.assertTrue(trace["partial"])
+
     def test_moved_criteria_require_fresh_review(self):
         run, doc = self.planned_task()
         start = ["local-start", "--repo", self.repo, "--staged", "--task", run, "--criteria"]
@@ -207,6 +223,14 @@ class Decisions(unittest.TestCase):
         self.assertEqual([r["run"] for r in history], [first["run"], second["run"]])
         self.assertEqual(history[0]["verdict"], "request-changes")
         self.assertEqual(history[1]["verification"], failed["verification"])
+        trace = self.cli("troubleshoot", second["run"])
+        self.assertEqual(trace["current_review"], third["run"])
+        self.assertEqual(trace["investigation"]["action"], "inspect_runner")
+        failure = next(e for e in trace["events"] if e["seq"] == trace["investigation"]["evidence"])
+        self.assertEqual(failure["check"]["exit"], 1)
+        self.assertEqual(failure["error_type"], "exit")
+        self.assertEqual(failure["severity"], "error")
+        self.assertNotIn("SystemExit", json.dumps(trace))
         self.assertNotEqual(first["attempt"], third["attempt"])
 
     def test_preexisting_premature_link_cannot_be_legitimized_by_late_acceptance(self):

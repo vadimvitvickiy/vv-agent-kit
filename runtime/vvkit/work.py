@@ -190,8 +190,9 @@ def brief(db, run, attempt):
                    project=task["project"], context=task["context"], design=task["design"],
                    plan=task["plan"], boundary="local-only", task_objective=task["objective"],
                    criteria=task["criteria"], hints=hints[:profiles.GUIDANCE.index(step["guidance"])])
-    if "rules" in task:
-        payload["rules"] = task["rules"]
+    for field in ("rules", "architecture"):
+        if field in task:
+            payload[field] = task[field]
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     return dict(payload, input_sha256=digest, state=row["state"], report=row["report"],
                 digest=row["digest"], reason=row["reason"])

@@ -158,6 +158,34 @@ class PortableArchive(unittest.TestCase):
         self.assertEqual(call("project-show", previous["project"]), dict(original, context="Private context"))
         call("project-show", "unknown", expected=2)
 
+    def test_architecture_decision_is_pinned_before_design_and_reaches_workers(self):
+        call = self.ledger_call
+        doc = self.directory / "input"
+        doc.write_text("Preserve drafts")
+        project = call("project-save", "--name", "Inbox", "--context", doc)["project"]
+        run = call("task-start", "--objective", "Save", "--criteria", doc, "--project", project)["run"]
+        assessment = dict(choice="refactor-first", boundary="DraftStore", rationale="Two writers",
+                          regression="Reopen a saved draft", observability="Trace commit and reload")
+        args = ["task-assess", run, "--file", doc]
+        doc.write_text("{}")
+        call(*args, expected=2)
+        doc.write_text(json.dumps(assessment))
+        self.assertEqual(call(*args), call(*args))
+        doc.write_text(json.dumps(dict(assessment, choice="extend")))
+        call(*args, expected=2)
+        for stage in ("design", "plan"):
+            call("task-record", run, "--stage", stage, "--file", doc)
+        doc.write_text('[{"id":"extract","role":"developer","objective":"Extract store"}]')
+        call("task-schedule", run, "--file", doc)
+        claim = call("task-claim", run, "extract", "--worker", "local")
+        self.assertEqual(claim["architecture"], assessment)
+        trace = call("trace", claim["attempt"])
+        self.assertEqual(trace["task"], run)
+        self.assertEqual([e["event"] for e in trace["events"]],
+                         ["task.started", "architecture.refactor-first", "design.recorded",
+                          "plan.recorded", "schedule.created", "assignment.claimed"])
+        self.assertNotIn("Two writers", json.dumps(trace))
+
     def test_export_restores_exact_bytes_without_overwriting_files(self):
         call = self.ledger_call
         doc = self.directory / "input"

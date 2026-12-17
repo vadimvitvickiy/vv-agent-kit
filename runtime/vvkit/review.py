@@ -6,7 +6,7 @@ import uuid
 from datetime import date
 from pathlib import Path
 
-from . import coordination, host
+from . import coordination, diagnostics, host
 from .profiles import BUILTINS, RateLimited, resolve
 
 
@@ -113,6 +113,9 @@ def connect(path):
          AND NOT EXISTS (SELECT 1 FROM review_attempts
                          WHERE task=NEW.task AND review=NEW.review)
         BEGIN SELECT RAISE(ABORT, 'schedule requires an updated vvkit launcher'); END""")
+    db.execute("""CREATE TABLE IF NOT EXISTS architecture (
+        task TEXT PRIMARY KEY, choice TEXT NOT NULL, assessment TEXT NOT NULL)""")
+    diagnostics.install(db)
     return db
 
 

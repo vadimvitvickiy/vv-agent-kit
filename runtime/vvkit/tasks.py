@@ -109,6 +109,24 @@ def inventory(db):
     return dict(schema=1, tasks=[dict(row) for row in rows])
 
 
+def assess(db, run, assessment):
+    fields = {"choice", "boundary", "rationale", "regression", "observability"}
+    if (not isinstance(assessment, dict) or set(assessment) != fields
+            or any(not isinstance(v, str) or not v.strip() for v in assessment.values())
+            or assessment["choice"] not in ("extend", "refactor-first", "defer")):
+        raise ValueError("expected an architecture choice, boundary, rationale, regression and observability")
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        task = status(db, run)
+        if task.get("architecture") == assessment:
+            return task
+        if "architecture" in task or task["next"] != "design":
+            raise ValueError("record the architecture decision once before design")
+        db.execute("INSERT INTO architecture VALUES (?,?,?)",
+                   (run, assessment["choice"], json.dumps(assessment)))
+        return status(db, run)
+
+
 def status(db, run):
     row = db.execute("""SELECT t.*, p.name, p.context FROM tasks t
                         JOIN projects p ON t.project=p.project WHERE t.run=?""", (run,)).fetchone()
@@ -123,6 +141,9 @@ def status(db, run):
     guide = {"design": "designing-changes", "plan": "planning-changes",
              "implement": "delegating-work"}[action]
     task = dict(row, schema=1, status="active", stage=stage, next=action, guide=guide)
+    assessment = db.execute("SELECT assessment FROM architecture WHERE task=?", (run,)).fetchone()
+    if assessment:
+        task["architecture"] = json.loads(assessment[0])
     if db.execute("SELECT 1 FROM rule_bindings WHERE task=?", (run,)).fetchone():
         task["rules"] = rules.links(row["criteria"])
     return task

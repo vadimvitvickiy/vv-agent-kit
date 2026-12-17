@@ -112,6 +112,63 @@ Only the linked review's live evidence can yield `verified` and `complete`.
 A changed snapshot makes that evidence stale.
 Review decisions and test execution still require separate authorization.
 
+## Assess architecture and observability
+
+Before recording the design, have the architect inspect callers, existing
+extension points, ownership and tests. For a feature, pin the assessment
+with `kit task-assess TASK_ID --file assessment.json`. This step is optional
+for existing workflows. The decision travels with every assignment brief.
+
+```json
+{
+  "choice": "refactor-first",
+  "boundary": "DraftStore.save and its two callers",
+  "rationale": "Autosave would duplicate conflict handling in a third caller. Give the store ownership of that policy.",
+  "regression": "Both existing callers preserve a newer draft after a delayed write.",
+  "observability": "Correlate save and reload by operation ID. Record revision, outcome, conflict count and elapsed time. Exclude draft contents."
+}
+```
+
+Choose `extend` when the current boundary fits. Choose `refactor-first` when
+the feature would split an invariant across owners, break a caller's contract
+or force unrelated clients to depend on a new implementation. Capture current
+behavior with a test, schedule the smallest restructuring separately, then
+make the feature depend on that step. Use `defer` for unrelated cleanup and
+record the risk and trigger for reconsideration. The coordinator owns these
+dependencies. The CLI checks the assessment's shape and preserves it.
+
+At review, check actual dependencies, substitutability and behavior against
+the assessment. Exercise success and failure, inspect the emitted application
+events and verify that safe identifiers survive asynchronous boundaries.
+Record any new architectural risk or missing diagnostic evidence before approval.
+
+## Trace a development task
+
+```sh
+kit trace TASK_ID
+kit troubleshoot ATTEMPT_ID
+kit troubleshoot REVIEW_ID
+```
+
+All three identifiers select the related timeline. Troubleshooting focuses
+on the requested attempt or review. Use sequence numbers for ordering and
+UTC timestamps for correlation with application logs. Events commit with
+the state changes. Earlier tasks may have a partial history. Check live
+status with `resume` before acting on any recorded result.
+
+The investigator follows the relevant operation across boundaries and
+identifies the first unexpected outcome. Inspect the runner when the exit
+code alone cannot establish a test failure. Reconcile interrupted writes
+before retrying. If evidence is insufficient, assign an instrumentation
+step, reproduce and collect a new trace. A second role verifies the diagnosis
+with a failing regression case and reruns it after repair. One host can
+perform both roles. These commands do not launch agents or change verdicts.
+
+The local trace covers development tasks, assignments and linked reviews.
+Application instrumentation belongs in the code under development. Use
+opaque identifiers and bounded labels. Keep secrets out of step names.
+Events share the private ledger's access controls and retention period.
+
 ## Require named tests for versioned rules
 
 For tasks that need traceability, use `task-start --rules rules.json` in

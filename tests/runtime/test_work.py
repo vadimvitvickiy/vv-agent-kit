@@ -71,6 +71,27 @@ class Work(unittest.TestCase):
         self.cli("task-accept", brief["attempt"], "--digest", digest)
         self.assertEqual(self.cli("resume")["next"], "local-start")
 
+    def test_trace_correlates_attempts_without_report_or_return_text(self):
+        self.schedule(self.steps)
+        claim = self.cli("task-claim", "store", "--worker", "local")
+        old = claim["attempt"]
+        self.doc.write_text("private failure data")
+        self.cli("task-return", old, "--file", self.doc)
+        fresh = self.cli("task-claim", "store", "--worker", "local")
+        trace = self.cli("troubleshoot")
+        self.assertNotIn("private", json.dumps(trace))
+        self.assertNotIn("Preserve drafts", json.dumps(trace))
+        self.assertEqual(trace["investigation"]["action"], "reconcile")
+        self.assertEqual(trace["investigation"]["attempt"], fresh["attempt"])
+        self.run_id = old
+        previous = self.cli("troubleshoot")
+        self.assertEqual(previous["investigation"]["action"], "reproduce")
+        self.assertEqual(previous["investigation"]["evidence"], trace["events"][-2]["seq"])
+        self.assertEqual([e["event"] for e in previous["events"][-3:]],
+                         ["assignment.claimed", "assignment.returned", "assignment.claimed"])
+        self.assertEqual(previous["events"][-1]["step"], "store")
+        self.assertFalse(trace["partial"])
+
     def test_invalid_graph_and_schedule_replacement_are_rejected(self):
         first, last = self.steps
         for bad in ([], [first, first], [last], [dict(first, after=["ui"]), last],
