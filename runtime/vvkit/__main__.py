@@ -6,7 +6,7 @@ from contextlib import closing
 from functools import partial
 from pathlib import Path
 
-from . import briefs, diagnostics, host, local, loop, profiles, review, rules, scope, tasks, work
+from . import briefs, diagnostics, edit, host, local, loop, profiles, review, rules, scope, tasks, work
 
 
 def main():
@@ -14,6 +14,12 @@ def main():
     parser.add_argument("--state", default=".agents/state/vvkit.sqlite")
     parser.add_argument("--profiles", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
+    trial = commands.add_parser("edit-project", help="repair one integer expression in a trusted clone")
+    for field in ("repo", "source", "tests", "function", "allow-brief-sha256"):
+        trial.add_argument("--" + field, required=True)
+    trial.add_argument("--brief", type=Path, required=True)
+    trial.add_argument("--allow-model", choices=(profiles.HARNESS_MODEL, profiles.DIRECT_MODEL), required=True)
+    commands.add_parser("edit-list", help="recover edit trial IDs without repeating work")
     demo = commands.add_parser("loop-start", help="create a disposable offline delivery exercise")
     demo.add_argument("--budget", type=int, default=8)
     advance = commands.add_parser("loop-run", help="advance the offline exercise")
@@ -135,6 +141,19 @@ def main():
             print(json.dumps(host.routes(routes)))
             return 0
         with closing(review.connect(args.state)) as db:
+            if args.command == "edit-list":
+                print(json.dumps([json.loads(r[0]) for r in db.execute(
+                    "SELECT receipt FROM edit_trials ORDER BY rowid DESC")]))
+                return 0
+            if args.command == "edit-project" or (
+                    args.command in ("resume", "status") and args.run.startswith("edit-")):
+                if args.command == "edit-project":
+                    result = edit.run(db, args.repo, args.source, args.tests, args.function,
+                                      args.brief, args.allow_model, args.allow_brief_sha256)
+                else:
+                    result = edit.read(db, args.run)
+                print(json.dumps(result))
+                return int(result["status"] != "verified")
             if args.command in ("loop-start", "loop-run") or (
                     args.command in ("resume", "status") and args.run.startswith("loop-")):
                 loop.install(db)

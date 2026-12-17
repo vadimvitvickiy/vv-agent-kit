@@ -122,6 +122,7 @@ def connect(path):
         AND EXISTS (SELECT 1 FROM architecture WHERE task=NEW.task AND choice='refactor-first')
         AND NOT EXISTS (SELECT 1 FROM refactor_checks WHERE task=NEW.task)
         BEGIN SELECT RAISE(ABORT, 'verify the refactor before accepting work'); END""")
+    db.execute("CREATE TABLE IF NOT EXISTS edit_trials (run TEXT PRIMARY KEY, receipt TEXT NOT NULL)")
     diagnostics.install(db)
     return db
 

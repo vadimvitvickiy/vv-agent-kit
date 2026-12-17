@@ -1,9 +1,17 @@
 # Portable development tasks and reviews
 
 Run from the agent-kit checkout with Python 3.9 or newer. A local review
-checks evidence against a real Git diff. External worker commands only handle
-the synthetic recurrence fixtures. Any coordinator with local access can
+checks evidence against a real Git diff. Synthetic reviews, delivery exercises and bounded project edits use
+explicitly selected worker routes. Any coordinator with local access can
 continue by run ID and database location.
+
+## Run a repeatable project edit
+
+The [parcel project runbook](../examples/parcel/README.md) creates a persistent
+Git baseline and tests a DeepSeek arithmetic repair in a disposable clone.
+Use `edit-project` for one authorized attempt, `edit-list` for the recorded
+outcomes and `resume EDIT_ID` to inspect a receipt. The original checkout
+stays on its starting revision. Review the saved branch before integrating it.
 
 ## Resume a development task
 
@@ -728,8 +736,8 @@ python3 -m runtime.vvkit coordinate "$id"
 The separate `deepseek` profile calls the official HTTPS chat API directly.
 It requires `DEEPSEEK_API_KEY` in the dispatch environment and explicit
 `--allow-model deepseek/deepseek-flash`. It never uses the desktop login.
-A missing key leaves the review ready. Both profiles support only the built-in
-synthetic review. Neither is an automatic fallback.
+A missing key leaves the review ready. Both profiles support the synthetic review, the delivery exercise and
+the bounded project editor. Neither is an automatic fallback.
 
 ## Inspect worker profiles
 

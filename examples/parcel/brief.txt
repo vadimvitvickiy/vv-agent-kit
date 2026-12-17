@@ -1,0 +1,1 @@
+Fix the last return expression in extra_blocks(grams, included, block). All arguments are integers. Earlier guards handle invalid data and grams <= included. Count each started block above included. Current expression (grams - included) // block rounds partial blocks down. Preserve exact boundaries and arbitrary precision.
