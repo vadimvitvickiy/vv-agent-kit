@@ -12,6 +12,21 @@ gets reinvented, differently.
 Use the user's agreed outcome and constraints. Resolve material ambiguity with
 `$vvkit-designing-changes`. A clear, authorized task can proceed directly.
 
+## Coding rules
+
+Use `$vvkit-applying-architecture-principles` when choosing an abstraction
+or resolving a conflict between reuse and independent change.
+
+Apply decomposition, modularisation, SOLID, DRY and YAGNI during implementation.
+Split independent responsibilities into cohesive units. Keep each policy
+with one owner and expose only what callers need. Preserve existing contracts
+when extending behavior. Depend on narrow interfaces where implementations
+vary. Share duplicated business rules while keeping coincidentally similar
+code separate. Introduce abstractions only for a requirement that exists.
+
+Plan how to reconstruct a failure across the changed boundaries. Include
+correlated logs and traces, safe identifying fields and a failure-path check.
+
 ## Identify dependencies
 
 Name the affected components and who owns shared interfaces. For uncertain

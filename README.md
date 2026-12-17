@@ -113,6 +113,7 @@ Skills load on their own when the situation matches. You never have to name one.
 
 | Skill | Fires when |
 |-|-|
+| [`applying-architecture-principles`](skills/applying-architecture-principles/SKILL.md) | A change raises a trade-off about module ownership, abstraction or refactoring |
 | `designing-changes` | A change is asked for and the approach is not agreed yet, or the request is open-ended |
 | `planning-changes` | An agreed design needs a plan, or a written plan is being carried out or resumed |
 | `writing-tests` | Behavior changes, a bug is fixed, or a test needs judging on whether it earns its place |
@@ -219,7 +220,7 @@ refuses to repeat.
 | `writing-comments` | `swift-style` |
 | `verifying-changes` | `xcode-builds` |
 | `reviewing-code` | `swift-reviewer` (agent) |
-| `designing-changes`, `planning-changes`, `delegating-work`, `choosing-subagent-models`, `exploring-a-codebase`, `capturing-decisions`, `debugging-systematically`, `injecting-dependencies`, `reflecting-on-changes`, `resolving-conflicts`, `committing-changes`, `writing-project-instructions`, `writing-skills` | — |
+| `applying-architecture-principles`, `designing-changes`, `planning-changes`, `delegating-work`, `choosing-subagent-models`, `exploring-a-codebase`, `capturing-decisions`, `debugging-systematically`, `injecting-dependencies`, `reflecting-on-changes`, `resolving-conflicts`, `committing-changes`, `writing-project-instructions`, `writing-skills` | — |
 
 Each Swift skill declares its neutral counterpart as `REQUIRED BACKGROUND` and does **not** restate
 it. Restating is how one ruleset ends up in three files that then drift apart — the validator checks

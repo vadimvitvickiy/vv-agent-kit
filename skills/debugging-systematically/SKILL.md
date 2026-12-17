@@ -20,6 +20,12 @@ owns *did I run it*.
 
 ## Trace to where it originates
 
+Inspect the existing logs and traces first. Correlate by operation, attempt,
+revision and time. Separate the original failure from downstream retries.
+If the trail breaks, request the smallest missing instrumentation, reproduce
+and inspect the new evidence. Give the verifier the failing case and safe
+evidence references so the repair can be checked independently.
+
 - Walk the wrong value back to where correct input first became wrong output — not where it was
   observed. The fix belongs in the gap.
 - Ask **which layer should have rejected this?** A nil crashing a view was allowed by the model

@@ -21,6 +21,19 @@ the wrong thing, found when the human reads a finished diff.
 - Ask only about consequential unresolved choices. Reuse decisions already made.
   When the scope expands, explain what changed before making a new commitment.
 
+## Decide whether to refactor first
+
+Use `vvkit:applying-architecture-principles` to compare boundaries and decide
+which behavior needs protection before implementation.
+
+Use decomposition, modularisation, SOLID, DRY and YAGNI when assessing
+the feature. Trace existing callers and ownership. Compare extending the
+current code with the smallest extraction that preserves its contracts.
+If the feature would duplicate a policy, mix independent responsibilities
+or invert a dependency in the wrong direction, identify a concrete caller
+at risk. Protect its behavior with a regression test and verify the refactor
+separately before implementation. Defer unrelated cleanup.
+
 ## Define the observable outcome
 
 Identify the input, trigger and result that would distinguish the change

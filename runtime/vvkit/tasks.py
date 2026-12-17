@@ -144,6 +144,9 @@ def status(db, run):
     assessment = db.execute("SELECT assessment FROM architecture WHERE task=?", (run,)).fetchone()
     if assessment:
         task["architecture"] = json.loads(assessment[0])
+    prerequisite = db.execute("SELECT review,head,attempt FROM refactor_checks WHERE task=?", (run,)).fetchone()
+    if prerequisite:
+        task["refactor"] = dict(prerequisite)
     if db.execute("SELECT 1 FROM rule_bindings WHERE task=?", (run,)).fetchone():
         task["rules"] = rules.links(row["criteria"])
     return task

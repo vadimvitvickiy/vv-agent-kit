@@ -8,6 +8,14 @@ import uuid
 from . import guides, profiles, tasks
 
 
+CODING_RULES = (
+    "Apply decomposition, modularisation, SOLID, DRY and YAGNI. Keep responsibilities cohesive, "
+    "preserve caller contracts, give each business rule one owner and avoid speculative layers. "
+    "Trace changed operations across retries with safe identifiers and error categories. "
+    "Check redaction and correlation on success and failure."
+)
+
+
 def label(value):
     if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}", value):
         raise ValueError("expected a short name using letters, digits, dot, underscore or dash")
@@ -91,14 +99,23 @@ def schedule(db, run, path, routes, roles_path=None):
     with db:
         db.execute("BEGIN IMMEDIATE")
         task = tasks.status(db, run)
+        if task.get("architecture", {}).get("choice") == "refactor-first":
+            roots = [s for s in steps if not s["after"]]
+            if len(roots) != 1 or roots[0]["role"] != "refactor":
+                raise ValueError("start with one refactor role and depend on it")
         if task["next"] != "implement" or db.execute(
                 "SELECT 1 FROM task_reviews WHERE task=?", (run,)).fetchone():
             raise ValueError("schedule a planned task before starting review")
         existing = db.execute("SELECT spec FROM schedules WHERE task=?", (run,)).fetchone()
         if existing:
-            if json.loads(existing["spec"]) != steps:
+            pinned = json.loads(existing["spec"])
+            for step in pinned:
+                step.pop("coding_rules", None)
+            if pinned != steps:
                 raise ValueError("cannot replace an existing schedule")
         else:
+            for step in steps:
+                step["coding_rules"] = CODING_RULES
             db.execute("INSERT INTO schedules VALUES (?, ?)", (run, json.dumps(steps)))
 
 
@@ -193,6 +210,8 @@ def brief(db, run, attempt):
     for field in ("rules", "architecture"):
         if field in task:
             payload[field] = task[field]
+    if "refactor" in task and step["after"]:
+        payload["refactor"] = task["refactor"]
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     return dict(payload, input_sha256=digest, state=row["state"], report=row["report"],
                 digest=row["digest"], reason=row["reason"])
@@ -208,7 +227,7 @@ def guide(db, run, attempt):
     return document
 
 
-def transition(db, run, attempt, action, path=None, expected=None):
+def transition(db, run, attempt, action, path=None, expected=None, *, verify_refactor=None):
     text, digest = tasks.document(path) if path else (None, None)
     with db:
         db.execute("BEGIN IMMEDIATE")
@@ -223,6 +242,13 @@ def transition(db, run, attempt, action, path=None, expected=None):
         elif action == "accept" and state == "submitted":
             if expected != current["digest"]:
                 raise ValueError("inspect the submitted report before accepting its digest")
+            architecture = current.get("architecture", {})
+            if architecture.get("choice") == "refactor-first" and not current["after"]:
+                if verify_refactor is None:
+                    raise ValueError("supply a verified --refactor-review")
+                verify_refactor(db, run, attempt, architecture["regression"])
+            elif verify_refactor is not None:
+                raise ValueError("unexpected prerequisite review")
             db.execute("UPDATE assignments SET state='accepted' WHERE attempt=?", (attempt,))
         elif action == "return" and state in ("claimed", "submitted"):
             if expected != current["digest"]:

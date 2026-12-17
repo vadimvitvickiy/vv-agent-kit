@@ -50,6 +50,8 @@ class LocalReviews(unittest.TestCase):
             self.assertEqual(brief.pop("guidance"), level)
             self.assertEqual(len(brief.pop("hints")), len(contracts))
             self.assertEqual(brief["role"], "reviewer")
+            for rule in ("decomposition", "modularisation", "SOLID", "DRY", "YAGNI"):
+                self.assertIn(rule, brief["objective"])
             self.assertNotIn(str(self.repo), json.dumps(brief))
             self.assertNotIn("sensitive text", json.dumps(brief))
             contracts.append(brief)

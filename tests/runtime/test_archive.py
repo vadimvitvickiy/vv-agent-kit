@@ -175,7 +175,7 @@ class PortableArchive(unittest.TestCase):
         call(*args, expected=2)
         for stage in ("design", "plan"):
             call("task-record", run, "--stage", stage, "--file", doc)
-        doc.write_text('[{"id":"extract","role":"developer","objective":"Extract store"}]')
+        doc.write_text('[{"id":"extract","role":"refactor","objective":"Extract store"}]')
         call("task-schedule", run, "--file", doc)
         claim = call("task-claim", run, "extract", "--worker", "local")
         self.assertEqual(claim["architecture"], assessment)
@@ -252,6 +252,10 @@ class PortableArchive(unittest.TestCase):
             return json.loads(subprocess.check_output([*command, *args], cwd=self.directory))
 
         index = read()
+        architecture = "applying-architecture-principles"
+        self.assertIn("Liskov substitution", read(architecture)["body"])
+        for workflow in ("designing-changes", "planning-changes", "reviewing-code", "reflecting-on-changes"):
+            self.assertIn("guide " + architecture, read(workflow)["body"])
         self.assertIn("task-start", read("planning-changes")["body"])
         self.assertIn("rule-history", read("planning-changes", "--reference", "executing-a-plan.md")["body"])
         self.assertIn("review.verification.rules", read("verifying-changes")["body"])

@@ -3,9 +3,10 @@ import json
 import sqlite3
 import sys
 from contextlib import closing
+from functools import partial
 from pathlib import Path
 
-from . import briefs, diagnostics, host, local, profiles, review, rules, scope, tasks, work
+from . import briefs, diagnostics, host, local, loop, profiles, review, rules, scope, tasks, work
 
 
 def main():
@@ -13,6 +14,13 @@ def main():
     parser.add_argument("--state", default=".agents/state/vvkit.sqlite")
     parser.add_argument("--profiles", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
+    demo = commands.add_parser("loop-start", help="create a disposable offline delivery exercise")
+    demo.add_argument("--budget", type=int, default=8)
+    advance = commands.add_parser("loop-run", help="advance the offline exercise")
+    advance.add_argument("run")
+    advance.add_argument("--once", action="store_true")
+    advance.add_argument("--allow-model", choices=(profiles.HARNESS_MODEL, profiles.DIRECT_MODEL),
+                         help="authorize one synthetic DeepSeek repair proposal")
     project = commands.add_parser("project-save", help="save a local project context snapshot")
     project.add_argument("--name", required=True)
     project.add_argument("--context", type=Path, required=True)
@@ -59,6 +67,8 @@ def main():
             assignment.add_argument("attempt")
         if name in ("submit", "accept", "return"):
             assignment.add_argument("--digest", required=name != "return")
+        if name == "accept":
+            assignment.add_argument("--refactor-review", help="verified committed prerequisite review ID")
         if name in ("schedule", "submit", "return"):
             assignment.add_argument("--file", type=Path, required=True)
     commands.add_parser("routes", help="inspect worker profiles without starting a review")
@@ -125,6 +135,17 @@ def main():
             print(json.dumps(host.routes(routes)))
             return 0
         with closing(review.connect(args.state)) as db:
+            if args.command in ("loop-start", "loop-run") or (
+                    args.command in ("resume", "status") and args.run.startswith("loop-")):
+                loop.install(db)
+                if args.command == "loop-start":
+                    result = loop.start(db, args.budget)
+                elif args.command == "loop-run":
+                    result = loop.advance(db, args.run, args.once, args.allow_model)
+                else:
+                    result = loop.status(db, args.run)
+                print(json.dumps(result))
+                return int(result["next"] in ("escalate", "reconcile"))
             if args.command == "project-save":
                 print(json.dumps(tasks.save_project(db, args.name, args.context)))
                 return 0
@@ -166,8 +187,11 @@ def main():
                 elif args.command == "task-schedule":
                     work.schedule(db, args.run, args.file, routes, args.roles)
                 else:
+                    prerequisite = getattr(args, "refactor_review", None)
+                    verify = partial(local.verify_refactor, review=prerequisite) if prerequisite else None
                     work.transition(db, args.run, args.attempt, args.command[5:],
-                                    getattr(args, "file", None), getattr(args, "digest", None))
+                                    getattr(args, "file", None), getattr(args, "digest", None),
+                                    verify_refactor=verify)
                 result = local.development_status(db, args.run)
             elif getattr(args, "run", "").startswith("task-"):
                 if args.command not in ("resume", "coordinate", "status"):

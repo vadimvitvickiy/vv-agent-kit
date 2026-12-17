@@ -135,7 +135,27 @@ or force unrelated clients to depend on a new implementation. Capture current
 behavior with a test, schedule the smallest restructuring separately, then
 make the feature depend on that step. Use `defer` for unrelated cleanup and
 record the risk and trigger for reconsideration. The coordinator owns these
-dependencies. The CLI checks the assessment's shape and preserves it.
+dependencies. New managed schedules pin coding rules for decomposition,
+modularisation, SOLID, DRY and YAGNI. Reopening an existing schedule preserves
+its original brief.
+
+For a managed `refactor-first` schedule, use one root step with role `refactor`.
+All feature steps must depend on it directly or transitively. Commit the
+refactor separately. Write the exact UTF-8 bytes of the assessment's
+`regression` value to a private file, preserving any final newline. Run an
+independent committed review with that criteria file and no `--task`. Inspect
+the diff, approve the report and run the relevant regression tests. Confirm
+that the check actually covers the named behavior before accepting the report.
+
+```sh
+kit task-accept TASK_ID ATTEMPT --digest REPORT_DIGEST --refactor-review REVIEW_ID
+```
+
+Acceptance requires live verified evidence and a clean worktree. Subsequent
+briefs include the prerequisite review ID and commit. Use that commit as the
+feature review base in the same checkout, or stage the feature on that HEAD.
+The scheduler cannot infer semantic coverage from a passing count. Manual
+work without a schedule retains its existing process.
 
 At review, check actual dependencies, substitutability and behavior against
 the assessment. Exercise success and failure, inspect the emitted application
@@ -168,6 +188,37 @@ The local trace covers development tasks, assignments and linked reviews.
 Application instrumentation belongs in the code under development. Use
 opaque identifiers and bounded labels. Keep secrets out of step names.
 Events share the private ledger's access controls and retention period.
+
+## Exercise an offline repair loop
+
+```sh
+kit loop-start --budget 8
+kit loop-run LOOP_ID --once
+kit resume LOOP_ID
+kit loop-run LOOP_ID
+```
+
+The fixture runs two asynchronous deliveries with identical private data.
+One acknowledgment is lost. The investigator detects missing telemetry,
+the instrumentation step enables correlated events, and the next investigation
+identifies duplicate commits. The repair enables deduplication by operation.
+A separate deterministic check requires one commit per operation, preserved
+trace context, distinct spans and an allowlisted event shape.
+
+Each handoff commits one receipt with a parent attempt and a digest over
+the previous receipt and current evidence. A restart can replay an unfinished
+disposable simulation. Completed steps remain recorded. Exhaustion, repeated
+ineffective edits or an inconclusive diagnosis escalate with exit 1. This
+exercise only changes in-memory service settings. It has no project writes,
+provider calls or permission to launch external workers by default.
+
+To authorize one synthetic repair suggestion, start a new run with at least
+eight handoffs and supply `loop-run LOOP_ID --allow-model deepseek-account/deepseek-flash`
+for the signed-in DeepSeek Harness or `--allow-model deepseek/deepseek-flash`
+for the HTTPS API. Only a fixed synthetic question leaves the host. The
+worker can choose between two keys. The service and verifier run locally.
+An interrupted dispatch remains at `reconcile` with no automatic retry or
+provider switch. Inspect the provider session before starting another run.
 
 ## Require named tests for versioned rules
 
@@ -388,6 +439,7 @@ any selected worker client and the authorized project test command.
 
 ```sh
 python3 -I /path/to/vvkit.pyz guide
+python3 -I /path/to/vvkit.pyz guide applying-architecture-principles
 python3 -I /path/to/vvkit.pyz guide reviewing-code
 python3 -I /path/to/vvkit.pyz guide reviewing-code --reference local-review.md
 python3 -I /path/to/vvkit.pyz guide reflecting-on-changes --reference self-review.md

@@ -9,6 +9,7 @@ from zipfile import ZipFile
 # Include only workflows reviewed for host-independent use. Names and paths are
 # fixed here so a CLI argument can never turn into an arbitrary file read.
 GUIDES = {
+    "applying-architecture-principles": (),
     "designing-changes": (),
     "planning-changes": ("executing-a-plan.md",),
     "delegating-work": ("worker-routing.md", "subagent-reference.md"),

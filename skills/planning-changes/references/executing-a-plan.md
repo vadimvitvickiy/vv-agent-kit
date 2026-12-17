@@ -12,6 +12,13 @@ managed runs. Never infer success from a worker's summary alone.
 - Establish a baseline for affected checks. Record pre-existing failures so a
   regression cannot disappear into them. Follow required repository gates.
 
+## While coding
+
+Apply the plan's decomposition, modularisation, SOLID, DRY and YAGNI rules.
+If implementation exposes a missing boundary, isolate the smallest necessary
+refactor and verify existing behavior before building on it. Exercise the
+changed path and inspect its logs and traces before handing off.
+
 ## State and recovery
 
 - **Manual plans.** Keep a progress ledger beside the plan, with a

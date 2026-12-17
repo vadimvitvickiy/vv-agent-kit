@@ -115,6 +115,13 @@ def connect(path):
         BEGIN SELECT RAISE(ABORT, 'schedule requires an updated vvkit launcher'); END""")
     db.execute("""CREATE TABLE IF NOT EXISTS architecture (
         task TEXT PRIMARY KEY, choice TEXT NOT NULL, assessment TEXT NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS refactor_checks (
+        task TEXT PRIMARY KEY, attempt TEXT UNIQUE, review TEXT NOT NULL, head TEXT NOT NULL)""")
+    db.execute("""CREATE TRIGGER IF NOT EXISTS require_refactor_check
+        BEFORE UPDATE OF state ON assignments WHEN NEW.state='accepted'
+        AND EXISTS (SELECT 1 FROM architecture WHERE task=NEW.task AND choice='refactor-first')
+        AND NOT EXISTS (SELECT 1 FROM refactor_checks WHERE task=NEW.task)
+        BEGIN SELECT RAISE(ABORT, 'verify the refactor before accepting work'); END""")
     diagnostics.install(db)
     return db
 

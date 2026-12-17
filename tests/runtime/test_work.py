@@ -71,6 +71,15 @@ class Work(unittest.TestCase):
         self.cli("task-accept", brief["attempt"], "--digest", digest)
         self.assertEqual(self.cli("resume")["next"], "local-start")
 
+    def test_schedule_preserves_original_coding_rules(self):
+        self.schedule(self.steps)
+        claim = self.cli("task-claim", "store", "--worker", "local")
+        for rule in ("decomposition", "modularisation", "SOLID", "DRY", "YAGNI"):
+            self.assertIn(rule, claim["coding_rules"])
+        with patch.object(work, "CODING_RULES", "changed guidance"):
+            work.schedule(self.db, self.run_id, self.doc, review.BUILTINS)
+            self.assertEqual(work.brief(self.db, self.run_id, claim["attempt"]), claim)
+
     def test_trace_correlates_attempts_without_report_or_return_text(self):
         self.schedule(self.steps)
         claim = self.cli("task-claim", "store", "--worker", "local")

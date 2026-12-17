@@ -12,6 +12,16 @@ description: "Use when adding or reviewing log statements, or when deciding what
 - **A logging policy the project already follows wins** — a guide, or the density of the files around
   yours — over both tables below.
 
+## Preserve a diagnostic trail
+
+Use structured logs and traces for each changed flow. Carry trace and span
+context through asynchronous boundaries. Keep a safe operation identifier
+across retries and distinguish each attempt. Record the event, component,
+outcome, elapsed time and stable error category where applicable. Include
+useful bounded context such as counts or a revision. Allowlist fields and
+exclude secrets, raw payloads and private user text. Exercise failure and
+success and verify correlation and redaction in the emitted records.
+
 ## An app or library on a device
 
 Logs stay on the device until collected, rarely with a trace. The trail of method entries is the only

@@ -21,6 +21,23 @@ implementation separate.
   and leave the verdict to the coordinator.
 - For manual reviews, follow the requested format or use the default below.
 
+## Review the design in the diff
+
+Use `vvkit:applying-architecture-principles` for caller-level checks and
+examples of when to leave similar implementations separate.
+
+Check decomposition, modularisation, SOLID, DRY and YAGNI explicitly.
+Trace a caller across each changed boundary. Look for mixed responsibilities,
+changes that require editing unrelated modules, broken substitution contracts,
+interfaces that force unused dependencies and domain policy tied to a concrete
+adapter. Find duplicated rules that could diverge and abstractions whose only
+consumer is hypothetical. Cite a concrete consequence before requesting a
+refactor. A principle's name alone cannot establish a defect.
+
+Check that failures can be located across retries and asynchronous calls.
+Look for lost correlation, ambiguous outcomes and sensitive payloads.
+Request safe evidence of success and failure when inspection is insufficient.
+
 ## Severity is consequence, not confidence
 
 | Bucket | Meaning |

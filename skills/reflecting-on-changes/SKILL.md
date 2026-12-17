@@ -17,6 +17,10 @@ Report gaps when the starting state or ownership is uncertain.
 
 ## Review the result
 
+Recheck decomposition, modularisation, SOLID, DRY and YAGNI. Remove speculative
+layers, check ownership of shared rules and verify existing callers still work.
+Use `vvkit:applying-architecture-principles` if the right boundary is unclear.
+
 Read the affected code in context. Look for missed requirements, broken
 failure paths and unnecessary complexity. For documentation check claims and
 links. For configuration verify the effective settings.

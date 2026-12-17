@@ -122,6 +122,54 @@ class Decisions(unittest.TestCase):
         stale = self.cli("coordinate", run, code=1)
         self.assertEqual((stale["status"], stale["next"]), ("stale", "stop"))
 
+    def test_refactor_blocks_feature_until_clean_verified_commit(self):
+        doc = self.repo / ".git" / "criteria"
+        doc.write_text("Preserve drafts")
+        project = tasks.save_project(self.db, "Inbox", doc)
+        run = tasks.start(self.db, project["project"], "Save", doc)["run"]
+        tasks.assess(self.db, run, dict(choice="refactor-first", boundary="Store",
+                     rationale="One writer", regression=doc.read_text(), observability="Trace save"))
+        for stage in ("design", "plan"):
+            tasks.record(self.db, run, stage, doc)
+        schedule = doc.with_name("steps")
+        steps = [dict(id="store", role="refactor", objective="Extract"),
+                 dict(id="save", role="developer", objective="Save")]
+        schedule.write_text(json.dumps(steps))
+        self.cli("task-schedule", run, "--file", schedule, code=2)
+        steps[1]["after"] = ["store"]
+        schedule.write_text(json.dumps(steps))
+        self.cli("task-schedule", run, "--file", schedule)
+        claim = self.cli("task-claim", run, "store", "--worker", "local")
+        submitted = self.cli("task-submit", run, claim["attempt"], "--file", doc,
+                             "--digest", claim["input_sha256"])
+        accept = ["task-accept", run, claim["attempt"], "--digest", submitted["steps"][0]["digest"]]
+        self.cli(*accept, code=2)
+        self.git("commit", "-qm", "extract")
+        ref = local.start(self.db, self.repo, "HEAD^", doc)
+        report = json.dumps(dict(attempt=ref["attempt"], digest=ref["digest"],
+                                 reviewed=ref["paths"], findings=[]))
+        local.finish(self.db, ref["run"], report)
+        local.decide(self.db, ref["run"], report, "approve")
+        accept.extend(["--refactor-review", ref["run"]])
+        self.cli(*accept, code=2)
+        local.test(self.db, ref["run"], self.runner())
+        self.source.write_text("dirty")
+        self.cli(*accept, code=2)
+        self.source.write_text("after")
+        self.assertEqual(self.cli(*accept)["ready"], ["save"])
+        feature = self.cli("task-claim", run, "save", "--worker", "local")
+        self.assertEqual(feature["refactor"]["head"], ref["head"])
+        self.assertEqual(self.cli("task-brief", run, claim["attempt"])["input_sha256"],
+                         claim["input_sha256"])
+        submitted = self.cli("task-submit", run, feature["attempt"], "--file", doc,
+                             "--digest", feature["input_sha256"])
+        self.cli("task-accept", run, feature["attempt"], "--digest", submitted["steps"][1]["digest"])
+        self.source.write_text("feature")
+        self.git("commit", "-qam", "feature")
+        start = ["local-start", "--task", run, "--repo", self.repo, "--criteria", doc, "--base"]
+        self.cli(*start, "HEAD~2", code=2)
+        self.assertEqual(self.cli(*start, ref["head"])["base"], ref["head"])
+
     def test_troubleshooting_separates_bad_report_from_missing_history(self):
         run, doc = self.planned_task()
         with self.db:

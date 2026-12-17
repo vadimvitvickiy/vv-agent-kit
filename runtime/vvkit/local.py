@@ -102,10 +102,25 @@ def check_relocation(db, current, digest):
     raise ValueError("original criteria path is still occupied")
 
 
+def verify_refactor(db, task, attempt, regression, *, review):
+    evidence = status(db, review)
+    if (evidence["status"] != "verified" or not evidence["base"]
+            or evidence["criteria_sha256"] != hashlib.sha256(regression.encode()).hexdigest()
+            or not _matches_worktree(evidence)):
+        raise ValueError("expected a clean verified commit with the architect's regression criteria")
+    db.execute("INSERT INTO refactor_checks VALUES (?,?,?,?)", (task, attempt, review, evidence["head"]))
+
+
 def link_review(db, task_id, run, previous, *, relocating, root, base, head, digest, criteria_sha256):
     task = work.progress(db, tasks.status(db, task_id))
     if task["next"] not in ("implement", "local-start") or task["criteria_sha256"] != criteria_sha256:
         raise ValueError("expected a planned task and matching --criteria document")
+    if "steps" in task and task.get("architecture", {}).get("choice") == "refactor-first":
+        check = db.execute("""SELECT c.head,r.repo FROM refactor_checks c
+            JOIN local_reviews r ON r.run=c.review WHERE c.task=?""", (task_id,)).fetchone()
+        if (not check or root != check["repo"] or (base or head) != check["head"]
+                or (base and git(root, "merge-base", base, head).decode().strip() != base)):
+            raise ValueError("review the feature from the verified refactor commit")
     # Use the recorded outcome. Editing the rejected snapshot makes live status stale.
     current = db.execute("""SELECT r.* FROM task_reviews t JOIN local_reviews r
         ON t.review=r.run WHERE t.task=?""", (task_id,)).fetchone()
