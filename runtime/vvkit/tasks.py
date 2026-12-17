@@ -3,6 +3,8 @@ import hashlib
 import json
 import uuid
 
+from . import rules
+
 
 def document(path):
     if path.is_symlink() or not path.is_file():
@@ -26,7 +28,7 @@ def save_project(db, name, path):
     return dict(schema=1, project=project, name=name, context_sha256=digest)
 
 
-def start(db, project, objective, criteria):
+def start(db, project, objective, criteria, *, versioned=False):
     if not objective.strip():
         raise ValueError("missing task objective")
     text, digest = document(criteria)
@@ -37,6 +39,8 @@ def start(db, project, objective, criteria):
             (run, objective, text, digest, project))
         if not created.rowcount:
             raise ValueError("unknown project snapshot")
+        if versioned:
+            rules.bind(db, run, text)
     return status(db, run)
 
 
@@ -60,7 +64,10 @@ def status(db, run):
         stage, action = "plan", "implement"
     guide = {"design": "designing-changes", "plan": "planning-changes",
              "implement": "delegating-work"}[action]
-    return dict(row, schema=1, status="active", stage=stage, next=action, guide=guide)
+    task = dict(row, schema=1, status="active", stage=stage, next=action, guide=guide)
+    if db.execute("SELECT 1 FROM rule_bindings WHERE task=?", (run,)).fetchone():
+        task["rules"] = rules.links(row["criteria"])
+    return task
 
 
 def record(db, run, stage, path):

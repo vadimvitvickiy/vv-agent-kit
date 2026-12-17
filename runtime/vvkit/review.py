@@ -81,6 +81,22 @@ def connect(path):
         criteria TEXT NOT NULL, criteria_sha256 TEXT NOT NULL, design TEXT, plan TEXT)""")
     db.execute("""CREATE TABLE IF NOT EXISTS task_reviews (
         task TEXT PRIMARY KEY, review TEXT UNIQUE NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS rule_bindings (
+        task TEXT, project_name TEXT NOT NULL, rule TEXT, version INTEGER NOT NULL,
+        digest TEXT NOT NULL, PRIMARY KEY(task, rule))""")
+    db.execute("""CREATE INDEX IF NOT EXISTS rule_versions
+                  ON rule_bindings(project_name, rule, version)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS rule_checks (
+        review TEXT PRIMARY KEY, criteria_sha256 TEXT NOT NULL)""")
+    # Older launchers can approve aggregate counts without checking which tests ran.
+    db.execute("""CREATE TRIGGER IF NOT EXISTS require_rule_check
+        BEFORE UPDATE OF status ON local_reviews
+        WHEN NEW.status='testing'
+         AND EXISTS (SELECT 1 FROM task_reviews t JOIN rule_bindings b ON b.task=t.task
+                     WHERE t.review=NEW.run)
+         AND NOT EXISTS (SELECT 1 FROM rule_checks k JOIN local_criteria c ON k.review=c.run
+                         WHERE k.review=NEW.run AND k.criteria_sha256=c.sha256)
+        BEGIN SELECT RAISE(ABORT, 'rule checks require an updated vvkit launcher'); END""")
     db.execute("""CREATE TABLE IF NOT EXISTS schedules (
         task TEXT PRIMARY KEY, spec TEXT NOT NULL)""")
     db.execute("""CREATE TABLE IF NOT EXISTS assignments (

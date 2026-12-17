@@ -20,7 +20,9 @@ def main():
     task = commands.add_parser("task-start", help="capture requirements against a project snapshot")
     task.add_argument("--project", required=True)
     task.add_argument("--objective", required=True)
-    task.add_argument("--criteria", type=Path, required=True)
+    criteria = task.add_mutually_exclusive_group(required=True)
+    criteria.add_argument("--criteria", type=Path)
+    criteria.add_argument("--rules", type=Path, help="versioned JSON criteria with required test IDs")
     record = commands.add_parser("task-record", help="record a completed design or plan")
     record.add_argument("run")
     record.add_argument("--stage", choices=("design", "plan"), required=True)
@@ -108,7 +110,8 @@ def main():
                 print(json.dumps(tasks.inventory(db)))
                 return 0
             if args.command == "task-start":
-                result = tasks.start(db, args.project, args.objective, args.criteria)
+                result = tasks.start(db, args.project, args.objective, args.criteria or args.rules,
+                                     versioned=args.rules is not None)
             elif args.command == "task-claim":
                 result = work.claim(db, args.run, args.step, args.worker)
             elif args.command == "task-brief":

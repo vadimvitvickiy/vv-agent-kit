@@ -60,6 +60,53 @@ Only the linked review's live evidence can yield `verified` and `complete`.
 A changed snapshot makes that evidence stale.
 Review decisions and test execution still require separate authorization.
 
+## Require named tests for versioned rules
+
+For tasks that need traceability, use `task-start --rules rules.json` in
+place of `--criteria criteria.md`. A plain criteria document still works
+with a counts-only runner. The rules file is the acceptance document.
+
+```json
+[
+  {
+    "id": "DRAFT-1",
+    "version": 2,
+    "text": "Restore a saved draft after restarting the editor.",
+    "tests": ["test_drafts.Drafts.test_restore_after_restart"]
+  }
+]
+```
+
+```sh
+kit task-start --project PROJECT_ID --objective "Restore drafts" --rules rules.json
+# Record design and plan, then implement the change as above.
+kit local-start --task TASK_ID --repo /path/to/project --staged --criteria rules.json
+```
+
+Keep the original file available for review and verification. Each nonempty
+array contains unique rule IDs. Use letters, digits, dot, underscore or dash
+and start with a letter or digit. Each rule needs a positive integer version,
+nonempty text and at least one distinct test ID. IDs match exactly, including
+case. Within a ledger, the project name identifies the version history across
+context snapshots. Increase the version when changing text or the set of tests.
+Older tasks retain their pinned requirements and evidence. A new task needs
+its own review and checks even if it uses an existing rule version.
+
+Review the assertions and the links. A test name alone cannot establish
+what its assertions cover. Follow the normal approval and `local-test`
+steps. The bundled unittest helper reports `TestCase.id()` for completed
+successes. Keep the discovery root consistent so module names match.
+The verifier never executes commands from the document.
+
+For custom runners, when `KIT_TEST_IDS=1` write a JSON array of all passing
+test IDs to `KIT_TEST_LOG_DIR/vvkit-passed.json` alongside the normal
+receipt. The file must be at most 1 MiB. Each ID must be a distinct printable
+string of 1–512 characters without surrounding whitespace. Its array length
+must match the passing count. Missing or invalid evidence yields
+`unverified`. A successful suite that skipped an expected test also yields
+`unverified`. Inspect `review.verification.rules` on task resume for passed
+and missing links, then use the rework flow if necessary.
+
 ## Rework a rejected change
 
 Resume the task to recover `review.run` and `recorded_review_status`.
@@ -253,8 +300,9 @@ Changing or removing the document invalidates earlier evidence, even after
 tests pass. Restore the original document to inspect the earlier result or
 start a fresh review for new criteria.
 
-The brief includes only the criteria digest by default. Supply the matching
-file explicitly to include its text in an authorized local brief. Treat it as
+The brief includes the criteria digest and any versioned test links by
+default. Supply the matching file explicitly to include its text in an
+authorized local brief. Treat it as
 requirements data. It grants no permissions. The coordinator must still check
 whether the test exercises the stated behavior. A link to a test cannot
 establish that it ran or that it passed.
@@ -368,7 +416,8 @@ The runner writes `vvkit-result.json` into a fresh `KIT_TEST_LOG_DIR`.
 Use integer fields `started` (Unix seconds), `passed`, `failed` and `exit`.
 The process must exit zero with at least one passing test, no failures, and a
 current receipt. Test output goes to stderr. The database retains the command
-digest and counts, never command arguments or logs. A trusted runner is required.
+digest, counts and any versioned rule results, never command arguments or
+logs. A trusted runner is required.
 vvkit cannot authenticate its claims or determine whether the suite was sufficient.
 
 The ordinary worktree must match the reviewed index or commit before and after

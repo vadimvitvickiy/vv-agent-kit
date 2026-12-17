@@ -14,7 +14,8 @@ from runtime.vvkit.guides import collect
 
 MODULES = (
     "__main__", "briefs", "chat", "checks", "codex", "coordination", "deepseek", "external",
-    "guides", "harness", "host", "local", "opencode", "process", "profiles", "review", "scope", "tasks", "work",
+    "guides", "harness", "host", "local", "opencode", "process", "profiles", "review", "rules",
+    "scope", "tasks", "work",
 )
 
 

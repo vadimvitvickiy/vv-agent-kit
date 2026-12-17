@@ -243,6 +243,46 @@ class Decisions(unittest.TestCase):
         self.decide(code=2)
         self.cli("local-test", self.run_id, "--", *self.runner(), code=2)
 
+    def test_versioned_task_requires_observed_passes_and_retains_rework_evidence(self):
+        doc = self.repo / ".git" / "rules.json"
+        required = "test_drafts.Drafts.test_save"
+        doc.write_text(json.dumps([dict(id="SAVE", version=2, text="Persist drafts", tests=[required])]))
+        project = tasks.save_project(self.db, "Inbox", doc)
+        task = self.cli("task-start", "--rules", doc, "--project", project["project"],
+                        "--objective", "Save")
+        run = task["run"]
+        for stage in ("design", "plan"):
+            tasks.record(self.db, run, stage, doc)
+        sample = self.repo / "test_drafts.py"
+        runner = Path(__file__).resolve().parents[2] / "scripts/test-unittest.py"
+        start = ["local-start", "--staged", "--repo", self.repo, "--task", run, "--criteria", doc]
+        previous = []
+        for body, expected in [("self.skipTest('unsupported')", "unverified"), ("pass", "verified")]:
+            sample.write_text("import unittest\nclass Drafts(unittest.TestCase):\n"
+                              "    def test_other(self): pass\n"
+                              f"    def test_save(self): {body}\n")
+            self.git("add", sample.name)
+            review = self.cli(*start, *previous)
+            rid = review["run"]
+            report = json.dumps(dict(attempt=review["attempt"], digest=review["digest"],
+                                     reviewed=review["paths"], findings=[]))
+            local.finish(self.db, rid, report)
+            local.decide(self.db, rid, report, "approve")
+            with self.db, self.assertRaisesRegex(sqlite3.IntegrityError, "rule"):
+                self.db.execute("UPDATE local_reviews SET status='testing' WHERE run=?", (rid,))
+            result = local.test(self.db, rid, [sys.executable, "-B", str(runner)])
+            self.assertEqual(result["status"], expected)
+            previous = ["--rework", rid]
+        resumed = self.cli("resume", run)
+        self.assertEqual(resumed["next"], "complete")
+        self.assertEqual(resumed["review"]["verification"]["rules"],
+                         [dict(id="SAVE", version=2, passed=[required], missing=[])])
+        past = resumed["previous_reviews"][0]["verification"]
+        self.assertEqual(past["rules"][0]["missing"], [required])
+        self.assertEqual(past["passed"], 1)
+        doc.write_text("changed")
+        self.assertEqual(self.cli("resume", run, code=1)["status"], "stale")
+
     def test_absent_invalid_and_failing_evidence_cannot_complete(self):
         for kwargs, expected in [({"mode":"missing"}, "unverified"), ({"started":0}, "unverified"),
                                  ({"started":2**50}, "unverified"), ({"passed":0}, "unverified"),
@@ -285,7 +325,7 @@ class Decisions(unittest.TestCase):
     def test_running_check_survives_restart_and_cancellation_rejects_late_evidence(self):
         self.decide()
 
-        def during_check(repo, command):
+        def during_check(repo, command, links):
             self.assertEqual(self.cli("coordinate", self.run_id)["next"], "reconcile")
             self.cli("local-test", self.run_id, "--", *self.runner(), code=2)
             self.cli("cancel", self.run_id)

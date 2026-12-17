@@ -78,6 +78,38 @@ class PortableArchive(unittest.TestCase):
         self.assertEqual(call("task-brief", run, brief["attempt"], launcher=source), brief)
         call("dispatch", run, expected=2)
 
+    def test_rule_versions_survive_project_edits_and_reject_partial_registration(self):
+        state = self.directory / "rules.sqlite"
+        doc = self.directory / "input"
+
+        def call(*args, expected=0):
+            result = subprocess.run([sys.executable, "-I", "-S", self.archive, "--state", state,
+                                     *args], cwd=self.directory, capture_output=True)
+            self.assertEqual(result.returncode, expected, result.stderr)
+            if not expected:
+                return json.loads(result.stdout)
+
+        doc.write_text("Original context")
+        save = ["project-save", "--name", "Inbox", "--context", doc]
+        project = call(*save)["project"]
+        start = ["task-start", "--objective", "Save", "--rules", doc, "--project"]
+        rule = dict(id="SAVE", version=1, text="Persist", tests=["test_save"])
+        doc.write_text(json.dumps([rule]))
+        original = call(*start, project)
+        doc.write_text("Changed context")
+        project = call(*save)["project"]
+        for invalid in ([], [rule, rule], [dict(rule, version=True)], [dict(rule, tests=[])],
+                        [dict(rule, tests=["renamed"])], [dict(rule, text="Changed")],
+                        [dict(rule, id="OTHER", version=2), dict(rule, text="Changed")]):
+            doc.write_text(json.dumps(invalid))
+            call(*start, project, expected=2)
+        doc.write_text(json.dumps([dict(rule, id="OTHER"), dict(rule, version=2, text="Changed")]))
+        self.assertEqual(call(*start, project)["rules"][1]["version"], 2)
+        doc.write_text(json.dumps([rule]))
+        call(*start, project, expected=2)
+        self.assertEqual(call("resume", original["run"]), original)
+        self.assertEqual(len(call("task-list")["tasks"]), 2)
+
     def test_offline_coordination_does_not_depend_on_provider_modules(self):
         minimal = self.directory / "without-workers.pyz"
         clients = {"chat", "codex", "deepseek", "external", "harness", "opencode", "process"}

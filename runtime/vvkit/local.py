@@ -8,7 +8,7 @@ import uuid
 from itertools import islice
 from pathlib import Path
 
-from . import checks, coordination, tasks, work
+from . import checks, coordination, rules, tasks, work
 from .host import child_environment
 from .profiles import unique
 
@@ -208,6 +208,14 @@ def status(db, run):
             task["status"] = "stale"
     if task["verification"]:
         task["verification"] = json.loads(task["verification"])
+    links = rules.for_review(db, run)
+    if links:
+        task["rules"] = links
+        if task["status"] == "verified":
+            required = {test for link in links for test in link["tests"]}
+            expected = rules.coverage(links, required)
+            if (task["verification"] or {}).get("rules") != expected:
+                task.update(status="unverified", reason="missing-tests")
     if task["status"] in ("approved", "testing", "verified") and task["verdict"] != "approve":
         task["status"] = "unverified"
     if task["status"] == "verified" and (task["verification"] or {}).get("status") != "verified":
@@ -351,12 +359,14 @@ def test(db, run, command):
     if task["status"] != "approved" or not _matches_worktree(task):
         raise ValueError("expected an approved review and matching clean worktree")
     with db:
+        if "rules" in task:
+            db.execute("INSERT INTO rule_checks VALUES (?, ?)", (run, task["criteria_sha256"]))
         _advance(db, task, "testing")
         db.execute("UPDATE local_decisions SET command_digest=? WHERE run=?",
                    (fingerprint(command), run))
     task["status"] = "testing"
     try:
-        evidence = checks.execute(task["repo"], command)
+        evidence = checks.execute(task["repo"], command, task.get("rules"))
         if status(db, run)["status"] != "testing" or not _matches_worktree(task):
             evidence = dict(status="unverified", reason="drift")
     except KeyboardInterrupt:

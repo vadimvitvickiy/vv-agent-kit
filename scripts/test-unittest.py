@@ -10,11 +10,13 @@ from pathlib import Path
 
 
 class Counts(unittest.TextTestResult):
-    passed = 0
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.successes = []
 
     def addSuccess(self, test):
         super().addSuccess(test)
-        self.passed += 1
+        self.successes.append(test.id())
 
 
 def main():
@@ -32,10 +34,13 @@ def main():
     suite = unittest.defaultTestLoader.discover(args.start_directory, args.pattern)
     result = unittest.TextTestRunner(resultclass=Counts).run(suite)
     failed = len(result.errors) + len(result.failures) + len(result.unexpectedSuccesses)
-    code = int(bool(failed) or not result.passed)
+    passed = len(result.successes)
+    code = int(bool(failed) or not passed)
     if directory:
-        receipt.write_text(json.dumps(dict(started=started, passed=result.passed, failed=failed, exit=code)))
-    if not result.passed:
+        if os.environ.get("KIT_TEST_IDS") == "1":
+            receipt.with_name("vvkit-passed.json").write_text(json.dumps(result.successes))
+        receipt.write_text(json.dumps(dict(started=started, passed=passed, failed=failed, exit=code)))
+    if not passed:
         print("No passing tests", file=sys.stderr)
     return code
 
