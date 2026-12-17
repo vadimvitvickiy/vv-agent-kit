@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from runtime.vvkit import review, tasks, work
+from runtime.vvkit import profiles, review, tasks, work
 
 
 class Work(unittest.TestCase):
@@ -47,6 +47,12 @@ class Work(unittest.TestCase):
         self.cli("task-claim", "ui", "--worker", "local", error=True)
         claim = self.cli("task-claim", "store", "--worker", "one")
         attempt = claim["attempt"]
+        self.assertIn("planning-changes", claim["contract"]["skills"])
+        with patch("runtime.vvkit.guides.roles", return_value={}):
+            work.schedule(self.db, self.run_id, self.doc, profiles.BUILTINS)
+            replay = work.brief(self.db, self.run_id, attempt)
+            self.assertEqual(replay["contract"], claim["contract"])
+            self.assertEqual(replay["input_sha256"], claim["input_sha256"])
         self.cli("task-claim", "store", "--worker", "two", error=True)
         self.assertEqual(self.cli("resume")["next"], "reconcile")
         self.assertEqual(self.schedule(self.steps)["ready"], [])
@@ -59,6 +65,7 @@ class Work(unittest.TestCase):
         self.cli("task-accept", attempt, "--digest", "wrong", error=True)
         self.cli("task-accept", attempt, "--digest", digest)
         brief = self.cli("task-claim", "ui", "--worker", "two")
+        self.assertNotIn("contract", brief)
         self.assertEqual(brief["inputs"], {"store": "Added SQLite"})
         self.assertEqual(brief["profile"], "codex")
         self.assertEqual(brief["requested"]["runtime"], "codex")
@@ -70,6 +77,24 @@ class Work(unittest.TestCase):
         self.cli("task-submit", brief["attempt"], "--digest", brief["input_sha256"], "--file", self.doc)
         self.cli("task-accept", brief["attempt"], "--digest", digest)
         self.assertEqual(self.cli("resume")["next"], "local-start")
+
+    def test_legacy_schedule_replays_without_new_contract_or_hint_changes(self):
+        step = dict(self.steps[0], guidance="structured")
+        stored = dict(step, after=[], profile="local", coding_rules="original")
+        with self.db:
+            self.db.execute("INSERT INTO schedules VALUES (?, ?)", (self.run_id, json.dumps([stored])))
+        self.schedule([step])
+        claim = self.cli("task-claim", "store", "--worker", "local")
+        self.assertNotIn("contract", claim)
+        self.assertIn("implement the smallest", claim["hints"][-1])
+        self.assertEqual(claim["coding_rules"], "original")
+
+    def test_structured_review_has_no_implementation_instruction(self):
+        self.schedule([dict(id="inspect", role="reviewer", objective="Check drafts",
+                            guidance="structured")])
+        brief = self.cli("task-claim", "inspect", "--worker", "local")
+        self.assertIn("read-only", brief["contract"]["boundary"])
+        self.assertNotIn("implement", " ".join(brief["hints"]))
 
     def test_schedule_preserves_original_coding_rules(self):
         self.schedule(self.steps)

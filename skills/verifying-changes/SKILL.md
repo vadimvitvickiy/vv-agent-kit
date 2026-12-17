@@ -5,10 +5,6 @@ description: Use when deciding what to build, run, or test after a change, and b
 
 # Verifying changes
 
-In Solo mode run authorized deterministic checks inline and inspect their
-exit status, scope and evidence yourself. Do not delegate test execution.
-A missing check remains unverified even when self-review found no defects.
-
 **Evidence before assertions.** Check the actual result and the inputs it covers
 before claiming completion. Distinguish a resumed run from work you ran yourself.
 
@@ -20,7 +16,7 @@ before claiming completion. Distinguish a resumed run from work you ran yourself
   For a local Git review, `checked` confirms the reported path list and citations.
   Match the saved report with `local-check RUN` on stdin and inspect the findings.
   A matching receipt cannot prove coverage, correctness or test success.
-  After coordinator approval, `next=test` permits a separately authorized
+  After recorded approval, `next=test` permits a separately authorized
   `python3 -m runtime.vvkit local-test RUN -- COMMAND` from the kit checkout.
   Choose a trusted runner that writes a fresh `KIT_TEST_LOG_DIR/vvkit-result.json`.
   Check the actual command, scope and nonzero pass count before reporting

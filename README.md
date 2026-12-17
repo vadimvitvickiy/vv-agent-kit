@@ -126,7 +126,8 @@ Skills load on their own when the situation matches. You never have to name one.
 | `reflecting-on-changes` | Code was just written or changed — self-review of owned changes, including commits and new files |
 | `debugging-systematically` | A test fails or behavior does not match expectation — before any fix is proposed |
 | `reviewing-code` | Reading a diff for defects, asking for a review, or receiving one on your own change |
-| `delegating-work` | A change spans several files, or subagents are on the table |
+| `orchestrating-work` | Selecting or resuming an execution mode and assigning roles |
+| `delegating-work` | Preparing an authorized handoff or checking returned work |
 | `choosing-subagent-models` | Apply the native host model policy for an authorized launch |
 | `exploring-a-codebase` | Starting in an unfamiliar repo, or a map or architecture note looks stale |
 | `writing-comments` | A diff adds explanatory prose alongside code |
@@ -172,7 +173,7 @@ configuration and hooks:
 | `/vvkit:open-pr` | Writes a pull request title and description, pushes the branch and opens the creation page in the browser without submitting. Only runs when typed |
 | `vvkit:commit-reviewer` | Read-only review subagent for commits that already exist — the range as a whole, then each commit |
 | `vvkit:architecture-surveyor` | Read-only survey around a planned change — sibling features, who owns each type crossing a boundary, how each abstraction was extended before — with counts and `file:line` |
-| `vvkit:test-runner` | Runs a known test, build or lint command on the cheapest model and returns the exit code, counts and failures verbatim, keeping the output out of the main conversation |
+| `vvkit:test-runner` | Runs a known test, build or lint command and returns the exit code, counts and failures verbatim, keeping the output out of the main conversation |
 | `vvkit-swift:swift-reviewer` | Read-only Swift review subagent — correctness first, conventions second |
 
 **Hooks**, all fail-open and none of them opinionated about your project unless you ask:
@@ -224,7 +225,7 @@ refuses to repeat.
 | `writing-comments` | `swift-style` |
 | `verifying-changes` | `xcode-builds` |
 | `reviewing-code` | `swift-reviewer` (agent) |
-| `applying-architecture-principles`, `designing-changes`, `planning-changes`, `delegating-work`, `choosing-subagent-models`, `exploring-a-codebase`, `capturing-decisions`, `debugging-systematically`, `injecting-dependencies`, `reflecting-on-changes`, `resolving-conflicts`, `committing-changes`, `writing-project-instructions`, `writing-skills` | — |
+| `applying-architecture-principles`, `designing-changes`, `planning-changes`, `orchestrating-work`, `delegating-work`, `choosing-subagent-models`, `exploring-a-codebase`, `capturing-decisions`, `debugging-systematically`, `injecting-dependencies`, `reflecting-on-changes`, `resolving-conflicts`, `committing-changes`, `writing-project-instructions`, `writing-skills` | — |
 
 Each Swift skill declares its neutral counterpart as `REQUIRED BACKGROUND` and does **not** restate
 it. Restating is how one ruleset ends up in three files that then drift apart — the validator checks

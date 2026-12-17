@@ -1,35 +1,16 @@
 ---
 name: delegating-work
-description: Use when a change is expected to span multiple files or modules, or when deciding whether to hand work to subagents, run them in parallel, or keep it in the main conversation.
+description: Use when preparing an authorized handoff, coordinating parallel assignments, or checking returned work.
 ---
 
 # Delegating work
 
-## Choose the execution mode first
-
-Honor the user's selection or the task's recorded execution policy. If the
-two conflict, resolve the conflict before dispatch. Guidance intensity is a
-separate choice. A complex problem can stay on one model with minimal guidance.
-
-- **Solo** keeps every role on the active model. Do research, implementation,
-  troubleshooting, self-review and verification inline. Skip worker selection,
-  subagents, model switches, schedules and handoff reports. Run authorized
-  deterministic tools directly. Resume from evidence without repeating work.
-- **Collaborative** keeps the main task with the host. Delegate selected
-  assignments only when authorized.
-- **Orchestrated** uses a dependency schedule. Claim ready assignments and
-  reconcile outstanding attempts before assigning more work.
-
-Preserve acceptance criteria, project constraints and required approvals in
-all modes. If independent review is mandatory, report that requirement as
-pending in Solo. Never present an author's second pass as independent review.
-
-**One writer per workspace.** Outside Solo, use authorized independent readers when they improve coverage.
-Keep decisions with the coordinator.
+Check `vvkit:orchestrating-work` if the execution policy is unresolved.
+Keep decisions with the coordinator and use one writer per workspace.
 
 ## Route by capability
 
-- Start inline. Delegate only within the user's authorization and host permissions.
+- Delegate only within the user's authorization and host permissions.
   For native agents apply `vvkit:choosing-subagent-models`, including its inheritance rules.
 - For a managed task use its approved profile and supported role. Confirm the
   destination, access and brief before dispatch. A profile cannot grant permissions.
@@ -45,14 +26,6 @@ Keep decisions with the coordinator.
   accept only synthetic review fixtures.
 - For synthetic reviews with the optional runtime, read
   [worker routing](references/worker-routing.md). Keep manual operation available.
-
-## Gate
-
-- Keep small, clear tasks inline. Test and review rules still apply.
-- Delegate when an independent check or isolating verbose output justifies
-  briefing and verifying another worker.
-- **Repetitive mechanical work across many sites:** do one unit by hand, then build the script or
-  tool that matches it for the rest. Check the tool's output against the hand-done unit.
 
 ## Ownership and context
 

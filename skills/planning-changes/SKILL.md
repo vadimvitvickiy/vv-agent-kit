@@ -5,12 +5,8 @@ description: Use when an agreed design needs turning into an implementation plan
 
 # Planning changes
 
-In Solo mode keep a single working context. Apply the relevant skills as
-needed and choose the investigation order yourself. Keep design, plan and
-verification evidence concise. Skip schedules and worker handoffs.
-
-**A plan is the design turned into steps someone with no context can execute.** A fresh subagent, a
-later session, or you after a compaction sees the plan and nothing else; whatever it leaves implicit
+**A plan is the design turned into steps someone with no context can execute.** A reader returning
+after a context reset sees only the plan. Whatever it leaves implicit
 gets reinvented, differently.
 
 Use the user's agreed outcome and constraints. Resolve material ambiguity with
@@ -34,8 +30,7 @@ correlated logs and traces, safe identifying fields and a failure-path check.
 ## Identify dependencies
 
 Name the affected components and who owns shared interfaces. For uncertain
-ownership, use `vvkit:architecture-surveyor` inline or through authorized
-delegation. List exact files when another task or a fresh worker needs them.
+ownership, trace callers and sibling implementations. List exact files for dependent tasks.
 
 ## Size tasks by what a reviewer could reject
 
@@ -62,15 +57,13 @@ and known implementation paths. Keep manual plans lightweight.
 
 Where an unresolved decision blocks work, name it and continue independent
 tasks. Replace vague steps with the relevant failure case and expected result.
-Keep sensitive or held-out test inputs outside worker briefs.
+Keep sensitive or held-out test inputs separate from implementation instructions.
 
 ## Review it against the design
 
 - Every requirement points to a task that implements it.
 - Every name and signature is spelled the same where produced and consumed — `clearLayers()` in Task 3
   and `clearAllLayers()` in Task 7 is a bug found here for free.
-- Honor the requested execution mode. Default to inline work. Route authorized
-  delegation through `vvkit:delegating-work` and keep a single writer per workspace.
 
 ## Carrying it out
 

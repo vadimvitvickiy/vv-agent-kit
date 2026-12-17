@@ -5,10 +5,6 @@ description: "Use when asked to build, add or change behavior and the approach h
 
 # Designing changes
 
-In Solo mode inspect callers and alternatives inline. Record the architecture
-decision, regression case and diagnostic coverage before design. Keep the
-design proportional to the risk and revisit it when evidence changes.
-
 **Agree on what to build before building it.** The expensive failure is a correct implementation of
 the wrong thing, found when the human reads a finished diff.
 
@@ -19,9 +15,8 @@ the wrong thing, found when the human reads a finished diff.
   it from the current behavior. Proceed when the request already settles the design.
 - For architectural work, record ownership, interfaces, failure modes and acceptance
   criteria. Preserve any explicit design or approval stages the user requested.
-- Inspect relevant files and history first. Use `$vvkit-architecture-surveyor` when
-  sibling implementations or ownership are unclear. Apply it inline or follow
-  `$vvkit-delegating-work` for authorized delegation.
+- Inspect relevant files and history first. Compare sibling implementations
+  and trace ownership across the affected interfaces.
 - Ask only about consequential unresolved choices. Reuse decisions already made.
   When the scope expands, explain what changed before making a new commitment.
 

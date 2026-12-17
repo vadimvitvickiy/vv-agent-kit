@@ -4,8 +4,7 @@ Select the skills needed for this task. Read the applicable body and relevant
 references before relying on a rule. Check what the instructions actually cover.
 For a narrow request, leave unrelated procedures unloaded.
 
-Honor Solo mode before routing work. Keep all roles on the active model,
-including self-review and test execution. Use deterministic tools directly.
+Use `vvkit:orchestrating-work` to resolve execution policy before routing work.
 
 | Situation | Skill |
 |-|-|
@@ -17,7 +16,7 @@ including self-review and test execution. Use deterministic tools directly.
 | Deciding what to build or run, or about to say work is done, fixed or passing | `vvkit:verifying-changes` |
 | Code was just written or changed, before reporting it done | `vvkit:reflecting-on-changes` |
 | Reviewing a diff, asking for a review, or receiving one | `vvkit:reviewing-code` |
-| Work spans several files, or subagents are on the table | `vvkit:delegating-work` |
+| Preparing an authorized handoff or checking returned work | `vvkit:delegating-work` |
 | About to launch any subagent | `vvkit:choosing-subagent-models` |
 | A commit message, a pull request, or integrating a finished branch | `vvkit:committing-changes` |
 | A merge, rebase or cherry-pick conflicts, or crosses a refactor | `vvkit:resolving-conflicts` |

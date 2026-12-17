@@ -122,6 +122,14 @@ Review decisions and test execution still require separate authorization.
 
 ## Choose an execution mode
 
+For skills-only hosts, start with `orchestrating-work`. The runtime uses
+the same responsibilities from `kit guide orchestrating-work --reference roles.json`.
+Each role lists its scope, expected output and relevant guides. Use
+`kit guide NAME` to read one. The local brief's `role` identifies the work
+(e.g. `reviewer`), while `decision.owner` identifies who acts (`self` in Solo).
+New schedules freeze known role definitions in `contract`. Custom role names
+remain available. The separate `--roles` file selects routes and guidance.
+
 Select the mode once at task creation. Omitting it keeps the original workflow
 for existing scripts. Resume by ID to recover the recorded `execution` policy.
 The host remains responsible for model selection and for honoring the policy

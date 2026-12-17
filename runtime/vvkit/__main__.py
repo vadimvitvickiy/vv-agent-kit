@@ -6,7 +6,7 @@ from contextlib import closing
 from functools import partial
 from pathlib import Path
 
-from . import briefs, diagnostics, edit, host, local, loop, profiles, review, rules, scope, tasks, work
+from . import briefs, coordination, diagnostics, edit, host, local, loop, profiles, review, rules, scope, tasks, work
 
 
 def main():
@@ -48,7 +48,7 @@ def main():
     impact.add_argument("--base", required=True)
     impact.add_argument("--repo", default=".")
     task = commands.add_parser("task-start", help="capture requirements against a project snapshot")
-    task.add_argument("--mode", choices=tasks.MODES)
+    task.add_argument("--mode", choices=coordination.MODES)
     task.add_argument("--guidance", choices=profiles.GUIDANCE)
     prerequisite = commands.add_parser("task-refactor", help="bind a verified solo refactor")
     prerequisite.add_argument("run")

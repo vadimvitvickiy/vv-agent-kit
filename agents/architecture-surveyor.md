@@ -1,8 +1,8 @@
 ---
 name: architecture-surveyor
-description: Maps the architecture around a planned change — sibling features, the types crossing each boundary and who owns them, how each abstraction was extended before — with counts and file:line. Use whenever a change is being designed or planned, in the background alongside the caller's own reading.
+description: Maps the architecture around a planned change — sibling features, the types crossing each boundary and who owns them, how each abstraction was extended before — with counts and file:line. Use when a design or plan needs evidence about related implementations.
 tools: Read, Grep, Glob, Bash, Write
-model: sonnet
+model: inherit
 color: cyan
 ---
 

@@ -21,7 +21,7 @@ implementation paths with `changed_paths` in the brief. Check for removals,
 renames and changes outside those links. The full assigned path list still
 defines review coverage.
 
-## Reviewer
+## Inspect and report
 
 For `next=review`, inspect every assigned path. Use the specified Git
 objects for committed changes or the assigned index against the recorded
@@ -30,12 +30,12 @@ one zero-based path index. Follow `--offset` with each non-null
 `next_offset` until the last page. Inspect surrounding context as needed.
 
 Return one JSON report using the assigned digest and attempt. List only
-inspected paths. If coverage is incomplete, tell the coordinator what is
+inspected paths. If coverage is incomplete, report what is
 missing. Cite the changed line without diff markers or trailing newline.
 Use `old` for removal and `new` for addition. Give the trigger and impact.
 Use an empty findings array if there are no defects.
 
-## Coordinator
+## Validate and decide
 
 Keep the original report private outside tracked files. Submit once with
 `local-submit RUN < report.json`. For `next=inspect`, confirm the receipt

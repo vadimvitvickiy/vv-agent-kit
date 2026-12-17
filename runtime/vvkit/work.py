@@ -5,7 +5,7 @@ import json
 import re
 import uuid
 
-from . import guides, profiles, tasks
+from . import coordination, guides, profiles, tasks
 
 
 CODING_RULES = (
@@ -94,11 +94,22 @@ def parse(path, routes, roles_path, default_guidance="native"):
     return steps
 
 
+def assignment_hints(step, *, legacy=False):
+    # Old schedules derived hints at read time. Preserve their input digests.
+    detail = ("Identify affected files, implement the smallest in-scope change, run the relevant "
+              "authorized checks and report changed paths, results and remaining risks." if legacy else
+              "Respect the assigned scope. Report evidence, remaining risks and any blockers.")
+    hints = [
+        "Check the acceptance criteria before reporting.",
+        "Check prerequisite outputs and preserve unrelated edits. Explain incomplete work.",
+        detail,
+    ]
+    return hints[:profiles.GUIDANCE.index(step["guidance"])]
+
+
 def schedule(db, run, path, routes, roles_path=None):
-    policy = tasks.execution(db, run)
-    if policy and policy["mode"] == "solo":
-        raise ValueError("solo tasks run inline without worker assignments")
-    steps = parse(path, routes, roles_path, policy["guidance"] if policy else "native")
+    guidance = coordination.assignment_guidance(coordination.execution(db, run))
+    steps = parse(path, routes, roles_path, guidance)
     with db:
         db.execute("BEGIN IMMEDIATE")
         task = tasks.status(db, run)
@@ -114,11 +125,17 @@ def schedule(db, run, path, routes, roles_path=None):
             pinned = json.loads(existing["spec"])
             for step in pinned:
                 step.pop("coding_rules", None)
+                step.pop("contract", None)
+                step.pop("hints", None)
             if pinned != steps:
                 raise ValueError("cannot replace an existing schedule")
         else:
+            contracts = guides.roles()
             for step in steps:
+                if step["role"] in contracts:
+                    step["contract"] = contracts[step["role"]]
                 step["coding_rules"] = CODING_RULES
+                step["hints"] = assignment_hints(step)
             db.execute("INSERT INTO schedules VALUES (?, ?)", (run, json.dumps(steps)))
 
 
@@ -199,17 +216,13 @@ def brief(db, run, attempt):
         WHERE task=? AND step=? AND state='returned' AND rowid < (
             SELECT rowid FROM assignments WHERE attempt=?)
         ORDER BY rowid DESC LIMIT 1""", (run, row["step"], attempt)).fetchone()
-    hints = [
-        "Check the acceptance criteria before reporting.",
-        "Check prerequisite outputs and preserve unrelated edits. Explain incomplete work.",
-        "Identify affected files, implement the smallest in-scope change, run the relevant "
-        "authorized checks and report changed paths, results and remaining risks.",
-    ]
+    if "hints" not in step:
+        step["hints"] = assignment_hints(step, legacy=True)
     payload = dict(step, schema=1, run=run, attempt=attempt, worker=row["worker"],
                    inputs=inputs, previous=dict(previous) if previous else None,
                    project=task["project"], context=task["context"], design=task["design"],
                    plan=task["plan"], boundary="local-only", task_objective=task["objective"],
-                   criteria=task["criteria"], hints=hints[:profiles.GUIDANCE.index(step["guidance"])])
+                   criteria=task["criteria"])
     for field in ("rules", "architecture"):
         if field in task:
             payload[field] = task[field]

@@ -1,0 +1,62 @@
+{
+  "architect": {
+    "boundary": "Assess ownership, interfaces and regression risk before implementation.",
+    "output": "Design decision, refactor prerequisites and acceptance checks.",
+    "skills": [
+      "designing-changes",
+      "applying-architecture-principles"
+    ]
+  },
+  "developer": {
+    "boundary": "Implement only the agreed change within the assigned scope.",
+    "output": "Changed paths, checks and remaining risks.",
+    "skills": [
+      "planning-changes",
+      "verifying-changes"
+    ]
+  },
+  "refactor": {
+    "boundary": "Isolate a prerequisite change while preserving behavior.",
+    "output": "Boundary change and regression evidence before feature work.",
+    "skills": [
+      "applying-architecture-principles",
+      "verifying-changes"
+    ]
+  },
+  "investigator": {
+    "boundary": "Reproduce the failure and correlate existing logs and traces.",
+    "output": "Evidence for the cause or the specific missing observation.",
+    "skills": [
+      "debugging-systematically"
+    ]
+  },
+  "instrumentation": {
+    "boundary": "Cover the identified diagnostic gap with safe correlated events.",
+    "output": "Success and failure traces with redaction checks.",
+    "skills": [
+      "writing-logs",
+      "verifying-changes"
+    ]
+  },
+  "reviewer": {
+    "boundary": "Inspect the assigned scope read-only. Leave acceptance undecided.",
+    "output": "Coverage, concrete findings and supporting evidence.",
+    "skills": [
+      "reviewing-code"
+    ]
+  },
+  "coordinator": {
+    "boundary": "Check evidence against the criteria and applicable permissions.",
+    "output": "Decision, unresolved gaps and next action.",
+    "skills": [
+      "orchestrating-work"
+    ]
+  },
+  "verifier": {
+    "boundary": "Run only authorized checks against the assigned revision.",
+    "output": "Command, scope, exit status, counts and failures.",
+    "skills": [
+      "verifying-changes"
+    ]
+  }
+}

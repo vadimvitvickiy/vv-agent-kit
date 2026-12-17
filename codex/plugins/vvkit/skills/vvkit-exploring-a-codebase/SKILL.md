@@ -5,14 +5,11 @@ description: "Use when starting work in an unfamiliar repository, when locating 
 
 # Exploring a codebase
 
-In Solo mode perform surveys inline, including broad cross-module searches.
-Keep the same model for analysis and implementation.
-
-Paths under `.claude/context/` refer to project documents.
-
 **Live search is the primary tool.** Grep and glob read the code as it is now; every map is a
 snapshot decaying since it was written. The evidence for repo maps is thin; the well-attested failure
 is a stale map pointing confidently at code that moved. A map is a hint, never the truth.
+
+Paths under `.claude/context/` refer to project documents.
 
 ## Two artifacts, one hard line
 
@@ -39,9 +36,9 @@ drifts.
 | Situation | Approach |
 |-|-|
 | Known file or symbol | Read the file or search for the symbol directly |
-| Broad sweep across modules | Start with representative files. Use an authorized read-only worker if it improves coverage |
+| Broad sweep across modules | Sample representative files, then check outliers and shared interfaces |
 | Unfamiliar naming | Search callers, examples and related terms before narrowing the scope |
-| How the codebase solves a similar problem | Apply `$vvkit-architecture-surveyor` inline or follow `$vvkit-delegating-work` for authorized delegation |
+| How the codebase solves a similar problem | Compare sibling implementations, ownership and extension points |
 
 On anything large, locate the section before reading it whole.
 

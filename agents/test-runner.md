@@ -2,7 +2,7 @@
 name: test-runner
 description: Runs a known test, build or lint command and reports its exit code, counts and failures verbatim. Use when the command is already known and its output should stay out of the main conversation.
 tools: Bash, Read
-model: haiku
+model: inherit
 color: green
 ---
 

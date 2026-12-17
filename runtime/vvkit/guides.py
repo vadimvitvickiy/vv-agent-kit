@@ -9,6 +9,9 @@ from zipfile import ZipFile
 # Include only workflows reviewed for host-independent use. Names and paths are
 # fixed here so a CLI argument can never turn into an arbitrary file read.
 GUIDES = {
+    "orchestrating-work": ("roles.json",),
+    "debugging-systematically": (),
+    "writing-logs": (),
     "applying-architecture-principles": (),
     "designing-changes": (),
     "planning-changes": ("executing-a-plan.md",),
@@ -24,7 +27,6 @@ INLINE = {
     "architecture-surveyor": "an architecture survey of related code and ownership",
     "writing-tests": "the project's testing guidance",
     "writing-comments": "the project's comment conventions",
-    "debugging-systematically": "a focused reproduction and cause analysis",
     "committing-changes": "the project's commit rules",
 }
 
@@ -83,3 +85,8 @@ def read(name=None, reference=None):
                 usage="Use the current vvkit launcher for all subcommands, including checkout examples. "
                       "Read references with guide NAME --reference FILE. Host permissions still apply.",
                 sha256=hashlib.sha256(body.encode()).hexdigest(), body=body)
+
+
+def roles():
+    """Read trusted role definitions independently of host routing profiles."""
+    return json.loads(read("orchestrating-work", "roles.json")["body"])

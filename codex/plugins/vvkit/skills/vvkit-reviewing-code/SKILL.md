@@ -5,10 +5,6 @@ description: "Use when reading a diff or pull request for defects, when acting a
 
 # Reviewing code
 
-In Solo mode review your own diff in a separate read-only pass against the
-requirements. Look for counterexamples and inspect failure paths. Label the
-result as self-review. Keep any explicitly required independent review pending.
-
 **Identify consequential defects in the assigned changes.** Support each
 finding with a reachable scenario and a precise location. Keep review and
 implementation separate.
@@ -21,8 +17,8 @@ implementation separate.
 - Keep project files unchanged. Use read-only access where the host can
   enforce it. A role description alone cannot restrict tools.
 - For a managed local run, use [the local review protocol](references/local-review.md).
-  Return the required JSON to the coordinator. Skip the manual output format
-  and leave the verdict to the coordinator.
+  Return the required JSON in place of the manual output format. Keep
+  the verdict separate from the report.
 - For manual reviews, follow the requested format or use the default below.
 
 ## Review the design in the diff

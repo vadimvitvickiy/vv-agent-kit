@@ -64,6 +64,19 @@ class Solo(unittest.TestCase):
                   "p.write_text(json.dumps(dict(passed=1,failed=0,exit=0,started=int(time.time()))))")
         return self.cli("local-test", review_id, "--", sys.executable, "-c", script)
 
+    def test_review_contract_is_independent_of_execution(self):
+        responsibilities = []
+        for mode, owner in (("solo", "self"), ("collaborative", "reviewer")):
+            run = self.cli(*self.start, "--mode", mode)["run"]
+            self.cli("task-assess", run, "--file", self.assessment)
+            self.plan(run)
+            rid = self.cli("local-start", "--task", run, "--repo", self.repo,
+                           "--staged", "--criteria", self.doc)["run"]
+            brief = self.cli("local-brief", rid)
+            self.assertEqual(brief["decision"]["owner"], owner)
+            responsibilities.append([brief[key] for key in ("role", "objective", "contract")])
+        self.assertEqual(*responsibilities)
+
     def test_solo_survives_restart_and_requires_fresh_verification(self):
         task = self.cli(*self.start, "--mode", "solo")
         run = task["run"]
@@ -81,7 +94,8 @@ class Solo(unittest.TestCase):
         rid = self.cli("local-start", "--task", run, "--repo", self.repo,
                        "--staged", "--criteria", self.doc)["run"]
         brief = self.cli("local-brief", rid)
-        self.assertEqual((brief["role"], brief["guidance"]), ("self", "minimal"))
+        self.assertEqual((brief["role"], brief["guidance"]), ("reviewer", "minimal"))
+        self.assertEqual(brief["decision"]["owner"], "self")
         self.assertEqual(brief["execution"], policy)
         self.cli("local-brief", rid, "--guidance", "native", code=2)
         self.assertEqual(self.cli("coordinate", run)["guide"], "reflecting-on-changes")

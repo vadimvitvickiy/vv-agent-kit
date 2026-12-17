@@ -1,10 +1,7 @@
 # Executing a plan
 
 **Resume from evidence for this assignment.** Separate manual work from
-managed runs. Never infer success from a worker's summary alone.
-
-In Solo mode perform all steps inline. A plan step is a checkpoint for the
-same model. Skip worker routing and preserve the original acceptance checks.
+managed runs. Never infer success from a summary alone.
 
 ## Before the first task
 
@@ -47,13 +44,13 @@ changed path and inspect its logs and traces before handing off.
   bind it with `--criteria FILE`. For a managed development task, include
   `--task TASK_ID` and supply the original criteria or rules file as
   `--criteria FILE`. Use a stable document separate from the
-  progress log. Keep the run ID, state location and private report location. Use `$vvkit-reviewing-code` for submission and the coordinator's
+  progress log. Keep the run ID, state location and private report location. Use `$vvkit-reviewing-code` for submission and the
   explicit decision. When tests are in scope, use `$vvkit-verifying-changes`
   for the approved snapshot. Leave other scopes manual.
 - **Interrupted work.** Reconcile running attempts before retrying. Resume
   a reported result at verification. Do not dispatch again on resume.
   A changed assignment needs fresh evidence. Report unavailable routes and
-  scope gaps to the coordinator.
+  scope gaps.
 
 ## The task loop
 
@@ -69,16 +66,6 @@ changed path and inspect its logs and traces before handing off.
    under the applicable authorization using `$vvkit-committing-changes`.
 5. Update progress through the selected state owner. Keep the starting revision
    for each task so review includes all its commits.
-
-## Delegated tasks
-
-- Follow `$vvkit-delegating-work` for route selection, access and handoffs.
-  Provide only the authorized inputs the worker can actually access.
-- Ask for a result with evidence or a precise blocker. The coordinator checks
-  the claims before advancing. Keep one writer in each workspace.
-- When a check fails, return the specific discrepancy. Bound retries and stop
-  when the approach is no longer improving. Changing model, access or destination
-  must stay within the authorized profile.
 
 ## Final review
 

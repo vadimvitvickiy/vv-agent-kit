@@ -115,7 +115,7 @@ def solo_refactor(db, run, review):
     with db:
         db.execute("BEGIN IMMEDIATE")
         task = tasks.status(db, run)
-        if task.get("execution", {}).get("mode") != "solo":
+        if not coordination.is_solo(task.get("execution")):
             raise ValueError("use task-accept for a scheduled refactor")
         if task.get("refactor", {}).get("review") == review:
             return task
@@ -220,7 +220,7 @@ def development_status(db, run):
         raise ValueError("review no longer matches task criteria")
     task.update(review=evidence, stage="review", next=evidence["next"], guide="reviewing-code",
                 decision=evidence["decision"])
-    if task.get("execution", {}).get("mode") == "solo":
+    if coordination.is_solo(task.get("execution")):
         task["guide"] = "reflecting-on-changes"
     if evidence["next"] in ("test", "reconcile", "complete"):
         task["stage"] = "verification"
@@ -272,14 +272,11 @@ def status(db, run):
         task["status"] = "unverified"
     task["next"] = {"pending": "review", "checked": "inspect", "approved": "test",
                     "testing": "reconcile", "verified": "complete"}.get(task["status"], "stop")
-    task["decision"] = coordination.decision(task["next"], local=True)
     link = db.execute("SELECT task FROM review_attempts WHERE review=?", (run,)).fetchone()
-    if link:
-        policy = tasks.execution(db, link["task"])
-        if policy:
-            task["execution"] = policy
-            if policy["mode"] == "solo" and task["decision"]["owner"]:
-                task["decision"]["owner"] = "self"
+    policy = coordination.execution(db, link["task"]) if link else None
+    if policy:
+        task["execution"] = policy
+    task["decision"] = coordination.decision(task["next"], local=True, policy=policy)
     return task
 
 

@@ -29,10 +29,9 @@ is empty. Never expand it to the entire repository.
 
 Cover every language in scope. Use any matching installed stack guidance
 that applies to the project, such as `$vvkit-swift-swift-reviewer` for Swift
-where that pack is active. Review inline unless delegation is useful
-and authorized. For delegation, apply `$vvkit-delegating-work` and supply
-the scoped changes, intended behavior and evidence requirements. Keep
-private inputs within their approved boundary.
+where that pack is active. Follow `$vvkit-orchestrating-work` if execution policy
+is unresolved. Preserve scope, intended behavior, evidence requirements and
+the approved boundary for private inputs.
 
 ## 3. Report
 

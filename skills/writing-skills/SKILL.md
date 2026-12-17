@@ -103,9 +103,9 @@ The validator proves well-formed, not effective. A skill that changes nothing is
 
 - `claude -p "<task>" --plugin-dir <repo> --output-format stream-json --verbose` loads an unpushed tree
   and logs every `Skill` call.
-- **Before writing:** give a fresh subagent the tempting task **without** the skill; record what it
-  does and its reasons, verbatim. Already behaves: stop. Otherwise target those reasons, re-run with
-  the skill, repeat until it complies.
+- **Before writing:** run the same task in a fresh context **without** the skill.
+  Record the behavior and reasons. If it already succeeds, stop. Otherwise
+  address the failure and repeat with the skill in another fresh context.
 - **Five runs per variant**, minimum. Wide disagreement means the wording does not bind yet.
 - **Pressure-test discipline skills** with three or more of: time, sunk cost, authority, exhaustion,
   "be pragmatic". Concrete paths, a forced choice, "what do you do?", no "I would ask" exit. Test
@@ -128,4 +128,4 @@ The validator proves well-formed, not effective. A skill that changes nothing is
 - [ ] `claude plugin marketplace update vv-agent-kit && claude plugin details vvkit` shows the new
       component
 - [ ] Every claim in the body is one you could source if asked
-- [ ] A fresh subagent showed the failure without the skill, and not with it
+- [ ] Fresh evaluations showed the failure without the skill, and not with it

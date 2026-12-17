@@ -5,9 +5,6 @@ description: "Use when code has just been written or modified and the work is ab
 
 # Reflecting on changes
 
-In Solo mode stay on the active model. Revisit assumptions, inspect the
-whole diff and record self-review evidence before running the final checks.
-
 Check the work against the assignment before reporting completion. When
 independent review is required, keep that separate under `$vvkit-reviewing-code`.
 
