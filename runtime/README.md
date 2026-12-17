@@ -36,6 +36,28 @@ run to check its current evidence. Each start creates a
 distinct task. Replaying a recorded stage with identical text is safe.
 A different document for that stage or a skipped stage is rejected.
 
+To pick up work without the original chat or document paths, use the same
+ledger and recover the identifiers first.
+
+```sh
+kit project-list --name inbox
+kit project-show PROJECT_ID
+kit resume TASK_ID
+```
+
+Omit `--name` for all saved projects. Snapshots appear in order of first
+registration, newest first. Saving identical context again reuses its ID.
+The inventory includes task objectives, the last recorded document stage,
+open assignment attempts and the recorded review status. It omits document
+bodies and worker reports. `project-show` returns the selected context and
+its digest even if no task uses it yet.
+
+Check `superseded_rules` for higher versions registered under the same
+project name. An older task keeps its pinned rule versions. Its results
+cannot establish that the newer requirements passed. The inventory reads
+only the ledger, so resume the selected task to check its current Git
+snapshot and criteria before acting on a recorded result.
+
 The host owns the work. The runtime records supplied documents and reports
 the last recorded stage and next action. At `next=implement` the host can
 implement the plan directly or [schedule assignments](#schedule-assignments).

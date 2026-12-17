@@ -297,6 +297,11 @@ class Decisions(unittest.TestCase):
         self.assertEqual(attempts[0]["evidence"]["missing"], [required])
         self.assertEqual(attempts[1]["evidence"]["passed"], [required])
         self.assertEqual(attempts[1]["run"], rid)
+        listing = self.cli("project-list", "--name", "Inbox")
+        task = listing["projects"][0]["tasks"][0]
+        self.assertEqual(task["review"], rid)
+        self.assertEqual(task["recorded_review_status"], "verified")
+        self.assertEqual(listing["scope"], "recorded")
 
     def test_absent_invalid_and_failing_evidence_cannot_complete(self):
         for kwargs, expected in [({"mode":"missing"}, "unverified"), ({"started":0}, "unverified"),

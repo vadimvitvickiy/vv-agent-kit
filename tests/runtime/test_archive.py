@@ -78,17 +78,17 @@ class PortableArchive(unittest.TestCase):
         self.assertEqual(call("task-brief", run, brief["attempt"], launcher=source), brief)
         call("dispatch", run, expected=2)
 
+    def ledger_call(self, *args, expected=0):
+        result = subprocess.run([sys.executable, "-I", "-S", self.archive, "--state",
+                                 self.directory / "tasks.sqlite", *args],
+                                cwd=self.directory, capture_output=True)
+        self.assertEqual(result.returncode, expected, result.stderr)
+        if not expected:
+            return json.loads(result.stdout)
+
     def test_rule_versions_survive_project_edits_and_reject_partial_registration(self):
-        state = self.directory / "rules.sqlite"
         doc = self.directory / "input"
-
-        def call(*args, expected=0):
-            result = subprocess.run([sys.executable, "-I", "-S", self.archive, "--state", state,
-                                     *args], cwd=self.directory, capture_output=True)
-            self.assertEqual(result.returncode, expected, result.stderr)
-            if not expected:
-                return json.loads(result.stdout)
-
+        call = self.ledger_call
         doc.write_text("Original context")
         save = ["project-save", "--name", "Inbox", "--context", doc]
         project = call(*save)["project"]
@@ -120,6 +120,42 @@ class PortableArchive(unittest.TestCase):
         self.assertEqual(history["tasks"][2]["paths"], ["src/draft.py"])
         self.assertEqual(history["tasks"][0]["reviews"], [])
         self.assertEqual(call("rule-history", "SAVE", "--name", "Other")["tasks"], [])
+
+    def test_project_inventory_recovers_context_and_work_without_original_files(self):
+        doc = self.directory / "input"
+        call = self.ledger_call
+        doc.write_text("Private context")
+        save = ["project-save", "--name", "Inbox", "--context", doc]
+        original = call(*save)
+        call("project-save", "--name", "Other", "--context", doc)
+        start = ["task-start", "--objective", "Save", "--rules", doc, "--project"]
+        rule = dict(id="SAVE", text="Private rule", tests=["check"], version=1)
+        doc.write_text(json.dumps([rule]))
+        run = call(*start, original["project"])["run"]
+        for stage in ("design", "plan"):
+            call("task-record", run, "--stage", stage, "--file", doc)
+        doc.write_text('[{"id":"save","role":"developer","objective":"Private step"}]')
+        call("task-schedule", run, "--file", doc)
+        claim = call("task-claim", run, "save", "--worker", "inline")
+        doc.write_text("New private context")
+        project = call(*save)["project"]
+        doc.write_text(json.dumps([dict(rule, version=2)]))
+        call(*start, project)
+        doc.unlink()
+        self.assertEqual(len(call("project-list")["projects"]), 3)
+        self.assertEqual(call("project-list", "--name", "Other")["projects"][0]["tasks"], [])
+        listing = call("project-list", "--name", "Inbox")
+        self.assertNotIn("private", json.dumps(listing).lower())
+        self.assertEqual(len(listing["projects"]), 2)
+        current, previous = listing["projects"]
+        self.assertEqual(current["tasks"][0]["superseded_rules"], [])
+        old = previous["tasks"][0]
+        self.assertEqual(old["run"], run)
+        self.assertEqual(old["open_attempts"][0]["attempt"], claim["attempt"])
+        self.assertEqual(old["superseded_rules"], [dict(id="SAVE", version=1, latest=2)])
+        self.assertEqual(call("resume", run)["next"], "reconcile")
+        self.assertEqual(call("project-show", previous["project"]), dict(original, context="Private context"))
+        call("project-show", "unknown", expected=2)
 
     def test_offline_coordination_does_not_depend_on_provider_modules(self):
         minimal = self.directory / "without-workers.pyz"

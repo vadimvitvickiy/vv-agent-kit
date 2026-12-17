@@ -28,6 +28,54 @@ def save_project(db, name, path):
     return dict(schema=1, project=project, name=name, context_sha256=digest)
 
 
+def project_context(db, project):
+    row = db.execute("SELECT * FROM projects WHERE project=?", (project,)).fetchone()
+    if row is None:
+        raise ValueError("unknown project snapshot")
+    digest = hashlib.sha256(row["context"].encode()).hexdigest()
+    return dict(row, schema=1, context_sha256=digest)
+
+
+def projects(db, name=None):
+    """Inventory a consistent ledger snapshot without opening project files or checking Git."""
+    snapshots = {}
+    entries = {}
+    with db:
+        db.execute("BEGIN")
+        for row in db.execute("""SELECT p.project, p.name, t.run, t.objective,
+                CASE WHEN t.plan IS NOT NULL THEN 'plan'
+                     WHEN t.design IS NOT NULL THEN 'design' ELSE 'requirements' END AS document,
+                s.task IS NOT NULL AS scheduled, tr.review, r.status AS recorded_review_status
+                FROM projects p LEFT JOIN tasks t ON t.project=p.project
+                LEFT JOIN schedules s ON s.task=t.run
+                LEFT JOIN task_reviews tr ON tr.task=t.run
+                LEFT JOIN local_reviews r ON r.run=tr.review
+                WHERE ? IS NULL OR p.name=? ORDER BY p.rowid DESC, t.rowid DESC""", (name, name)):
+            project = snapshots.setdefault(row["project"], dict(project=row["project"],
+                                                                name=row["name"], tasks=[]))
+            if row["run"] is None:
+                continue
+            task = dict(run=row["run"], objective=row["objective"], last_document=row["document"],
+                        scheduled=bool(row["scheduled"]), open_attempts=[], superseded_rules=[],
+                        review=row["review"], recorded_review_status=row["recorded_review_status"])
+            entries[row["run"]] = task
+            project["tasks"].append(task)
+        for row in db.execute("""SELECT task, step, attempt, state FROM assignments
+                                 WHERE state IN ('claimed', 'submitted') ORDER BY rowid"""):
+            if row["task"] in entries:
+                entries[row["task"]]["open_attempts"].append(
+                    dict(step=row["step"], attempt=row["attempt"], state=row["state"]))
+        for row in db.execute("""WITH versions AS (
+                SELECT project_name, rule, MAX(version) AS latest FROM rule_bindings
+                WHERE ? IS NULL OR project_name=? GROUP BY project_name, rule)
+                SELECT b.task, b.rule, b.version, v.latest FROM rule_bindings b
+                JOIN versions v USING (project_name, rule) WHERE b.version<v.latest
+                ORDER BY b.rule""", (name, name)):
+            entries[row["task"]]["superseded_rules"].append(
+                dict(id=row["rule"], version=row["version"], latest=row["latest"]))
+    return dict(schema=1, scope="recorded", projects=list(snapshots.values()))
+
+
 def start(db, project, objective, criteria, *, versioned=False):
     if not objective.strip():
         raise ValueError("missing task objective")

@@ -16,6 +16,10 @@ def main():
     project = commands.add_parser("project-save", help="save a local project context snapshot")
     project.add_argument("--name", required=True)
     project.add_argument("--context", type=Path, required=True)
+    projects = commands.add_parser("project-list", help="find saved snapshots and recorded task progress")
+    projects.add_argument("--name", help="only include snapshots of this project name")
+    show = commands.add_parser("project-show", help="recover a saved project context by ID")
+    show.add_argument("project")
     commands.add_parser("task-list", help="find task IDs in this ledger without running checks")
     history = commands.add_parser("rule-history", help="find recorded tasks and evidence for a rule")
     history.add_argument("rule")
@@ -112,6 +116,12 @@ def main():
         with closing(review.connect(args.state)) as db:
             if args.command == "project-save":
                 print(json.dumps(tasks.save_project(db, args.name, args.context)))
+                return 0
+            if args.command == "project-list":
+                print(json.dumps(tasks.projects(db, args.name)))
+                return 0
+            if args.command == "project-show":
+                print(json.dumps(tasks.project_context(db, args.project)))
                 return 0
             if args.command == "task-list":
                 print(json.dumps(tasks.inventory(db)))
