@@ -88,6 +88,15 @@ def connect(path):
         state TEXT NOT NULL, report TEXT, digest TEXT, reason TEXT)""")
     db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS current_assignment
                   ON assignments(task, step) WHERE state!='returned'""")
+    db.execute("""CREATE TABLE IF NOT EXISTS review_attempts (
+        task TEXT NOT NULL, review TEXT PRIMARY KEY, previous TEXT UNIQUE)""")
+    # Older launchers insert the current link directly, ignoring the schedule.
+    db.execute("""CREATE TRIGGER IF NOT EXISTS require_schedule_check
+        BEFORE INSERT ON task_reviews
+        WHEN EXISTS (SELECT 1 FROM schedules WHERE task=NEW.task)
+         AND NOT EXISTS (SELECT 1 FROM review_attempts
+                         WHERE task=NEW.task AND review=NEW.review)
+        BEGIN SELECT RAISE(ABORT, 'schedule requires an updated vvkit launcher'); END""")
     return db
 
 

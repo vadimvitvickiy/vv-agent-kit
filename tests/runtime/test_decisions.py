@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,15 @@ class Decisions(unittest.TestCase):
     def runner(self, mode="normal", exit_code=0, **updates):
         return [sys.executable, "-c", RUNNER, mode, json.dumps(updates), str(exit_code)]
 
+    def planned_task(self):
+        doc = self.repo / ".git" / "criteria.md"
+        doc.write_text("Preserve drafts")
+        project = tasks.save_project(self.db, "Inbox", doc)
+        run = tasks.start(self.db, project["project"], "Save", doc)["run"]
+        for stage in ("design", "plan"):
+            tasks.record(self.db, run, stage, doc)
+        return run, doc
+
     def test_task_follows_linked_evidence_through_restart_and_drift(self):
         doc = self.repo / ".git" / "criteria.md"
         doc.write_text("Preserve drafts")
@@ -80,6 +90,12 @@ class Decisions(unittest.TestCase):
         schedule = doc.with_name("schedule.json")
         schedule.write_text('[{"id":"save","role":"developer","objective":"Save"}]')
         self.cli("task-schedule", run, "--file", schedule)
+        # A pre-schedule launcher writes this link without checking assignments.
+        legacy = sqlite3.connect(self.state)
+        self.addCleanup(legacy.close)
+        with legacy:
+            with self.assertRaisesRegex(sqlite3.IntegrityError, "schedule"):
+                legacy.execute("INSERT INTO task_reviews VALUES (?, ?)", (run, self.run_id))
         self.cli(*args, doc, code=2)
         claim = self.cli("task-claim", run, "save", "--worker", "inline")
         attempt = claim["attempt"]
@@ -105,6 +121,64 @@ class Decisions(unittest.TestCase):
         self.git("add", "source")
         stale = self.cli("coordinate", run, code=1)
         self.assertEqual((stale["status"], stale["next"]), ("stale", "stop"))
+
+    def test_rework_preserves_rejection_and_failed_test_without_reusing_approval(self):
+        run, doc = self.planned_task()
+        start = ["local-start", "--repo", self.repo, "--criteria", doc, "--task", run]
+        first = self.cli(*start, "--staged")
+        retry = ["--rework", first["run"]]
+        self.cli(*start, "--staged", *retry, code=2)
+
+        def decide(review, verdict):
+            report = json.dumps(dict(attempt=review["attempt"], digest=review["digest"],
+                                     reviewed=review["paths"], findings=[]))
+            local.finish(self.db, review["run"], report)
+            local.decide(self.db, review["run"], report, verdict)
+            return report
+
+        old = decide(first, "request-changes")
+        self.cli(*start, "--staged", *retry, code=2)
+        self.source.write_text("revision")
+        self.git("add", "source")
+        stale = self.cli("resume", run, code=1)
+        self.assertEqual(stale["recorded_review_status"], "changes_requested")
+        self.assertEqual(stale["status"], "stale")
+        self.cli(*start, "--staged", "--rework", self.run_id, code=2)
+        second = self.cli(*start, "--staged", *retry)
+        self.cli(*start, "--staged", *retry, code=2)
+        self.cli("local-submit", second["run"], data=old, code=2)
+        decide(second, "approve")
+        failed = local.test(self.db, second["run"], [sys.executable, "-c", "raise SystemExit(1)"])
+        self.assertEqual(failed["status"], "failed")
+        self.source.write_text("after")
+        self.git("add", "source")
+        third = self.cli(*start, "--staged", "--rework", second["run"])
+        resumed = self.cli("resume", run)
+        self.assertEqual(resumed["next"], "review")
+        self.assertEqual(resumed["review"], third)
+        self.assertIsNone(third["verdict"])
+        self.assertIsNone(third["verification"])
+        history = resumed["previous_reviews"]
+        self.assertEqual([r["run"] for r in history], [first["run"], second["run"]])
+        self.assertEqual(history[0]["verdict"], "request-changes")
+        self.assertEqual(history[1]["verification"], failed["verification"])
+        self.assertNotEqual(first["attempt"], third["attempt"])
+
+    def test_preexisting_premature_link_cannot_be_legitimized_by_late_acceptance(self):
+        run, doc = self.planned_task()
+        schedule = doc.with_name("schedule.json")
+        schedule.write_text('[{"id":"save","role":"developer","objective":"Save"}]')
+        self.cli("task-schedule", run, "--file", schedule)
+        claim = self.cli("task-claim", run, "save", "--worker", "inline")
+        submitted = self.cli("task-submit", run, claim["attempt"], "--file", doc,
+                             "--digest", claim["input_sha256"])
+        with self.db:
+            self.db.execute("DROP TRIGGER require_schedule_check")
+            self.db.execute("INSERT INTO task_reviews VALUES (?, ?)", (run, self.run_id))
+        self.cli("resume", run, code=2)
+        self.cli("task-accept", run, claim["attempt"], "--digest", submitted["steps"][0]["digest"],
+                 code=2)
+        self.assertEqual(self.cli("task-brief", run, claim["attempt"])["state"], "submitted")
 
     def test_external_criteria_change_invalidates_verified_snapshot_after_restart(self):
         criteria = self.repo / ".git" / "rule.md"

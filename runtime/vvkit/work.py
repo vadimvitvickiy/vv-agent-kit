@@ -146,9 +146,16 @@ def progress(db, task):
                 guide=guide, decision=decision)
 
 
+def require_open_schedule(db, run):
+    # A legacy ledger may already have linked a review before the last acceptance.
+    if db.execute("SELECT 1 FROM task_reviews WHERE task=?", (run,)).fetchone():
+        raise ValueError("review already linked, cannot change assignments")
+
+
 def claim(db, run, step, worker):
     with db:
         db.execute("BEGIN IMMEDIATE")
+        require_open_schedule(db, run)
         task = progress(db, tasks.status(db, run))
         if step not in task.get("ready", []):
             raise ValueError("step unavailable, resume the task")
@@ -202,6 +209,7 @@ def transition(db, run, attempt, action, path=None, expected=None):
     text, digest = tasks.document(path) if path else (None, None)
     with db:
         db.execute("BEGIN IMMEDIATE")
+        require_open_schedule(db, run)
         current = brief(db, run, attempt)
         state = current["state"]
         if action == "submit" and state == "claimed":

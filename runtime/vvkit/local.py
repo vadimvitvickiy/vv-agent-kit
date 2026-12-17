@@ -89,7 +89,34 @@ def changed_lines(repo, old_blob, new_blob):
     return lines
 
 
-def start(db, repo, base, criteria=None, task_id=None):
+def link_review(db, task_id, run, previous, *, root, base, head, digest, criteria_sha256):
+    task = work.progress(db, tasks.status(db, task_id))
+    if task["next"] not in ("implement", "local-start") or task["criteria_sha256"] != criteria_sha256:
+        raise ValueError("expected a planned task and matching --criteria document")
+    # Use the recorded outcome. Editing the rejected snapshot makes live status stale.
+    current = db.execute("""SELECT r.* FROM task_reviews t JOIN local_reviews r
+        ON t.review=r.run WHERE t.task=?""", (task_id,)).fetchone()
+    if previous is None:
+        if current:
+            raise ValueError("task already assigned, resume it by ID")
+    else:
+        if not current or previous != current["run"]:
+            raise ValueError("expected the current review ID for this task")
+        if current["status"] not in ("changes_requested", "failed", "unverified"):
+            raise ValueError("expected a rejected review or unsuccessful check")
+        if (root != current["repo"] or base != current["base"]
+                or (base is None and head != current["head"])):
+            raise ValueError("rework must retain the original worktree and comparison base")
+        if current["status"] == "changes_requested" and current["digest"] == digest:
+            raise ValueError("expected a changed snapshot after requested changes")
+        db.execute("DELETE FROM task_reviews WHERE task=?", (task_id,))
+    db.execute("INSERT INTO review_attempts VALUES (?, ?, ?)", (task_id, run, previous))
+    db.execute("INSERT INTO task_reviews VALUES (?, ?)", (task_id, run))
+
+
+def start(db, repo, base, criteria=None, task_id=None, rework=None):
+    if rework is not None and task_id is None:
+        raise ValueError("--rework requires --task")
     root = str(Path(repo).resolve())
     if git(root, "rev-parse", "--show-toplevel").removesuffix(b"\n") != os.fsencode(root):
         raise ValueError("--repo must be a worktree root")
@@ -104,12 +131,8 @@ def start(db, repo, base, criteria=None, task_id=None):
     with db:
         if task_id is not None:
             db.execute("BEGIN IMMEDIATE")
-            task = work.progress(db, tasks.status(db, task_id))
-            if task["next"] not in ("implement", "local-start") or task["criteria_sha256"] != criteria_sha256:
-                raise ValueError("expected a planned task and matching --criteria document")
-            if db.execute("SELECT 1 FROM task_reviews WHERE task=?", (task_id,)).fetchone():
-                raise ValueError("task already assigned, resume it by ID")
-            db.execute("INSERT INTO task_reviews VALUES (?, ?)", (task_id, run))
+            link_review(db, task_id, run, rework, root=root, base=base, head=head,
+                        digest=digest, criteria_sha256=criteria_sha256)
         db.execute("""INSERT INTO local_reviews
             (run, repo, base, head, paths, digest, attempt, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')""",
@@ -120,12 +143,31 @@ def start(db, repo, base, criteria=None, task_id=None):
     return status(db, run)
 
 
+def previous_reviews(db, run):
+    history = db.execute("""SELECT r.run, r.attempt, r.digest, r.head, r.status, r.reason,
+        r.receipt, d.verdict, d.command_digest, d.verification FROM review_attempts a
+        JOIN local_reviews r ON a.previous=r.run
+        LEFT JOIN local_decisions d ON d.run=r.run AND d.receipt=r.receipt
+        WHERE a.task=? ORDER BY a.rowid""", (run,))
+    return [
+        dict(row, verification=json.loads(row["verification"]) if row["verification"] else None)
+        for row in history]
+
+
 def development_status(db, run):
-    task = work.progress(db, tasks.status(db, run))
-    link = db.execute("SELECT review FROM task_reviews WHERE task=?", (run,)).fetchone()
-    if link is None:
-        return task
-    evidence = status(db, link["review"])
+    # Read the current pointer and its history from the same ledger revision.
+    with db:
+        db.execute("BEGIN")
+        task = work.progress(db, tasks.status(db, run))
+        link = db.execute("""SELECT t.review, r.status FROM task_reviews t
+            LEFT JOIN local_reviews r ON t.review=r.run WHERE t.task=?""", (run,)).fetchone()
+        if link is None:
+            return task
+        if task["next"] not in ("implement", "local-start"):
+            raise ValueError("review linked before schedule completion, inspect the ledger")
+        task["previous_reviews"] = previous_reviews(db, run)
+        task["recorded_review_status"] = link["status"]
+        evidence = status(db, link["review"])
     if evidence["criteria_sha256"] != task["criteria_sha256"]:
         raise ValueError("review no longer matches task criteria")
     task.update(review=evidence, stage="review", next=evidence["next"], guide="reviewing-code",

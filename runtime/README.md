@@ -51,19 +51,42 @@ kit resume TASK_ID
 
 For staged work use `--staged` in place of `--base BASE_COMMIT`. Supply the
 same criteria bytes and keep that file available for subsequent checks.
-One task links to one review. Repeated starts are rejected. After interruption
+One task has one current review. Repeated starts are rejected. After interruption
 use `coordinate TASK_ID` and follow the current `next` action. Use `review.run`
 for the local review commands below. Resume with a runtime that supports
 `local-start --task`. Older launchers cannot see the link.
 
 Only the linked review's live evidence can yield `verified` and `complete`.
-A changed snapshot stops the task. Rework currently requires a new task.
+A changed snapshot makes that evidence stale.
 Review decisions and test execution still require separate authorization.
+
+## Rework a rejected change
+
+Resume the task to recover `review.run` and `recorded_review_status`.
+After `changes_requested`, address the findings before starting a fresh
+review. The new Git snapshot must differ. A `failed` or `unverified` check
+also permits a new review, including when only the report or runner needed
+repair. Use the recorded outcome for this decision because editing the
+snapshot makes the live review stale.
+
+```sh
+kit local-start --task TASK_ID --rework CURRENT_REVIEW_ID \
+  --repo /path/to/project --base ORIGINAL_BASE_COMMIT --criteria criteria.md
+kit resume TASK_ID
+```
+
+Keep the original worktree, comparison base and criteria bytes. For a staged
+review, use `--staged` again and keep HEAD unchanged. A new review requires
+its own report, decision and test evidence. The task retains earlier receipts
+and outcomes in `previous_reviews`. Keep the original reports separately.
+If the start reply is lost, resume the task. Reusing the replaced ID fails.
 
 ## Schedule assignments
 
-Use the same assignment-aware runtime on all hosts. Older launchers can miss
-the schedule and allow premature review. Keep one writer per worktree across
+Open existing ledgers with this runtime before continuing on another host.
+This installs a SQLite guard that rejects older launchers' attempts to link
+reviews to scheduled tasks. Old launchers can still display incomplete
+progress. Use the current launcher on all hosts. Keep one writer per worktree across
 tasks. The ledger serializes assignments within one task only.
 
 At `next=implement`, supply a nonempty JSON array in `schedule.json`.
