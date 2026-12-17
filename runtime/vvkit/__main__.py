@@ -5,7 +5,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from . import briefs, host, local, profiles, review, scope, tasks, work
+from . import briefs, host, local, profiles, review, rules, scope, tasks, work
 
 
 def main():
@@ -17,6 +17,9 @@ def main():
     project.add_argument("--name", required=True)
     project.add_argument("--context", type=Path, required=True)
     commands.add_parser("task-list", help="find task IDs in this ledger without running checks")
+    history = commands.add_parser("rule-history", help="find recorded tasks and evidence for a rule")
+    history.add_argument("rule")
+    history.add_argument("--name", required=True, help="project name across context snapshots")
     task = commands.add_parser("task-start", help="capture requirements against a project snapshot")
     task.add_argument("--project", required=True)
     task.add_argument("--objective", required=True)
@@ -108,6 +111,9 @@ def main():
                 return 0
             if args.command == "task-list":
                 print(json.dumps(tasks.inventory(db)))
+                return 0
+            if args.command == "rule-history":
+                print(json.dumps(rules.history(db, args.name, args.rule)))
                 return 0
             if args.command == "task-start":
                 result = tasks.start(db, args.project, args.objective, args.criteria or args.rules,

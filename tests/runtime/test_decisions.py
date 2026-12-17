@@ -282,6 +282,13 @@ class Decisions(unittest.TestCase):
         self.assertEqual(past["passed"], 1)
         doc.write_text("changed")
         self.assertEqual(self.cli("resume", run, code=1)["status"], "stale")
+        history = self.cli("rule-history", "SAVE", "--name", "Inbox")
+        self.assertEqual(history["scope"], "recorded")
+        attempts = history["tasks"][0]["reviews"]
+        self.assertEqual([a["recorded_status"] for a in attempts], ["unverified", "verified"])
+        self.assertEqual(attempts[0]["evidence"]["missing"], [required])
+        self.assertEqual(attempts[1]["evidence"]["passed"], [required])
+        self.assertEqual(attempts[1]["run"], rid)
 
     def test_absent_invalid_and_failing_evidence_cannot_complete(self):
         for kwargs, expected in [({"mode":"missing"}, "unverified"), ({"started":0}, "unverified"),

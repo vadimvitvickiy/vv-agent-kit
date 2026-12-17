@@ -109,6 +109,11 @@ class PortableArchive(unittest.TestCase):
         call(*start, project, expected=2)
         self.assertEqual(call("resume", original["run"]), original)
         self.assertEqual(len(call("task-list")["tasks"]), 2)
+        history = call("rule-history", "SAVE", "--name", "Inbox")
+        self.assertEqual([entry["version"] for entry in history["tasks"]], [2, 1])
+        self.assertEqual(history["tasks"][1]["run"], original["run"])
+        self.assertEqual(history["tasks"][0]["reviews"], [])
+        self.assertEqual(call("rule-history", "SAVE", "--name", "Other")["tasks"], [])
 
     def test_offline_coordination_does_not_depend_on_provider_modules(self):
         minimal = self.directory / "without-workers.pyz"

@@ -64,3 +64,33 @@ def coverage(links, passed):
     return [dict(id=r["id"], version=r["version"],
                  passed=[test for test in r["tests"] if test in passed],
                  missing=[test for test in r["tests"] if test not in passed]) for r in links]
+
+
+def history(db, name, key):
+    """Report stored outcomes only. Checking live state requires resuming a selected task."""
+    rows = db.execute("""WITH attempts AS (
+            SELECT task, review FROM task_reviews
+            UNION ALL
+            SELECT task, previous FROM review_attempts WHERE previous IS NOT NULL)
+        SELECT b.task, b.version, t.project, t.criteria, t.objective,
+               r.run, r.attempt, r.head, r.status, r.reason, d.verdict, d.verification
+        FROM rule_bindings b JOIN tasks t ON t.run=b.task
+        LEFT JOIN attempts a ON a.task=b.task
+        LEFT JOIN local_reviews r ON r.run=a.review
+        LEFT JOIN local_decisions d ON d.run=r.run AND d.receipt=r.receipt
+        WHERE b.project_name=? AND b.rule=?
+        ORDER BY b.version DESC, t.rowid DESC, r.rowid""", (name, key))
+    tasks = []
+    for row in rows:
+        if not tasks or tasks[-1]["run"] != row["task"]:
+            rule = next(item for item in parse(row["criteria"]) if item["id"] == key)
+            tasks.append(dict(run=row["task"], project=row["project"], objective=row["objective"],
+                              version=row["version"], text=rule["text"], tests=rule["tests"], reviews=[]))
+        if row["run"]:
+            verification = json.loads(row["verification"]) if row["verification"] else {}
+            evidence = next((item for item in verification.get("rules", [])
+                             if item["id"] == key and item["version"] == row["version"]), None)
+            tasks[-1]["reviews"].append(dict(run=row["run"], attempt=row["attempt"], head=row["head"],
+                                             recorded_status=row["status"], reason=row["reason"],
+                                             verdict=row["verdict"], evidence=evidence))
+    return dict(schema=1, scope="recorded", name=name, rule=key, tasks=tasks)

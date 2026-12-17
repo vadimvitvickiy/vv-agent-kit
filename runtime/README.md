@@ -107,6 +107,20 @@ must match the passing count. Missing or invalid evidence yields
 `unverified`. Inspect `review.verification.rules` on task resume for passed
 and missing links, then use the rework flow if necessary.
 
+Find all recorded versions of a rule by project name, even if you lost
+the original task ID.
+
+```sh
+kit rule-history DRAFT-1 --name inbox
+kit resume TASK_ID
+```
+
+History lists the newest versions first. Within each task, review attempts
+appear in execution order. Each entry shows the linked tests and the
+recorded evidence for that rule. A null evidence field means the attempt
+has no named result for it. History reads only the ledger. A recorded pass
+can be stale today, so resume the selected task before relying on it.
+
 ## Rework a rejected change
 
 Resume the task to recover `review.run` and `recorded_review_status`.
