@@ -34,7 +34,73 @@ For hosts without a checkout, [build a single Python archive](runtime/README.md#
 Any authorized local coordinator can continue with the same state database
 and run ID. The host chooses how to perform each role. The [runtime guide](runtime/README.md)
 explains structured guidance, report submission and independent checks.
-Real Git reviews stay local. Model adapters currently handle synthetic examples only.
+Local Git review keeps the diff on the host. The [Parcel trial](examples/parcel/README.md)
+also supports a bounded edit in a disposable clone. With authorization, DeepSeek
+receives a fixed problem description and proposes an expression. The host applies
+the edit and runs the checks locally.
+
+## What vvkit verifies
+
+Start with the behavior a reviewer should be able to observe. For example,
+Parcel charges for each started weight block. A test at the exact boundary
+can pass even if the next gram is free. Check both cases before accepting
+the rounding rule.
+
+```mermaid
+flowchart LR
+    P[Assess and plan] --> E[Edit] --> R[Review Git snapshot]
+    R -->|Approved| T[Run checks]
+    R -->|Changes requested| E
+    T -->|Failed or missing evidence| W[Rework] --> R
+    T -->|Evidence matches| V[Verified for this snapshot]
+```
+
+The host drives this [task loop](runtime/README.md#resume-a-development-task).
+A role describes a responsibility. The host chooses who performs it and which
+tools they may use. [Solo](runtime/README.md#solo-walkthrough) uses one model
+and self-review. Collaborative mode allows selected handoffs. Orchestrated mode
+requires a dependency schedule. A scheduled reviewer can still share the
+author's assumptions. If independent review is required, obtain it separately.
+
+### How this differs from GRACE
+
+The point of comparison is Ivanov's [public GRACE 7 description](https://vk.ru/@turboplanner-grace-7).
+The table shows where vvkit puts each responsibility. Community projects such as
+[Vector Grace](https://github.com/Osmosy/vector-grace) interpret GRACE separately.
+[CHORUS](https://github.com/ai-forever/CHORUS) addresses model coordination.
+Neither establishes how Ivanov's private implementation behaves.
+
+| GRACE concern | What vvkit checks and what the project owns |
+|-|-|
+| Requirements and expected evidence | Projects can link [versioned rules](runtime/README.md#require-named-tests-for-versioned-rules) to named tests. Missing passing IDs leave the result unverified. Reviewers check the assertions. |
+| Module contracts | [Architecture assessment](runtime/README.md#assess-architecture-and-observability) records boundaries and risks. Projects enforce interfaces through their own tests and tooling. |
+| Runtime logs | A [task trace](runtime/README.md#trace-a-development-task) records workflow events. Application behavior needs separate instrumentation. |
+| Semantic review | The host evaluates findings against intent and records a decision. A well-formed report alone cannot establish correctness. |
+| Drift | Resume checks the saved snapshot and bound criteria. [Path matches](runtime/README.md#find-linked-rules-from-a-diff) suggest rules to inspect. Unlinked behavior changes can escape detection. |
+
+### Moving from the pre-framework workflow
+
+The [earlier skills](https://github.com/vadimvitvickiy/vv-agent-kit/tree/1facbff/skills)
+already supported delegation. The runtime adds resumable evidence and
+[review history](runtime/README.md#rework-a-rejected-change). Two defaults matter
+when upgrading.
+
+- The earlier review skill requested review after substantial work and before
+  every default-branch merge. The current skill leaves that choice to the host
+  and project. Put mandatory review requirements in project instructions and
+  enforce them in the merge process.
+- The opt-in test reminder now requires a passing receipt. A fresh build log,
+  failed run, empty run or run started before the edit used to silence it.
+  Older runners that write only logs trigger reminders even after successful
+  tests. See the [receipt format](#what-you-get). The updated Swift template
+  also rejects a result bundle in which every test was skipped.
+
+There is no matched vvkit benchmark showing a general advantage for multiple
+agents. To evaluate delegation, repeat the same tasks in Solo and with separate
+workers. Run the earlier workflow with the same worker counts to isolate the
+framework's effect. Hold starting revisions, model, tools and total budget
+fixed. Compare independent checks, regressions, rework, elapsed time and total
+tokens across all workers, grouped by task type.
 
 ## Install in Codex
 
@@ -291,7 +357,7 @@ path hashed from the checkout's location, so they are generated per clone and ne
 
 ```bash
 ./scripts/validate.sh                  # exit 0 required
-./scripts/validate.sh tests/fixtures   # must exit 1 with nine violations
+./scripts/validate.sh tests/fixtures   # must exit 1 with ten violations
 claude plugin validate .               # exit 0 required
 ```
 
