@@ -4,8 +4,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from runtime.vvkit import review, tasks
+from runtime.vvkit import review, tasks, work
 
 
 class Work(unittest.TestCase):
@@ -17,6 +18,7 @@ class Work(unittest.TestCase):
         self.doc.write_text("Preserve drafts")
         self.state = self.root / "db"
         db = review.connect(self.state)
+        self.db = db
         self.addCleanup(db.close)
         project = tasks.save_project(db, "Inbox", self.doc)
         self.run_id = tasks.start(db, project["project"], "Save", self.doc)["run"]
@@ -78,6 +80,40 @@ class Work(unittest.TestCase):
         self.schedule(self.steps)
         self.schedule([first], error=True)
         self.assertEqual(self.cli("resume")["ready"], ["store"])
+
+    def test_role_map_pins_settings_and_rejects_ambiguous_routes(self):
+        roles = self.root / "roles.json"
+        args = ("task-schedule", "--file", self.doc, "--roles", roles)
+        config = dict(developer=dict(profile="local", guidance="structured",
+                                     guide="verifying-changes"),
+                      integrator=dict(profile="codex"))
+        roles.write_text(json.dumps(config))
+        self.doc.write_text(json.dumps(self.steps))
+        self.cli(*args, error=True)
+        self.doc.write_text(json.dumps([self.steps[0], dict(id="ui", role="integrator",
+                                                           objective="Connect editor")]))
+        for bad in ({"developer": config["developer"]},
+                    dict(config, developer=dict(profile="local", guide="unknown")),
+                    dict(config, developer=dict(profile="local", command="run"))):
+            roles.write_text(json.dumps(bad))
+            self.cli(*args, error=True)
+        roles.write_text(json.dumps(config))
+        scheduled = self.cli(*args)
+        self.assertEqual(scheduled["steps"][1]["requested"]["runtime"], "codex")
+        config["developer"]["profile"] = "codex"
+        roles.write_text(json.dumps(config))
+        self.cli(*args, error=True)
+        roles.unlink()
+        brief = self.cli("task-claim", "store", "--worker", "inline")
+        self.assertEqual(brief["profile"], "local")
+        self.assertEqual(brief["guidance"], "structured")
+        self.assertEqual(brief["guide"], "verifying-changes")
+        document = self.cli("task-guide", brief["attempt"])
+        self.assertEqual(document["sha256"], brief["guide_sha256"])
+        self.assertEqual(document["name"], brief["guide"])
+        with patch("runtime.vvkit.guides.read", return_value={"sha256": "changed"}):
+            with self.assertRaisesRegex(ValueError, "guide changed"):
+                work.guide(self.db, self.run_id, brief["attempt"])
 
     def test_return_preserves_history_and_late_reply_cannot_replace_new_work(self):
         self.schedule(self.steps)

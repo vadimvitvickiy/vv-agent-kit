@@ -25,13 +25,15 @@ def main():
     record.add_argument("run")
     record.add_argument("--stage", choices=("design", "plan"), required=True)
     record.add_argument("--file", type=Path, required=True)
-    for name in ("schedule", "claim", "brief", "submit", "accept", "return"):
+    for name in ("schedule", "claim", "brief", "guide", "submit", "accept", "return"):
         assignment = commands.add_parser("task-" + name)
         assignment.add_argument("run")
-        if name == "claim":
+        if name == "schedule":
+            assignment.add_argument("--roles", type=Path, help="bind local profiles and guidance by role")
+        elif name == "claim":
             assignment.add_argument("step")
             assignment.add_argument("--worker", required=True)
-        elif name != "schedule":
+        else:
             assignment.add_argument("attempt")
         if name in ("submit", "accept", "return"):
             assignment.add_argument("--digest", required=name != "return")
@@ -110,11 +112,13 @@ def main():
                 result = work.claim(db, args.run, args.step, args.worker)
             elif args.command == "task-brief":
                 result = work.brief(db, args.run, args.attempt)
+            elif args.command == "task-guide":
+                result = work.guide(db, args.run, args.attempt)
             elif args.command.startswith("task-"):
                 if args.command == "task-record":
                     tasks.record(db, args.run, args.stage, args.file)
                 elif args.command == "task-schedule":
-                    work.schedule(db, args.run, args.file, routes)
+                    work.schedule(db, args.run, args.file, routes, args.roles)
                 else:
                     work.transition(db, args.run, args.attempt, args.command[5:],
                                     getattr(args, "file", None), getattr(args, "digest", None))

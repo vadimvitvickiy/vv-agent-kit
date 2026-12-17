@@ -85,8 +85,29 @@ step overrides it. The request cannot establish the effective model or
 authorize a destination. Keep the brief local. If an authorized host cannot
 honor the request, stop and report the mismatch. No adapter receives the task.
 
+To keep the same plan across hosts, omit both `profile` and `guidance`
+from every step and pass `--roles roles.json` to `task-schedule`. For
+example, remove `"guidance":"guided"` from the editor step above and use
+this separate file.
+
+```json
+{
+  "developer": {"profile":"local","guide":"verifying-changes"},
+  "integrator": {"profile":"local","guidance":"guided","guide":"reflecting-on-changes"}
+}
+```
+
+Each role needs an explicit profile. Select a named profile for a specific
+runtime and provider/model. A role's optional guidance overrides its profile
+default. Read the selected portable guide on demand with
+`kit task-guide TASK_ID ATTEMPT`. It checks the main guide's digest and
+rejects changed text. Use the original launcher for its references. The brief
+retains the selection when the configuration files are unavailable.
+
 ```sh
 kit task-schedule TASK_ID --file schedule.json
+# With separate settings, use this schedule command instead
+# kit task-schedule TASK_ID --file schedule.json --roles roles.json
 kit task-claim TASK_ID store --worker inline
 # Keep the attempt and input_sha256 from the claim. Perform the work once.
 kit task-submit TASK_ID ATTEMPT --digest INPUT_SHA256 --file report.md

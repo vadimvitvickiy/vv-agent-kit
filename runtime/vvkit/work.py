@@ -5,7 +5,7 @@ import json
 import re
 import uuid
 
-from . import profiles, tasks
+from . import guides, profiles, tasks
 
 
 def label(value):
@@ -14,11 +14,47 @@ def label(value):
     return value
 
 
-def parse(path, routes):
+def read_json(path):
     try:
-        steps = json.loads(tasks.document(path)[0], object_pairs_hook=profiles.unique)
+        return json.loads(tasks.document(path)[0], object_pairs_hook=profiles.unique)
     except RecursionError as exc:
-        raise ValueError("schedule too deep") from exc
+        raise ValueError("assignment configuration too deep") from exc
+
+
+def settings(config, routes):
+    profile = label(config.get("profile"))
+    if profile == "local" and profile in routes:
+        raise ValueError("use a distinct profile name for a configured route")
+    route = {} if profile == "local" else profiles.resolve(routes, profile)
+    if route.get("runtime") == "fixture":
+        raise ValueError("fixture profiles cannot implement development tasks")
+    guidance = config.get("guidance", route.get("guidance", "native"))
+    if guidance not in profiles.GUIDANCE:
+        raise ValueError("unknown guidance level")
+    result = dict(profile=profile, guidance=guidance)
+    if route:
+        result["requested"] = dict(runtime=route["runtime"], model=route["model"])
+    if "guide" in config:
+        name = label(config["guide"])
+        result.update(guide=name, guide_sha256=guides.read(name)["sha256"])
+    return result
+
+
+def role_map(path, routes):
+    roles = read_json(path)
+    if not isinstance(roles, dict) or not roles:
+        raise ValueError("expected an object mapping roles to local settings")
+    result = {}
+    for role, config in roles.items():
+        if not isinstance(config, dict) or config.keys() - {"profile", "guidance", "guide"}:
+            raise ValueError("unexpected role settings")
+        result[label(role)] = settings(config, routes)
+    return result
+
+
+def parse(path, routes, roles_path):
+    roles = role_map(roles_path, routes) if roles_path else None
+    steps = read_json(path)
     if not isinstance(steps, list) or not steps:
         raise ValueError("expected a nonempty array of assignments")
     graph = {}
@@ -27,21 +63,18 @@ def parse(path, routes):
                                                        "guidance", "after"}):
             raise ValueError("unexpected assignment fields")
         key = label(step.get("id"))
-        label(step.get("role"))
-        profile = label(step.setdefault("profile", "local"))
-        if profile == "local" and profile in routes:
-            raise ValueError("use a distinct profile name for a configured route")
-        route = {} if profile == "local" else profiles.resolve(routes, profile)
-        if route.get("runtime") == "fixture":
-            raise ValueError("fixture profiles cannot implement development tasks")
-        if route:
-            step["requested"] = dict(runtime=route["runtime"], model=route["model"])
-        step.setdefault("guidance", route.get("guidance", "native"))
+        role = label(step.get("role"))
+        if roles is None:
+            step.setdefault("profile", "local")
+            step.update(settings(step, routes))
+        else:
+            if role not in roles or "profile" in step or "guidance" in step:
+                raise ValueError("configure every role only in --roles")
+            step.update(roles[role])
         after = step.setdefault("after", [])
         if (key in graph or not isinstance(step.get("objective"), str)
                 or not step["objective"].strip() or not isinstance(after, list)
-                or len({label(item) for item in after}) != len(after)
-                or step["guidance"] not in profiles.GUIDANCE):
+                or len({label(item) for item in after}) != len(after)):
             raise ValueError("invalid or duplicate assignment")
         graph[key] = after
     if any(dep not in graph for after in graph.values() for dep in after):
@@ -53,8 +86,8 @@ def parse(path, routes):
     return steps
 
 
-def schedule(db, run, path, routes):
-    steps = parse(path, routes)
+def schedule(db, run, path, routes, roles_path=None):
+    steps = parse(path, routes, roles_path)
     with db:
         db.execute("BEGIN IMMEDIATE")
         task = tasks.status(db, run)
@@ -153,6 +186,16 @@ def brief(db, run, attempt):
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     return dict(payload, input_sha256=digest, state=row["state"], report=row["report"],
                 digest=row["digest"], reason=row["reason"])
+
+
+def guide(db, run, attempt):
+    assignment = brief(db, run, attempt)
+    if "guide" not in assignment:
+        raise ValueError("no portable guide selected for this assignment")
+    document = guides.read(assignment["guide"])
+    if document["sha256"] != assignment["guide_sha256"]:
+        raise ValueError("guide changed, use the launcher that scheduled this assignment")
+    return document
 
 
 def transition(db, run, attempt, action, path=None, expected=None):
