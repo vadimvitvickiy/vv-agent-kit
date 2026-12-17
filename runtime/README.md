@@ -73,6 +73,21 @@ Exporting a copy leaves the review bound to the original path. If that path
 is missing, establish which requirements are authoritative before restoring
 anything. Never replace changed requirements to revive an old verdict.
 
+If a verified task's criteria moved and the original path is absent, confirm
+that the same requirements still apply. Start a fresh review with the current
+review ID from `resume` and the trusted copy at its new location.
+
+```sh
+kit local-start --task TASK_ID --revalidate CURRENT_REVIEW_ID \
+  --repo /path/to/project --base ORIGINAL_BASE_COMMIT --criteria /private/path/recovered.json
+```
+
+For staged work use `--staged` again. The Git snapshot and criteria bytes
+must match exactly. An occupied original path, including a dangling symlink,
+blocks relocation. The old receipt remains in `previous_reviews`. The new
+attempt needs a fresh report, approval and test run. If interrupted, resume
+by task ID before taking another action.
+
 The host owns the work. The runtime records supplied documents and reports
 the last recorded stage and next action. At `next=implement` the host can
 implement the plan directly or [schedule assignments](#schedule-assignments).

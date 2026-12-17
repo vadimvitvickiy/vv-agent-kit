@@ -89,7 +89,20 @@ def changed_lines(repo, old_blob, new_blob):
     return lines
 
 
-def link_review(db, task_id, run, previous, *, root, base, head, digest, criteria_sha256):
+def check_relocation(db, current, digest):
+    if current["status"] != "verified" or current["digest"] != digest:
+        raise ValueError("expected the original verified snapshot")
+    original = db.execute("SELECT path FROM local_criteria WHERE run=?", (current["run"],)).fetchone()
+    if original is None:
+        raise ValueError("missing criteria binding")
+    try:
+        Path(original["path"]).lstat()
+    except FileNotFoundError:
+        return
+    raise ValueError("original criteria path is still occupied")
+
+
+def link_review(db, task_id, run, previous, *, relocating, root, base, head, digest, criteria_sha256):
     task = work.progress(db, tasks.status(db, task_id))
     if task["next"] not in ("implement", "local-start") or task["criteria_sha256"] != criteria_sha256:
         raise ValueError("expected a planned task and matching --criteria document")
@@ -102,7 +115,9 @@ def link_review(db, task_id, run, previous, *, root, base, head, digest, criteri
     else:
         if not current or previous != current["run"]:
             raise ValueError("expected the current review ID for this task")
-        if current["status"] not in ("changes_requested", "failed", "unverified"):
+        if relocating:
+            check_relocation(db, current, digest)
+        elif current["status"] not in ("changes_requested", "failed", "unverified"):
             raise ValueError("expected a rejected review or unsuccessful check")
         if (root != current["repo"] or base != current["base"]
                 or (base is None and head != current["head"])):
@@ -114,9 +129,12 @@ def link_review(db, task_id, run, previous, *, root, base, head, digest, criteri
     db.execute("INSERT INTO task_reviews VALUES (?, ?)", (task_id, run))
 
 
-def start(db, repo, base, criteria=None, task_id=None, rework=None):
-    if rework is not None and task_id is None:
-        raise ValueError("--rework requires --task")
+def start(db, repo, base, criteria=None, task_id=None, rework=None, *, revalidate=None):
+    if rework is not None and revalidate is not None:
+        raise ValueError("choose either --rework or --revalidate")
+    previous = revalidate if revalidate is not None else rework
+    if previous is not None and task_id is None:
+        raise ValueError("replacing a review requires --task")
     root = str(Path(repo).resolve())
     if git(root, "rev-parse", "--show-toplevel").removesuffix(b"\n") != os.fsencode(root):
         raise ValueError("--repo must be a worktree root")
@@ -131,7 +149,8 @@ def start(db, repo, base, criteria=None, task_id=None, rework=None):
     with db:
         if task_id is not None:
             db.execute("BEGIN IMMEDIATE")
-            link_review(db, task_id, run, rework, root=root, base=base, head=head,
+            link_review(db, task_id, run, previous, relocating=revalidate is not None,
+                        root=root, base=base, head=head,
                         digest=digest, criteria_sha256=criteria_sha256)
         db.execute("""INSERT INTO local_reviews
             (run, repo, base, head, paths, digest, attempt, status)

@@ -122,6 +122,51 @@ class Decisions(unittest.TestCase):
         stale = self.cli("coordinate", run, code=1)
         self.assertEqual((stale["status"], stale["next"]), ("stale", "stop"))
 
+    def test_moved_criteria_require_fresh_review(self):
+        run, doc = self.planned_task()
+        start = ["local-start", "--repo", self.repo, "--staged", "--task", run, "--criteria"]
+        first = self.cli(*start, doc)
+
+        def verify(review):
+            report = json.dumps(dict(attempt=review["attempt"], digest=review["digest"],
+                                     reviewed=review["paths"], findings=[]))
+            local.finish(self.db, review["run"], report)
+            local.decide(self.db, review["run"], report, "approve")
+            local.test(self.db, review["run"], self.runner())
+            self.assertEqual(self.cli("resume", run)["next"], "complete")
+            return report
+
+        moved = doc.with_name("moved.md")
+        retry = [*start, moved, "--revalidate", first["run"]]
+        doc.rename(moved)
+        self.cli(*retry, code=2)
+        moved.rename(doc)
+        old_report = verify(first)
+        doc.rename(moved)
+        doc.write_text("changed requirements")
+        self.cli(*retry, code=2)
+        doc.unlink()
+        doc.symlink_to("missing")
+        self.cli(*retry, code=2)
+        doc.unlink()
+        self.cli(*start, self.source, "--revalidate", first["run"], code=2)
+        self.source.write_text("different")
+        self.git("add", "source")
+        self.cli(*retry, code=2)
+        self.source.write_text("after")
+        self.git("add", "source")
+        self.assertEqual(self.cli("resume", run, code=1)["status"], "stale")
+        fresh = self.cli(*retry)
+        self.cli(*retry, code=2)
+        self.cli("local-submit", fresh["run"], data=old_report, code=2)
+        resumed = self.cli("resume", run)
+        self.assertEqual(resumed["next"], "review")
+        self.assertIsNone(resumed["review"]["verification"])
+        self.assertEqual(resumed["previous_reviews"][0]["verification"]["passed"], 2)
+        verify(fresh)
+        moved.unlink()
+        self.assertEqual(self.cli("resume", run, code=1)["status"], "stale")
+
     def test_rework_preserves_rejection_and_failed_test_without_reusing_approval(self):
         run, doc = self.planned_task()
         start = ["local-start", "--repo", self.repo, "--criteria", doc, "--task", run]
@@ -307,6 +352,12 @@ class Decisions(unittest.TestCase):
         self.assertEqual(task["review"], rid)
         self.assertEqual(task["recorded_review_status"], "verified")
         self.assertEqual(listing["scope"], "recorded")
+        doc.unlink()
+        fresh = self.cli("local-start", "--repo", self.repo, "--staged", "--task", run,
+                         "--criteria", recovered, "--revalidate", rid)
+        self.assertEqual(fresh["rules"][0]["tests"], [required])
+        self.assertEqual(fresh["next"], "review")
+        self.assertIsNone(fresh["verdict"])
 
     def test_absent_invalid_and_failing_evidence_cannot_complete(self):
         for kwargs, expected in [({"mode":"missing"}, "unverified"), ({"started":0}, "unverified"),
