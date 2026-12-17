@@ -20,6 +20,10 @@ def main():
     history = commands.add_parser("rule-history", help="find recorded tasks and evidence for a rule")
     history.add_argument("rule")
     history.add_argument("--name", required=True, help="project name across context snapshots")
+    impact = commands.add_parser("rule-impact", help="find candidate rules for a local diff")
+    impact.add_argument("--name", required=True, help="project name across context snapshots")
+    impact.add_argument("--base", required=True)
+    impact.add_argument("--repo", default=".")
     task = commands.add_parser("task-start", help="capture requirements against a project snapshot")
     task.add_argument("--project", required=True)
     task.add_argument("--objective", required=True)
@@ -114,6 +118,9 @@ def main():
                 return 0
             if args.command == "rule-history":
                 print(json.dumps(rules.history(db, args.name, args.rule)))
+                return 0
+            if args.command == "rule-impact":
+                print(json.dumps(rules.impact(db, args.name, scope.inventory(args.repo, args.base))))
                 return 0
             if args.command == "task-start":
                 result = tasks.start(db, args.project, args.objective, args.criteria or args.rules,

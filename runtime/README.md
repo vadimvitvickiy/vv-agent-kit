@@ -131,6 +131,30 @@ recorded evidence for that rule. A null evidence field means the attempt
 has no named result for it. History reads only the ledger. A recorded pass
 can be stale today, so resume the selected task before relying on it.
 
+### Find linked rules from a diff
+
+When starting from a change, compare its paths to the project's recorded
+implementation links.
+
+```sh
+kit rule-impact --name inbox --repo /path/to/project --base BASE_COMMIT
+```
+
+The `scope` field keeps committed, staged, unstaged and untracked paths
+separate. For each rule the latest task that mentions it supplies the
+most recently registered mapping. The ledger can include unfinished
+tasks. Confirm the project and revision before relying on any link.
+
+- `candidates` lists matching rule IDs, versions, task IDs and test names.
+- `historical` shows the last older link for each matching rule and path
+  absent from that rule's latest mapping. Check these when files move.
+- `unmatched_paths` lists changes without a current link, including changes
+  with only historical matches. `rules_without_paths` names rules with no
+  implementation links in their latest task.
+
+The command runs no tests. Review the full scope and check indirect callers
+and unlinked behavior before selecting a suite.
+
 ## Rework a rejected change
 
 Resume the task to recover `review.run` and `recorded_review_status`.

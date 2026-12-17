@@ -82,6 +82,40 @@ def coverage(links, passed):
                  missing=[test for test in r["tests"] if test not in passed]) for r in links]
 
 
+def impact(db, name, scope):
+    """Find exact path links without turning the inventory into a test selection policy."""
+    changed = {path for layer in ("committed", "staged", "unstaged", "untracked")
+               for path in scope[layer]}
+    rows = db.execute("""SELECT t.run, t.criteria FROM tasks t
+        JOIN (SELECT DISTINCT task FROM rule_bindings WHERE project_name=?) b ON b.task=t.run
+        ORDER BY t.rowid DESC""", (name,))
+    candidates, historical, unlinked = [], [], []
+    unmatched = changed.copy()
+    seen = {}
+    for row in rows:
+        for rule in links(row["criteria"]):
+            key = rule["id"]
+            paths = rule.get("paths", [])
+            latest = key not in seen
+            # A path can move without a version bump. Keep the newest occurrence
+            # of each rule/path pair and separate links absent from the latest task.
+            previous = seen.setdefault(key, set())
+            matches = sorted(changed.intersection(paths) - previous)
+            previous.update(matches)
+            if latest and not paths:
+                unlinked.append(key)
+            if not matches:
+                continue
+            entry = dict(id=key, version=rule["version"], run=row["run"], paths=matches)
+            if latest:
+                candidates.append(dict(entry, tests=rule["tests"]))
+                unmatched.difference_update(matches)
+            else:
+                historical.append(entry)
+    return dict(schema=1, name=name, scope=scope, candidates=candidates, historical=historical,
+                unmatched_paths=sorted(unmatched), rules_without_paths=sorted(unlinked))
+
+
 def history(db, name, key):
     """Report stored outcomes only. Checking live state requires resuming a selected task."""
     rows = db.execute("""WITH attempts AS (

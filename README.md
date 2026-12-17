@@ -13,6 +13,10 @@ From this checkout with Python 3.9+, use `python3 -m runtime.vvkit guide` to
 list the portable workflows. Read one with `python3 -m runtime.vvkit guide
 planning-changes`. Each guide lists its optional references.
 
+For projects with [versioned acceptance rules](runtime/README.md#require-named-tests-for-versioned-rules),
+use [`rule-impact`](runtime/README.md#find-linked-rules-from-a-diff) to find
+candidate checks for a diff and `rule-history` to recover earlier attempts.
+
 With Git, start a review of staged changes
 and use the returned run ID in place of RUN.
 
