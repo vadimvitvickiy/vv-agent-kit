@@ -96,7 +96,7 @@ Do not create a parallel knowledge store. For minimal setup go to step 9.
 Use only selected entries. Reuse existing locations instead of duplicating them.
 
 ```
-.claude/settings.json          from templates/settings.json, plus the stack plugins from step 4
+.claude/settings.json          only explicitly selected plugin entries or project variables; never seed permissions
 .claude/rules/                 from the selected packs' rules/
 .claude/context/               architecture.md (from templates/context/), decisions.md
 .claude/context/specs/         empty

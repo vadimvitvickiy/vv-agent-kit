@@ -1,4 +1,4 @@
-# Subagent reference
+# Claude Code adapter: subagent reference
 
 Mechanics for configuring subagents. The decision of *whether* to delegate lives in `SKILL.md`.
 
@@ -6,7 +6,6 @@ Mechanics for configuring subagents. The decision of *whether* to delegate lives
 
 - [Defining a project subagent](#defining-a-project-subagent)
 - [Frontmatter fields](#frontmatter-fields)
-- [Model selection](#model-selection)
 - [What a subagent receives](#what-a-subagent-receives)
 - [Isolation via worktree](#isolation-via-worktree)
 - [Persistent memory](#persistent-memory)
@@ -23,7 +22,6 @@ Store in `.claude/agents/<name>.md` and commit it. Loaded automatically at sessi
 name: api-reviewer
 description: Reviews changed public API surface for contract breaks. Use after modifying exported declarations.
 tools: Read, Grep, Glob, Bash
-model: sonnet
 color: blue
 ---
 
@@ -46,7 +44,6 @@ plugin `agents/`.
 | `description` | free text | **Required.** Drives auto-delegation. Answer "when to use me", not "what I do". |
 | `tools` | `Read, Grep, Glob, Bash, Write, Edit, …` | **Always set explicitly.** Omitting inherits every tool plus every MCP server. |
 | `disallowedTools` | `Write, Edit` | Denylist, applied before `tools`. Prefer an allowlist. |
-| `model` | `haiku` / `sonnet` / `opus` / `inherit` | Omitted inherits the main session's model. Set it — see `vvkit:choosing-subagent-models`. |
 | `maxTurns` | integer | Bound execution on well-defined tasks. |
 | `isolation` | `worktree` | File-modifying tasks needing an isolated repo copy. |
 | `background` | `true` | Run concurrently without blocking the main conversation. |
@@ -63,10 +60,6 @@ frontmatter. A parent in `auto` mode ignores subagent `permissionMode` entirely.
 
 **Plugin restriction:** `hooks`, `mcpServers` and `permissionMode` are ignored for plugin-sourced
 agents, for security. Copy the agent into `.claude/agents/` to use them.
-
-## Model selection
-
-`vvkit:choosing-subagent-models` — the model for each kind of work, and the special cases.
 
 ## What a subagent receives
 
@@ -122,7 +115,6 @@ context cost for no added signal.
 
 - [ ] `tools` set explicitly
 - [ ] `description` answers "when to use me"
-- [ ] `model` chosen deliberately
 - [ ] Output format specified in the spawn prompt
 - [ ] `maxTurns` set if the task is bounded
 - [ ] `isolation: worktree` if it writes files in parallel with others

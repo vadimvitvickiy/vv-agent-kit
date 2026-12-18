@@ -72,7 +72,6 @@ implementing fixes outside the review path. `vvkit:delegating-work` covers the s
   pass the decision directly. Do not require scratch files for every handoff.
 - **Batch small same-shape tasks** — the same one-line change across several files — into one spawn,
   reviewed as one diff.
-- **Respect the host’s model controls** — `vvkit:choosing-subagent-models`.
 - **Require a status from the implementer**: done, done with concerns, needs context, or blocked.
   Read concerns before review. Give missing context and re-spawn. A blocked implementer needs
   something to change — more context, a more capable model, a smaller task, or a ruling on the

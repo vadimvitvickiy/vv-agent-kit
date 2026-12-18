@@ -7,8 +7,8 @@ reliable cost multiplier or fixed model ladder for this repository.
 
 The previous chooser prescribed automatic escalation on the first failure.
 Instead, [development](../../skills/developing-changes/SKILL.md) owns how much
-structure a decision needs; the [chooser](../../skills/choosing-subagent-models/SKILL.md)
-only handles permitted launches. A failed lookup calls for a better location;
+structure a decision needs; [delegation](../../skills/delegating-work/SKILL.md) covers permitted
+handoffs. Model choice stays with the host. A failed lookup calls for a better location;
 a missed compatibility rule for a counterexample. An unavailable environment
 remains a limitation, not a reason to dispatch again.
 

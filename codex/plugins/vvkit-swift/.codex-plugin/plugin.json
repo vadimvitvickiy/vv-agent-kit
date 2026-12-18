@@ -1,6 +1,6 @@
 {
   "name": "vvkit-swift",
-  "version": "0.16.2",
+  "version": "0.16.3",
   "description": "Swift and Xcode instantiations of the vvkit disciplines: testing, concurrency, style, logging, builds, and a Swift reviewer",
   "author": {
     "name": "vadimvitvickiy",

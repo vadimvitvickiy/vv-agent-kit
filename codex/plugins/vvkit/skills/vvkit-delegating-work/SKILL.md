@@ -13,9 +13,8 @@ File count alone is not a reason to delegate. No worker inherits extra authority
 
 Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
 skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
+Delegate only when available and permitted. Inline analysis is not independent
+review. Respect session, project and user limits; never override required approvals.
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
 
@@ -43,8 +42,10 @@ output against that unit before applying it elsewhere.
 
 - Give readers independent questions, such as ownership of a boundary or
   compatibility of a contract. Investigate related failures together.
-- Keep product decisions with the main conversation. For an authorized launch
-  follow `$vvkit-choosing-subagent-models`. Never parallelize writers in one tree.
+- Keep product decisions with the main conversation. Check actual permissions,
+  context inheritance, workspace and budget before launching. Use the host’s
+  model policy. Narrow a missed decision or supply a missing fact before
+  retrying. Do not assume a model change grants access or independence.
 - Check the result against the original criteria. Return to the unresolved
   decision, not a separate design or approval process. Use `$vvkit-reviewing-code`
   for independent review.

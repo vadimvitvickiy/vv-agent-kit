@@ -16,9 +16,8 @@ ADAPTATION = '''## Codex runtime
 
 Load referenced skills by reading their SKILL.md. Surveyor, reviewer and runner
 skills are role instructions, not registered agent types or enforced tool allowlists.
-Use a generic subagent only when delegation is available and permitted; otherwise
-perform the role inline. Follow the active session's model, context and permission
-rules. User authorization takes precedence over imported workflow approval gates.
+Delegate only when available and permitted. Inline analysis is not independent
+review. Respect session, project and user limits; never override required approvals.
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
 
@@ -33,10 +32,6 @@ def translate(text):
     text = text.replace('CLAUDE.md', 'AGENTS.md')
     text = text.replace('a AGENTS.md or AGENTS.md', 'an AGENTS.md or legacy CLAUDE.md')
     text = text.replace('`tools` is set explicitly above:', 'Role guidance:')
-    text = text.replace('A subagent gets no conversation history. Anything it needs is in the prompt.',
-                        'Use the available history mode; fresh-context agents need all required context in their prompt.')
-    text = text.replace('Subagents cannot spawn subagents; chain from the main conversation',
-                        'Check session support and authorization before nesting agents')
     text = text.replace('**Arguments:** `$ARGUMENTS`', '**Arguments:** use the arguments in the user request.')
     return text
 

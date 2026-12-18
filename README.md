@@ -3,15 +3,15 @@
 [![validate](https://github.com/vadimvitvickiy/vv-agent-kit/actions/workflows/validate.yml/badge.svg)](https://github.com/vadimvitvickiy/vv-agent-kit/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Claude Code and Codex plugins holding agent practices that survive leaving the repo they were learned in.
-
-Most agent setups rot the same way. A convention is discovered in one project, written into that
-project's `CLAUDE.md`, copied into the next project, edited locally, and within a year the three
-copies contradict each other and nobody knows which is current. This plugin exists to make that
-impossible: anything portable lives in the plugin and is updated once for every project at once,
-and anything repo-specific is scaffolded *into* the project, which then owns it outright.
+A portable engineering workflow for changing existing products. The shared
+instructions work from a trusted checkout, with no plugin, agent settings,
+model selection, subagents or hooks required. Claude Code and Codex packages
+are optional adapters. Projects own their requirements, tooling and permissions.
 
 ## Engineering workflow
+
+**No installation:** point a reader at [START.md](START.md) in this checkout.
+No automatic discovery is assumed.
 
 Start a feature, fix or refactor with [developing changes](skills/developing-changes/SKILL.md)
 (`vvkit:developing-changes` in Claude, `$vvkit-developing-changes` in Codex).
@@ -21,7 +21,11 @@ what must stay true. A resumed task starts by checking the work already done.
 Design-only and review-only requests stop at that deliverable.
 
 Without a plugin, read the linked file from a trusted checkout. Resolve
-`vvkit:NAME` to `skills/NAME/SKILL.md` or `agents/NAME.md` in that checkout;
+`vvkit:NAME` to `skills/NAME/SKILL.md` or `agents/NAME.md` for a role, or `commands/NAME.md` for a requested command.
+Resolve relative references from the owning file. For `vvkit-STACK:NAME`,
+use the same layout under `plugins/STACK/`. If a tool is unavailable, use
+an authorized equivalent or report the gap. A role read inline is not
+independent review;
 role guidance does not grant tool permissions.
 
 ## Install in Codex
@@ -115,7 +119,6 @@ Skills load on their own when the situation matches. You never have to name one.
 | `debugging-systematically` | A test fails or behavior does not match expectation — before any fix is proposed |
 | `reviewing-code` | Reading a diff for defects, asking for a review, or receiving one on your own change |
 | `delegating-work` | An authorized handoff is being considered, prepared or checked |
-| `choosing-subagent-models` | An authorized handoff needs a capability or model choice within host limits |
 | `exploring-a-codebase` | Starting in an unfamiliar repo, or a map or architecture note looks stale |
 | `writing-comments` | A diff adds explanatory prose alongside code |
 | `writing-logs` | Planning and checking runtime diagnostics, logs, traces or metrics |
@@ -160,7 +163,7 @@ configuration and hooks:
 | `/vvkit:open-pr` | Writes a pull request title and description, pushes the branch and opens the creation page in the browser without submitting. Only runs when typed |
 | `vvkit:commit-reviewer` | Read-only review subagent for commits that already exist — the range as a whole, then each commit |
 | `vvkit:architecture-surveyor` | Read-only survey around a planned change — sibling features, who owns each type crossing a boundary, how each abstraction was extended before — with counts and `file:line` |
-| `vvkit:test-runner` | Runs a known test, build or lint command on the cheapest model and returns the exit code, counts and failures verbatim, keeping the output out of the main conversation |
+| `vvkit:test-runner` | Runs a known test, build or lint command and returns the exit code, counts and failures verbatim, keeping the output out of the main conversation |
 | `vvkit-swift:swift-reviewer` | Read-only Swift review subagent — correctness first, conventions second |
 
 **Hooks**, all fail-open and none of them opinionated about your project unless you ask:
@@ -169,7 +172,6 @@ configuration and hooks:
 |-|-|
 | `session-context` | Injects branch and working-tree state at session start |
 | `using-vvkit` | Injects which skill to load in which situation, at session start and after `/clear` or compaction |
-| `subagent-model-gate` | Refuses a subagent launch that names no `model`, which would inherit the session's. Never picks one itself. On by default; `KIT_SUBAGENT_MODEL_GATE=0` turns it off |
 | `test-gate` | One reminder per session for changes without a newer passing-run marker — **inert unless the project opts in** |
 | `swiftlint` (`vvkit-swift`) | Autocorrects an edited Swift file; surfaces only what it could not fix |
 | `gofmt` (`vvkit-go`) | Formats an edited Go file with goimports, or gofmt when goimports is absent |
@@ -204,7 +206,7 @@ refuses to repeat.
 | `writing-comments` | `swift-style` |
 | `verifying-changes` | `xcode-builds` |
 | `reviewing-code` | `swift-reviewer` (agent) |
-| `developing-changes`, `designing-changes`, `planning-changes`, `delegating-work`, `choosing-subagent-models`, `exploring-a-codebase`, `capturing-decisions`, `debugging-systematically`, `injecting-dependencies`, `reflecting-on-changes`, `resolving-conflicts`, `committing-changes`, `writing-project-instructions`, `writing-skills` | — |
+| `developing-changes`, `designing-changes`, `planning-changes`, `delegating-work`, `exploring-a-codebase`, `capturing-decisions`, `debugging-systematically`, `injecting-dependencies`, `reflecting-on-changes`, `resolving-conflicts`, `committing-changes`, `writing-project-instructions`, `writing-skills` | — |
 
 Each Swift skill declares its neutral counterpart as `REQUIRED BACKGROUND` and does **not** restate
 it. Restating is how one ruleset ends up in three files that then drift apart — the validator checks
@@ -224,7 +226,7 @@ skills/            the neutral tier — the vvkit plugin
 commands/          /vvkit:onboard, /vvkit:review, /vvkit:scripts, /vvkit:explore, /vvkit:wire,
                    /vvkit:worktree, /vvkit:merge, /vvkit:rebase, /vvkit:open-pr
 agents/            architecture-surveyor, commit-reviewer, test-runner
-hooks/             session context, skill routing, subagent model gate, test gate
+hooks/             session context, skill routing, test gate
 templates/         the neutral project scaffold
 plugins/swift/     the vvkit-swift plugin: skills, reviewer agent, lint hook, and the pack
                    (pack.json, rules/, templates/) that onboard copies into a project

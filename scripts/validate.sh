@@ -122,9 +122,7 @@ while IFS= read -r f; do
   grep -q '^# ' "$f" || report "$f" "body has no H1 heading"
 done < <(find_in_plugins skills -name SKILL.md 2>/dev/null | sort)
 
-# The spawn gate lets a plugin agent through without a `model` on the assumption
-# that its definition names one. An agent that does not would inherit the
-# caller's model, silently — so the assumption is checked here.
+# Role adapters must declare their tool boundary; model choice belongs to the host.
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   front="$(frontmatter "$f")"
@@ -136,11 +134,11 @@ while IFS= read -r f; do
 
   name="$(field "$front" name)"
   desc="$(field "$front" description)"
-  model="$(field "$front" model)"
+  tools="$(field "$front" tools)"
 
   [ "$name" = "$(basename "$f" .md)" ] || report "$f" "agent name '$name' does not match its file name"
   [ -n "$desc" ] || report "$f" "agent frontmatter has no 'description'"
-  [ -n "$model" ] || report "$f" "agent sets no 'model', so it would inherit the caller's"
+  [ -n "$tools" ] || report "$f" "agent must declare a tool boundary"
 done < <(find_in_plugins agents -maxdepth 1 -name '*.md' 2>/dev/null | sort)
 
 # Placeholders are legal only in the trees that exist to be filled in.

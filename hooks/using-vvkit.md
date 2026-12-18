@@ -10,8 +10,7 @@ For stand-alone work, use the skill descriptions to choose the owner:
 `vvkit:exploring-a-codebase` for understanding, `vvkit:designing-changes` for
 an approach, `vvkit:debugging-systematically` for a cause, `vvkit:reviewing-code`
 for findings. Return the evidence, not an unsolicited implementation.
-Only for an authorized handoff use `vvkit:delegating-work` and check host
-settings with `vvkit:choosing-subagent-models` before launching.
+For an authorized handoff use `vvkit:delegating-work`.
 
 Stack plugins add guidance to the applicable shared discipline; their descriptions say when.
 A stack plugin is installed only in projects that use it; elsewhere its skills are simply absent.

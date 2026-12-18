@@ -13,9 +13,9 @@ skill against a compiler; the care taken writing it is the only guard.
 | The guidance is | It belongs in |
 |-|-|
 | True in any repo, needed only for some tasks | a skill |
-| True in any repo, needed on literally every turn | `hooks/using-vvkit.md`, injected at session start — a plugin's own `CLAUDE.md` is never loaded |
+| True in any repo, needed on literally every turn | the shared workflow entry; optional host routing only points to it |
 | Specific to one repo | `templates/`, or a stack plugin's `templates/` and `rules/`, scaffolded in and owned by that repo |
-| A rule that must hold whether or not the model cooperates | a hook |
+| A rule that must hold whether or not the model cooperates | an enforceable project check or supported hook |
 | A task with its own context window and a narrow tool set | an agent |
 
 **Does this text stay true in another repo?** A target or scheme name, a script path, a module
@@ -91,35 +91,12 @@ description: Use when reading a diff or pull request for defects, or when acting
   executable bit.
 - Frontmatter fields and the validator's rules: `references/frontmatter.md`.
 
-## Test the behavior, not only the structure
-
-The validator proves well-formed, not effective. A skill that changes nothing is pure listing cost.
-
-- `claude -p "<task>" --plugin-dir <repo> --output-format stream-json --verbose` loads an unpushed tree
-  and logs every `Skill` call.
-- **Before writing:** give a fresh subagent the tempting task **without** the skill; record what it
-  does and its reasons, verbatim. Already behaves: stop. Otherwise target those reasons, re-run with
-  the skill, repeat until it complies.
-- **Five runs per variant**, minimum. Wide disagreement means the wording does not bind yet.
-- **Pressure-test discipline skills** with three or more of: time, sunk cost, authority, exhaustion,
-  "be pragmatic". Concrete paths, a forced choice, "what do you do?", no "I would ask" exit. Test
-  techniques on a new case, references by whether the right entry is found.
-- **Close each rationalization where it appears:** a negation in the rule, an excuse/reality table
-  row, a red-flag thought. Re-run; one closed loophole often opens the next.
-- **Match form to failure.** Broken under pressure: a prohibition plus the rationalizations it answers.
-  Wrong output shape: a recipe — parts in order; prohibitions on shape get negotiated (superpowers
-  wording tests, reported). A three-line report recipe in `writing-tests` took naming the caught bug
-  from 0 of 3 runs to 3 of 3. Multi-step workflow: a checklist the agent copies and checks off.
-
 ## Before shipping
 
-- [ ] `./scripts/validate.sh` exits 0
-- [ ] `./scripts/validate.sh tests/fixtures` still exits 1 — a validator that passes everything is
-      worse than none
-- [ ] `claude plugin validate .` exits 0
-- [ ] **The version in `plugin.json` is bumped.** Installs are cached per version; an unbumped push
-      reports success and changes nothing, exactly like a skill that failed to load
-- [ ] `claude plugin marketplace update vv-agent-kit && claude plugin details vvkit` shows the new
-      component
-- [ ] Every claim in the body is one you could source if asked
-- [ ] A fresh subagent showed the failure without the skill, and not with it
+- Identify the decision a reader could get wrong. Trace it with the revised
+  guidance and a contrasting case where the rule should not apply. If a
+  behavior trial is necessary, obtain authorization before dispatch or spend.
+  Do not report editorial checks as measured agent effectiveness.
+- Check references, applicable project validators, version and generated
+  artifacts. Verify installed revisions only where supported. Separate
+  release status from the source change.

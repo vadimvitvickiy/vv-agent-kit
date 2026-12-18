@@ -1,6 +1,6 @@
 ---
 name: writing-project-instructions
-description: Use when creating or editing a CLAUDE.md or AGENTS.md, when it has grown long, or when a rule in it also exists in an installed skill.
+description: Use when creating or editing a project instruction file, when it has grown long, or when a rule in it also exists in an installed skill.
 ---
 
 # Writing project instructions
@@ -10,15 +10,19 @@ load different files at different times. Keep local constraints at their narrowe
 reliable scope. Name the trigger and path for optional material. Verify that a
 fresh reader can resolve the link without the author's private context.
 
+Use the project’s existing instruction source. If several hosts have entry
+files, link to the same rule where supported; preserve host-specific constraints.
+Do not require a plugin or link to a skill the team cannot resolve.
+
 ## What goes where
 
 | Content | Home |
 |-|-|
-| Facts only this repo knows — how to build, run, test it | CLAUDE.md |
-| Constraints invisible in the file being edited — layering rules, generated files, frozen names | CLAUDE.md |
-| Standing preferences about how to respond | CLAUDE.md |
+| Facts only this repo knows — how to build, run, test it | the applicable project guidance |
+| Constraints invisible in the file being edited — layering rules, generated files, frozen names | the applicable project guidance |
+| Standing preferences about how to respond | the applicable project guidance |
 | A discipline needed only for a certain kind of work | a skill |
-| A rule that must hold whether or not the model cooperates | a hook |
+| A rule that must hold whether or not the model cooperates | a project check or supported hook |
 | Anything an installed skill already states | a one-line reference, never a copy |
 
 Test for moving something out: **would it still make sense in a different repo?** Then it is a
@@ -51,6 +55,3 @@ discipline, paid for on every turn to be relevant on a few.
 - Rules as rules, with the reason where it is not obvious — a reason generalises to the case the rule
   did not spell out.
 - Plain statements. Emphasis everywhere marks nothing.
-
-`/vvkit:wire` reconciles a CLAUDE.md against the installed skills mechanically. Read it before doing
-the same edit by hand.

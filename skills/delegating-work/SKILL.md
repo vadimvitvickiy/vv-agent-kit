@@ -33,8 +33,10 @@ output against that unit before applying it elsewhere.
 
 - Give readers independent questions, such as ownership of a boundary or
   compatibility of a contract. Investigate related failures together.
-- Keep product decisions with the main conversation. For an authorized launch
-  follow `vvkit:choosing-subagent-models`. Never parallelize writers in one tree.
+- Keep product decisions with the main conversation. Check actual permissions,
+  context inheritance, workspace and budget before launching. Use the host’s
+  model policy. Narrow a missed decision or supply a missing fact before
+  retrying. Do not assume a model change grants access or independence.
 - Check the result against the original criteria. Return to the unresolved
   decision, not a separate design or approval process. Use `vvkit:reviewing-code`
   for independent review.

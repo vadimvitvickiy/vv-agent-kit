@@ -82,10 +82,9 @@ codex plugin marketplace add /absolute/path/to/vv-agent-kit
   do not register custom agent types or enforce tool restrictions.
 - Models, history forks, delegation and permission decisions follow the active
   Codex session. No Anthropic model aliases or environment settings are installed.
-- Existing user authorization takes precedence over imported workflow approval
-  gates. Platform-specific authoring and onboarding workflows have native rewrites.
+- Preserve project approvals. Inline review cannot provide independence.
 - Claude hooks are not registered. Startup routing, Stop test enforcement,
-  subagent model enforcement and Swift's edit-time lint require separate tested
+  and Swift's edit-time lint require separate tested
   Codex hooks. Packaging as a plugin does not imply those hooks were ported.
 - Figma, Supabase, Warp, LSP services, credentials and conversation histories are
   not bundled.

@@ -13,7 +13,6 @@ body; this file is the field list and the rule list.
 | `disable-model-invocation` | no | `true` makes the skill reachable only as `/name`. Correct for anything with side effects; wrong for anything meant to fire on its own. |
 | `context` | no | `fork` runs the skill in a subagent with its own context window. |
 | `agent` | no | With `context: fork`, names the agent type to run it in. |
-| `model` | Choose an available default for the authorized role. Check inheritance and overrides with `vvkit:choosing-subagent-models`. |
 
 A malformed YAML block does not fail loudly. Claude Code loads the body with empty metadata, so
 `/name` still works while the skill has no description to match against and never auto-triggers.
@@ -26,7 +25,6 @@ A malformed YAML block does not fail loudly. Claude Code loads the body with emp
 | `name`, `description` | The description is what the caller matches against. |
 | `tools` | Explicit allow-list. Setting it is how a reviewer is prevented from writing. Include `Skill` when the body names a `REQUIRED BACKGROUND` skill — a list without it cannot load one. |
 | `disallowedTools` | The inverse, when an allow-list would be unwieldy. |
-| `model` | The default for the agent's ordinary job: `haiku` for run-and-report, `sonnet` for read-and-search, `opus` for judgment. A caller can pass a higher one for a harder job — `vvkit:choosing-subagent-models`. Omitting it inherits the caller's model, which silently overpays for lookups and underpays for review. |
 | `effort`, `maxTurns` | Bound the work. |
 | `isolation` | `worktree` is the only valid value. Only for agents that write in parallel. |
 
