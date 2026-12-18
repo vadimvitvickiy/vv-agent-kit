@@ -11,6 +11,19 @@ copies contradict each other and nobody knows which is current. This plugin exis
 impossible: anything portable lives in the plugin and is updated once for every project at once,
 and anything repo-specific is scaffolded *into* the project, which then owns it outright.
 
+## Engineering workflow
+
+Start a feature, fix or refactor with [developing changes](skills/developing-changes/SKILL.md)
+(`vvkit:developing-changes` in Claude, `$vvkit-developing-changes` in Codex).
+The workflow connects existing disciplines by the next unresolved question.
+A bug starts with reproduction. A feature starts with what should change and
+what must stay true. A resumed task starts by checking the work already done.
+Design-only and review-only requests stop at that deliverable.
+
+Without a plugin, read the linked file from a trusted checkout. Resolve
+`vvkit:NAME` to `skills/NAME/SKILL.md` or `agents/NAME.md` in that checkout;
+role guidance does not grant tool permissions.
+
 ## Install in Codex
 
 ```bash
@@ -92,6 +105,7 @@ Skills load on their own when the situation matches. You never have to name one.
 
 | Skill | Fires when |
 |-|-|
+| `developing-changes` | Starting or resuming implementation of a feature, fix, refactor or performance change |
 | `designing-changes` | A change is asked for and the approach is not agreed yet, or the request is open-ended |
 | `planning-changes` | An agreed design needs a plan, or a written plan is being carried out or resumed |
 | `writing-tests` | Behavior changes, a bug is fixed, or a test needs judging on whether it earns its place |
@@ -100,7 +114,7 @@ Skills load on their own when the situation matches. You never have to name one.
 | `reflecting-on-changes` | Code was just written or changed — a self-review loop over the unstaged diff, capped at three passes |
 | `debugging-systematically` | A test fails or behavior does not match expectation — before any fix is proposed |
 | `reviewing-code` | Reading a diff for defects, asking for a review, or receiving one on your own change |
-| `delegating-work` | A change spans several files, or subagents are on the table |
+| `delegating-work` | An authorized handoff is being considered, prepared or checked |
 | `choosing-subagent-models` | Any subagent is about to be launched — which of `haiku`, `sonnet`, `opus` its job needs |
 | `exploring-a-codebase` | Starting in an unfamiliar repo, or a map or architecture note looks stale |
 | `writing-comments` | A diff adds explanatory prose alongside code |
@@ -190,7 +204,7 @@ refuses to repeat.
 | `writing-comments` | `swift-style` |
 | `verifying-changes` | `xcode-builds` |
 | `reviewing-code` | `swift-reviewer` (agent) |
-| `designing-changes`, `planning-changes`, `delegating-work`, `choosing-subagent-models`, `exploring-a-codebase`, `capturing-decisions`, `debugging-systematically`, `injecting-dependencies`, `reflecting-on-changes`, `resolving-conflicts`, `committing-changes`, `writing-project-instructions`, `writing-skills` | — |
+| `developing-changes`, `designing-changes`, `planning-changes`, `delegating-work`, `choosing-subagent-models`, `exploring-a-codebase`, `capturing-decisions`, `debugging-systematically`, `injecting-dependencies`, `reflecting-on-changes`, `resolving-conflicts`, `committing-changes`, `writing-project-instructions`, `writing-skills` | — |
 
 Each Swift skill declares its neutral counterpart as `REQUIRED BACKGROUND` and does **not** restate
 it. Restating is how one ruleset ends up in three files that then drift apart — the validator checks

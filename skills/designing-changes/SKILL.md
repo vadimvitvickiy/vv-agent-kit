@@ -5,46 +5,32 @@ description: Use when asked to build, add or change behavior and the approach ha
 
 # Designing changes
 
-**Agree on what to build before building it.** The expensive failure is a correct implementation of
-the wrong thing, found when the human reads a finished diff.
+**Resolve product choices before making them in code.** If the intended result
+is clear and implementation was requested, make technical decisions within that
+scope. Do not require approval of every intermediate step. Preserve explicit
+user, project and host approval requirements.
 
-## Classify the request out loud
+## Match the design to the question
 
-Say which kind it is before the first question, so the human can correct it:
-
-| Kind | What it is | What it produces |
-|-|-|-|
-| Spike | A feasibility question — "can we", "is it possible" | An answer. Anything built is labelled throwaway |
-| Bounded | A scoped change to a flow that already exists in this repo | A short design in chat |
-| Architectural | A new project or subsystem, or a change to how components fit or to an interface others depend on | A written design, then a plan |
-
-- **Bounded is a property of the repo, not your familiarity.** The flow must exist here, readable. A
-  new project is never bounded.
-- Unsure between two kinds: take the heavier. Complexity found mid-task upgrades the kind — stop and
-  say so. Nothing downgrades.
-
-## The artifact scales, the approval does not
-
-- A bounded design may be three sentences. It still ends with the human saying yes, and nothing is
-  implemented until then. Presenting a design and starting on it in one message skips the gate.
-- "Too simple to need approval" is where an unexamined assumption costs most — nobody looks twice.
-- **Exception:** a request that already names what to change and where — a function, a behavior, a
-  file — *is* the approved design. Asking to approve it is ceremony.
+- Feasibility: answer with evidence. Label any authorized experiment disposable.
+- Local change: identify the affected behavior and a distinguishing check inline.
+- Architectural change: explain ownership, the contract at risk and the smallest
+  extension or refactor that protects it. Record decisions for dependent work.
+- Design only: present the recommendation and stop. Write files only if requested
+  or authorized. Do not treat agreement with a design as a request to implement.
 
 ## Understand before asking
 
 - **Read before you ask** — files, docs, recent commits. Do not spend the human's attention on what
   the code answers.
-- **Launch a survey as you start reading:** `vvkit:architecture-surveyor` in the background, with a
-  file path for its report. It looks sideways — sibling features, type owners, how an abstraction was
-  last extended. Read it before proposing. Skip only for a one-sentence change.
-- **Check the scope.** Several independent subsystems: name the pieces and their order, design the
-  first.
-- **One question per message**, multiple choice where possible. Five questions get the easy ones
-  answered.
-- **Ask about purpose, constraints and what done looks like** — not details the design settles.
-- **Write your understanding back**: outcome, constraints, success — what the human said kept apart
-  from what you assumed. Invite correction. If the request already states it all, reflect it back.
+- Trace affected callers, type ownership and previous extensions. For a wider
+  survey use `vvkit:architecture-surveyor` when delegation is allowed and useful;
+  otherwise inspect the relevant code yourself.
+- If two product outcomes remain plausible, show one case where they differ,
+  recommend one and ask which is intended. Pause dependent work, not unrelated
+  authorized tasks. Do not ask the user to choose implementation mechanics.
+- Example: after a timeout, does pressing Send again retry the pending operation
+  or create a new one? Ask only if the product has not already settled it.
 
 ## Say the premises out loud
 
@@ -54,7 +40,7 @@ Say which kind it is before the first question, so the human can correct it:
   problem costs today, what it is assumed to be free of. Write the answers in the note.
 - Measure a premise that is cheap to measure. Compensation code for an unmeasured problem is the
   typical casualty.
-- **Premises stay live after approval.** Re-read them when fixes keep landing on new variants of one
+- **Recheck assumptions as evidence changes.** Re-read them when fixes keep landing on new variants of one
   problem, or when work goes unusually smoothly.
 
 ## Shape the design
@@ -63,8 +49,8 @@ Say which kind it is before the first question, so the human can correct it:
   unrepresentable rather than checked for.
 - **Parse at the boundary, trust inside.** Validate outside data once, where it enters; keep business
   logic in pure functions behind that boundary.
-- **Redesign, do not bolt on.** Ask what you would have built had the requirement been there from the
-  start; deliver that in pieces. A requirement bolted onto the old shape leaves both shapes behind.
+- **Extend where the boundary fits.** If extending would duplicate policy or break a caller,
+  protect existing behavior and verify the prerequisite refactor first.
 - **Subtract before you add.** Look for complexity the change lets you remove first.
 - **Operations that can be retried or interrupted are idempotent** — run twice, or after a crash
   halfway, they end in the same state.
@@ -76,33 +62,13 @@ Say which kind it is before the first question, so the human can correct it:
 - In an existing codebase, follow its patterns. Improve what the change touches when it gets in the
   way; propose nothing that does not serve the goal.
 
-## Offer approaches, then present in sections
+## Hand the decision forward
 
-- Two or three approaches with trade-offs, recommended one first, with why. One design turns review
-  into approve-or-reject.
-- Strip every feature nobody asked for. A design is easier to extend than to cut back.
-- Present in sections sized to difficulty, confirming each. A wall of design gets approved in one skim.
-- Mark each choice a **decision** (weighed against a named alternative) or a **default** (something had
-  to be picked). An unmarked default soon looks like a property of the problem.
-- Cover boundaries, data flow, failure behavior and testing. Each unit: what it does, how it is used,
-  what it depends on. A unit you cannot understand without its internals has its boundary misplaced.
-
-## Write it down when it is architectural
-
-- Save it where the project keeps designs. None named: `.agents/plans/`, only if
-  `git check-ignore -q .agents/plans` succeeds; otherwise ask.
-- Reread for placeholders or "TBD", contradicting sections, a requirement readable two ways (pick one,
-  say which), and scope too large for one plan.
-- Ask the human to review the file. The plan follows — `vvkit:planning-changes`.
-- **Each approval covers the stage shown, nothing after it.** Agreement in chat permits writing the
-  design; an approved design permits the plan; an approved plan, with how it runs, permits code.
-  Resume at the earliest unapproved stage. Reading code is allowed at any stage.
-
-## Before implementing
-
-- [ ] The kind was stated, and the human could correct it
-- [ ] Your understanding was written back, assumptions marked, corrected where wrong
-- [ ] The human said yes to the design, after seeing it
-- [ ] Every open question that changes the design has an answer
-- [ ] Nothing in the design goes beyond what was asked
-- [ ] For architectural work, the design is written, reviewed, and a plan approved
+- Compare alternatives where there is a real trade-off. Name the affected caller,
+  what stays true, how failure would appear and how to verify the result.
+- Keep durable decisions with the project's designs. Distinguish requirements
+  from assumptions. Resolve contradictions rather than guessing product intent.
+- When implementation is authorized, carry the decision into
+  `vvkit:developing-changes` at the next unresolved question. Use
+  `vvkit:planning-changes` when changes depend on one another. Do not restart
+  discovery or ask again about settled decisions.

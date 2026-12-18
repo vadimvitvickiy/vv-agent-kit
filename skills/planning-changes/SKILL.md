@@ -9,16 +9,16 @@ description: Use when an agreed design needs turning into an implementation plan
 later session, or you after a compaction sees the plan and nothing else; whatever it leaves implicit
 gets reinvented, differently.
 
-Design comes first — `vvkit:designing-changes`. A plan before an agreed design commits to decisions
-nobody approved.
+Use the requested outcome and settled constraints as the design. If a product
+choice remains, use `vvkit:designing-changes` to resolve it. A plan-only request
+ends with the plan. A local correction with a known check needs no separate file.
 
 ## Map the files before the tasks
 
 - List each file created or changed and its one responsibility. This is where the decomposition is
   decided; tasks follow from it.
-- No survey from the design stage: launch `vvkit:architecture-surveyor` in the background, map from
-  your own reading meanwhile, reconcile before writing a task. Put the report's path in the plan's
-  opening block.
+- Reuse design findings. Check missing ownership facts inline or use
+  `vvkit:architecture-surveyor` if an independent survey is useful and authorized.
 - Files that change together stay together. Follow the existing layout. Split a file the plan already
   touches if it has grown unwieldy; leave untouched files alone.
 
@@ -57,18 +57,20 @@ Each is a defect, because the executor fills it with a guess:
 - Every requirement points to a task that implements it.
 - Every name and signature is spelled the same where produced and consumed — `clearLayers()` in Task 3
   and `clearAllLayers()` in Task 7 is a bug found here for free.
-- Then ask the human to choose how it runs: all tasks in this session with one review of the branch
-  at the end, or a fresh subagent per task with a review after each. Recommend one, citing how
-  coupled the tasks' interfaces are and what a shipped mistake would cost.
+- Identify the final observable result and one plausible failure the checks
+  must catch. For a prerequisite refactor, check preserved behavior before
+  adding the new one. Include diagnostic gaps that must close during development.
 
 ## Carrying it out
 
-The workspace, the progress ledger that survives compaction, the per-task loop, rulings and the final
-review: `references/executing-a-plan.md`. Read it before the first task.
+Only when implementation is requested and required approvals are in place,
+read `references/executing-a-plan.md` and continue at **Implement, check and
+respond to evidence** in `vvkit:developing-changes` for the first unfinished
+task. Work inline by default. Use `vvkit:delegating-work` for authorized handoffs.
 
 ## Before handing the plan over
 
-- [ ] The design it implements is named, and was approved
+- [ ] The intended behavior, constraints and any required approvals are explicit
 - [ ] Every task has files, interfaces, and test-first steps with expected output
 - [ ] Constraints are copied, not paraphrased
 - [ ] The review focus lists what no test covers yet, or says nothing is missing

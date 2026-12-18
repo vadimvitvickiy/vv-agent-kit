@@ -1,6 +1,6 @@
 {
   "name": "vvkit",
-  "version": "0.24.1",
+  "version": "0.39.0",
   "description": "Portable agent practices: design, planning, delegation, verification, debugging, review and testing discipline. Stack packs ship as separate plugins",
   "author": {
     "name": "vadimvitvickiy",

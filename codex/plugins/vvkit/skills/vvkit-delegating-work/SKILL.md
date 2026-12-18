@@ -1,11 +1,13 @@
 ---
 name: vvkit-delegating-work
-description: "Use when a change is expected to span multiple files or modules, or when deciding whether to hand work to subagents, run them in parallel, or keep it in the main conversation."
+description: "Use when considering an authorized handoff, briefing a worker or assessing returned work."
 ---
 
 # Delegating work
 
-**Parallel readers, single writer.** Research fans out. Design decisions and edits never do.
+**Keep one writer per workspace.** Stay inline unless delegation is permitted
+and independent investigation or isolation of verbose output merits a handoff.
+File count alone is not a reason to delegate. No worker inherits extra authority.
 
 ## Codex runtime
 
@@ -17,15 +19,8 @@ rules. User authorization takes precedence over imported workflow approval gates
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
 
-## Gate
-
-- A diff describable in one sentence — a single-file fix, a rename, a log tweak — skips all of this.
-  Test and review rules still apply.
-- **A subagent's main value is isolation, not parallelism.** Early in a session, under ~5 tool calls
-  is cheaper inline. In a large conversation, one subagent that contains verbose output — a test
-  run, a log sweep, a grep-heavy search — pays for itself.
-- **Repetitive mechanical work across many sites:** do one unit by hand, then build the script or
-  tool that matches it for the rest. Check the tool's output against the hand-done unit.
+For repetitive edits, do one unit by hand, then build a tool and check its
+output against that unit before applying it elsewhere.
 
 ## Single writer is not fresh writer
 
@@ -44,21 +39,15 @@ Claude hooks and plugin commands are not active in this package. Existing
 - Coherent work split across cold starts produces N variants that each restate shared context, then
   drift.
 
-## Phases
+## Scope the handoff
 
-1. **Scope.** The goal, what is affected, what is out of scope.
-2. **Research — fan out.** Every applicable reader in one message, read-only, with an explicit model —
-   `$vvkit-choosing-subagent-models`. Usually: prior art — `$vvkit-architecture-surveyor`; any contract,
-   schema or interface touched; the spec or ticket. Several independent failures get one read-only
-   investigator each, returning root cause and proposed change — unless one fix might fix the others,
-   then investigate together.
-3. **Plan — never delegated.** Design stays where the full conversation is —
-   `$vvkit-designing-changes` — and the plan is written beside it.
-4. **Implement — one writer** at any moment; executing a plan is `$vvkit-planning-changes`. Never
-   parallel implementers in one working tree. Tasks the human asks to run side by side get a worktree
-   and branch each — the ordinary git worktree workflow — and merge one at a time.
-5. **Verify, then review.** Build and test first. Then one independent reviewer that never saw your
-   reasoning, reading the diff itself — the one stage always worth delegating.
+- Give readers independent questions, such as ownership of a boundary or
+  compatibility of a contract. Investigate related failures together.
+- Keep product decisions with the main conversation. For an authorized launch
+  follow `$vvkit-choosing-subagent-models`. Never parallelize writers in one tree.
+- Check the result against the original criteria. Return to the unresolved
+  decision, not a separate design or approval process. Use `$vvkit-reviewing-code`
+  for independent review.
 
 ## The spawn prompt
 
@@ -91,7 +80,7 @@ it read them.
 | Fanning out implementers to go faster | Conflicting edits; writes stay serial |
 | Delegating the plan | The planner needs the full conversation |
 | Accepting a subagent's "done" | It reports what it intended |
-| Running the pipeline on a one-sentence change | That is what the gate is for |
+| Delegating just because multiple files changed | The same decision may need one context |
 | Omitting the output contract | Unstructured results defeat the isolation |
 | Nesting subagents | Check session support and authorization before nesting agents |
 | Re-reading a result that timed out | It can double-count or truncate. Raise the timeout instead |

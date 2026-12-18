@@ -1,10 +1,10 @@
 # Using vvkit
 
-The vvkit plugin's skills hold the working rules for the situations below. When one matches, load it
-with the Skill tool **before your first action on it** — before reading files, running commands,
-asking questions or proposing a fix — and follow it. The one-line description in the skill listing
-says when a skill applies, not what it says; the rule is in the body. Load the skill even if you
-think you remember it: skills change between versions.
+For a requested implementation or resumed change, start with `vvkit:developing-changes`.
+For a standalone question, design, investigation or review, go directly to the
+matching discipline and stop at the requested result. Use the Skill tool to load
+relevant guidance before acting on that part of the task. Do not preload later
+stages just because their triggers may apply eventually.
 
 | Situation | Skill |
 |-|-|
@@ -16,7 +16,7 @@ think you remember it: skills change between versions.
 | Deciding what to build or run, or about to say work is done, fixed or passing | `vvkit:verifying-changes` |
 | Code was just written or changed, before reporting it done | `vvkit:reflecting-on-changes` |
 | Reviewing a diff, asking for a review, or receiving one | `vvkit:reviewing-code` |
-| Work spans several files, or subagents are on the table | `vvkit:delegating-work` |
+| Considering an authorized handoff | `vvkit:delegating-work` |
 | About to launch any subagent | `vvkit:choosing-subagent-models` |
 | A commit message, a pull request, or integrating a finished branch | `vvkit:committing-changes` |
 | A merge, rebase or cherry-pick conflicts, or crosses a refactor | `vvkit:resolving-conflicts` |
@@ -31,6 +31,5 @@ think you remember it: skills change between versions.
 Stack plugins — `vvkit-swift` — add skills to the matching one above; their descriptions say when.
 A stack plugin is installed only in projects that use it; elsewhere its skills are simply absent.
 
-Several can match at once: load each. A skill loaded earlier in the session is still in context, so
-do not load it again. Where the user's instructions or a project's CLAUDE.md conflict with a skill,
+Reuse skills already in context. Where the user's instructions or a project's CLAUDE.md conflict with a skill,
 they win.

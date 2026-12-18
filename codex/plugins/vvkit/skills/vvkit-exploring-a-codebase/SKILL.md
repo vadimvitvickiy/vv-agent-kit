@@ -44,10 +44,10 @@ drifts.
 | Situation | Approach |
 |-|-|
 | One to three lookups, target known | Search directly. A subagent's startup exceeds the task |
-| Open-ended sweep across many files or naming conventions | A read-only subagent — see `$vvkit-delegating-work` |
-| "Where is X?" and unsure what X is called | A subagent. A missed file costs more than the tokens saved |
+| Open-ended sweep across many files or naming conventions | Trace references inline or use `$vvkit-delegating-work` for an authorized survey |
+| "Where is X?" and unsure what X is called | Search by visible behavior, callers and related tests |
 | You already know the file | Read it. Do not search first |
-| How the codebase already solves this kind of problem | `$vvkit-architecture-surveyor` |
+| How the codebase already solves this kind of problem | Inspect siblings and ownership; use `$vvkit-architecture-surveyor` for an authorized survey |
 
 On anything large, locate the section before reading it whole.
 
