@@ -62,6 +62,7 @@ if [ "$action" = test-without-building ]; then
   printf 'Replayed %s\n' "$xctestrun"
 fi
 if [ "$action" = test ] || [ "$action" = test-without-building ]; then
+  if [ "${FIXTURE_TEST_BUNDLE:-1}" = 1 ]; then mkdir -p "$result_bundle"; fi
   printf 'Test run with 1 test passed\n'
 fi
 SH
@@ -80,6 +81,11 @@ cat > bin/xcrun <<'SH'
 #!/usr/bin/env bash
 [ "$1" = xcresulttool ] || exit 0
 [ "$#" -eq 6 ] || exit 1
+if [ -n "${FIXTURE_SUMMARY:-}" ]; then printf '%s\n' "$FIXTURE_SUMMARY"; exit 0; fi
+if [ -z "${FIXTURE_FAIL_ACTION:-}" ]; then
+  echo '{"result":"Passed","passedTests":1,"skippedTests":0,"failedTests":0,"totalTestCount":1}'
+  exit 0
+fi
 cat <<'JSON'
 {
   "testFailures" : [
@@ -145,6 +151,19 @@ FIXTURE_FAIL_ACTION='test' FIXTURE_TEST_BUNDLE=1 run 65 scripts/test.sh --summar
 omits_verbose_output
 contains 'Expected A, got B' console.log
 contains '1 tests)' console.log
+
+FIXTURE_SUMMARY='{"result":"Skipped","totalTestCount":1,"passedTests":0,"failedTests":0,"skippedTests":1}' run 1 scripts/test.sh --summary
+contains '0 passed, 1 skipped' console.log
+FIXTURE_SUMMARY='{"result":"Passed","totalTestCount":2,"passedTests":1,"failedTests":0,"skippedTests":1}' run 0 scripts/test.sh --summary
+contains '1 tests passed, 1 skipped' console.log
+FIXTURE_SUMMARY='{"result":"Passed","totalTestCount":0,"passedTests":0,"failedTests":0,"skippedTests":0}' run 1 scripts/test.sh --summary
+contains '0 passed' console.log
+for invalid in 'not json' '{"totalTestCount":1}' '{"result":"Passed","passedTests":-1,"skippedTests":0,"failedTests":0,"totalTestCount":1}'; do
+  FIXTURE_SUMMARY="$invalid" run 1 scripts/test.sh --summary
+  contains 'unverified' console.log
+done
+FIXTURE_TEST_BUNDLE=0 run 1 scripts/test.sh --summary
+contains 'unverified' console.log
 
 mkdir -p default-build/Build/Products
 touch default-build/Build/Products/Fixture_stale.xctestrun

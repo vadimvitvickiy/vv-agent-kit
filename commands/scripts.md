@@ -115,8 +115,8 @@ Each of these was measured on a large Xcode project. Do not "simplify" one witho
 | SPM resolution gated on a stat stamp | Saves 6–12s warm, up to 32s cold, per run |
 | `-skipMacroValidation`, `-skipPackagePluginValidation`, plus the matching `defaults` | Avoids Xcode 26 fingerprint-revalidation hangs |
 | Simulator booted early, left booted | Overlaps a 20–35s cold boot with the build |
-| Counts parsed from the raw log | `xcpretty` silently drops Swift Testing output |
-| Fail when 0 tests ran | `xcodebuild` exits 0 when a filter matches nothing |
+| Check `xcresulttool get test-results summary` with `jq` | Use explicit pass and skip counts, not totals or text logs. Missing or invalid summaries are unverified and exit nonzero. |
+| Require at least one pass | `xcodebuild` exits 0 for an empty filter or all-skipped run |
 | Failures copied aside before the next run | Log and result bundle are otherwise overwritten, making an intermittent failure unattributable |
 
 | `derivedDataPath` bound for xcodebuildmcp | Without it the CLI builds into a private store: 3.53 GB of duplicate cache measured on one checkout |

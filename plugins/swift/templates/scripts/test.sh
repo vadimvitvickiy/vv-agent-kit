@@ -142,21 +142,7 @@ TEST_SUMMARY=""
 if [ -d "$RESULT" ]; then
   TEST_SUMMARY="$(xcrun xcresulttool get test-results summary --path "$RESULT" 2>/dev/null)" || TEST_SUMMARY=""
 fi
-TOTAL="$(awk -F'[:,]' '/^[[:space:]]*"totalTestCount"[[:space:]]*:/{gsub(/[^0-9]/,"",$2); print $2; exit}' <<< "$TEST_SUMMARY")"
-
-# Fallback for a run that produced no bundle. Counts come from the RAW log, never
-# the formatter: xcpretty silently drops all Swift Testing output. Summed, not
-# maxed — with two test bundles the max silently reports the larger one and
-# throws the other away, which reads as a smaller suite rather than a bug.
-if [ -z "$TOTAL" ]; then
-  sum_of() {
-    grep -oE "$1" "$LOG" 2>/dev/null | grep -oE '[0-9]+' \
-      | awk '{n+=$1} END{print n+0}'
-  }
-  XCTEST_N="$(sum_of 'Test Suite .All tests. passed|Executed [0-9]+ test')"
-  SWITEST_N="$(sum_of 'Test run with [0-9]+ test')"
-  TOTAL=$(( ${XCTEST_N:-0} + ${SWITEST_N:-0} ))
-fi
+TOTAL="$(jq -r '.totalTestCount // empty' <<< "$TEST_SUMMARY" 2>/dev/null)" || TOTAL=""
 
 ELAPSED="$(kit_elapsed "$(( $(kit_now) - START ))")"
 
@@ -167,7 +153,7 @@ if [ "$STATUS" -ne 0 ]; then
   mkdir -p "$KEEP"
   cp "$LOG" "$KEEP/" 2>/dev/null
   cp -R "$RESULT" "$KEEP/" 2>/dev/null
-  printf '\nTESTS FAILED (%s, %s tests) — preserved in %s\n' "$ELAPSED" "$TOTAL" "$KEEP" >&2
+  printf '\nTESTS FAILED (%s, %s tests) — preserved in %s\n' "$ELAPSED" "${TOTAL:-unknown}" "$KEEP" >&2
   DIAGNOSTICS="$(grep -E '^[[:space:]]*"failureText"[[:space:]]*:' <<< "$TEST_SUMMARY" | head -20)"
   if [ -n "$DIAGNOSTICS" ]; then
     printf '%s\n' "$DIAGNOSTICS" >&2
@@ -177,13 +163,24 @@ if [ "$STATUS" -ne 0 ]; then
   exit "$STATUS"
 fi
 
-# xcodebuild exits 0 when a filter matches nothing. A green run that executed no
-# tests is a false pass, and the most expensive kind.
-if [ "$TOTAL" -eq 0 ]; then
-  printf '\nFAILED: exit 0 but 0 tests ran — check the scheme or --only-testing filter.\n' >&2
-  printf 'Log: %s\n' "$LOG" >&2
+# A successful command can select no tests or skip the entire selection.
+# Parse only the top-level summary. Raw logs can repeat or omit suites.
+if ! COUNTS="$(jq -ers '
+  select(length == 1) | .[0] |
+  select(all(.totalTestCount, .passedTests, .skippedTests, .failedTests;
+    type == "number" and . >= 0 and . == floor)) |
+  select(.passedTests + .skippedTests + .failedTests <= .totalTestCount) |
+  [.passedTests, .skippedTests, .failedTests, .result] | @tsv
+' <<< "$TEST_SUMMARY")"; then
+  printf '\nTests unverified: need jq and a valid xcresulttool test-results summary.\nLog: %s\n' "$LOG" >&2
+  exit 1
+fi
+IFS=$'\t' read -r PASSED SKIPPED FAILED OUTCOME <<< "$COUNTS"
+if [ "$FAILED" != 0 ] || [ "$PASSED" = 0 ] || [ "$OUTCOME" != Passed ]; then
+  printf '\nFAILED: %s passed, %s skipped, %s failed (%s). Check the scheme or filter.\nLog: %s\n' \
+    "$PASSED" "$SKIPPED" "$FAILED" "$OUTCOME" "$LOG" >&2
   exit 1
 fi
 
-printf '\n%s tests passed in %s\n' "$TOTAL" "$ELAPSED"
+printf '\n%s tests passed, %s skipped in %s\n' "$PASSED" "$SKIPPED" "$ELAPSED"
 printf 'Log: %s\n' "$LOG"

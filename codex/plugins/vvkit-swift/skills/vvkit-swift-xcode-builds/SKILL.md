@@ -53,6 +53,9 @@ dependency and reports success for the project. Pick the scheme named after the 
 
 ## Reading results
 
+- Current kit scripts require `jq` and Xcode's `get test-results summary`.
+  Older project copies may print the total including skips as passed. Compare
+  with the template and merge the parsing changes without losing local edits.
 - Read test failures from the bundle with `xcrun xcresulttool get test-results summary --path <path>.xcresult`.
 - **A full disk does not look like one** — a `lipo` or linker failure, or a module "modified since the
   module file was built", with `database or disk is full` only at the end. `bash
