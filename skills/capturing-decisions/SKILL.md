@@ -5,6 +5,9 @@ description: Use when a feature’s behavior or edge cases change, or a decision
 
 # Capturing decisions
 
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
+
 **Keep current behavior rules near their owner and preserve why they changed.**
 Use project artifacts, not conversation history, for facts the next engineer needs.
 
@@ -70,3 +73,5 @@ remember something already there, record what was non-obvious about it instead.
 - Before acting on a record that names a file, function or flag, **verify it still exists.**
 - Correct factual errors. Mark once-valid choices superseded and link their
   replacements; do not silently erase the rationale or weaken a violated rule.
+
+<!-- Generated from framework/; edit the source, not this file. -->

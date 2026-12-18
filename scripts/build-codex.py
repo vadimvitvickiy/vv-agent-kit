@@ -8,6 +8,8 @@ import re
 import shutil
 import tempfile
 
+from render_skills import render
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'codex/plugins'
 OVERRIDES = ROOT / 'codex/overrides'
@@ -136,6 +138,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Check committed packages without changing them')
     args = parser.parse_args()
+    render(check=args.check)
     if not args.check:
         build()
         return

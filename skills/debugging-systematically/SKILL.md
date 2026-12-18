@@ -5,9 +5,16 @@ description: Use when a test fails, a bug is reported, or observed behavior does
 
 # Debugging systematically
 
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
+
 **A fix you cannot explain is a coincidence.** If you cannot name the line that produced the wrong
-value and why, do not change anything. This skill owns *do I know why*; `vvkit:verifying-changes`
+value and why, do not change anything. This guide owns *do I know why*; verification (`vvkit:verifying-changes`)
 owns *did I run it*.
+
+**Investigation only:** stay within read and execution permissions. Return the
+cause or the missing observation. Experiments, edits, mitigation and repair
+require corresponding authority. Do not change files to complete a report.
 
 ## Reproduce before theorizing
 
@@ -33,7 +40,7 @@ owns *did I run it*.
 
 - Follow existing observations through the affected boundaries. Check where
   the expected input first gives the wrong outcome. If causes look alike,
-  use `vvkit:writing-logs` to fill the gap, then reproduce. Do not dump inputs.
+  use observability (`vvkit:writing-logs`) to fill the gap, then reproduce. Do not dump inputs.
 - Verify configuration at both ends of a handoff without exposing values.
   A missing setting can look like a logic defect.
 
@@ -52,7 +59,7 @@ owns *did I run it*.
 ## After a correction
 
 Replay the original failure at the same boundary. Check adjacent callers and
-recovery with `vvkit:verifying-changes`. For intermittent failures compare
+recovery with verification (`vvkit:verifying-changes`). For intermittent failures compare
 exposure and observed rates; one clean run is not proof. Report what remains
 unknown if reproduction or access is unavailable.
 
@@ -74,7 +81,7 @@ band-aid is never revisited.
 - **Two fixes resting on the same assumption fail the same way:** write that premise in one sentence
   and test it before a third fix.
 - Repeated failures exposing coupling are grounds to revisit the boundary
-  with `vvkit:designing-changes`, not proof that a rewrite is needed. Stop
+  with design (`vvkit:designing-changes`), not proof that a rewrite is needed. Stop
   when another attempt cannot distinguish causes. Ask before expanding scope.
 - The human's questions are signals: "is that not happening?" — you assumed; "will it show us…?" —
   evidence was due first; "stop guessing" — fixes without a cause. Go back to reproducing.
@@ -106,4 +113,6 @@ directory. Each fails loudly; a guard that swallows is the band-aid above.
 - [ ] You can name the line that produced the wrong value, not just where it surfaced
 - [ ] You can name the layer that should have rejected it
 - [ ] You can say what the fix breaks if your explanation is wrong
-- [ ] A test fails for this reason now and passes after — see `vvkit:writing-tests`
+- [ ] A test fails for this reason now and passes after — see testing (`vvkit:writing-tests`)
+
+<!-- Generated from framework/; edit the source, not this file. -->

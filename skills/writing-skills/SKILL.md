@@ -8,11 +8,18 @@ description: Use when authoring or editing a skill, agent, command or hook for t
 **A defect here is inherited silently by every project that installs the plugin.** Nothing checks a
 skill against a compiler; the care taken writing it is the only guard.
 
+## Edit the source
+
+For this kit edit engineering decisions in `framework/`, not generated
+`SKILL.md` copies. Discovery metadata belongs in `adapters/skills.json`.
+Run `python3 scripts/build-codex.py` to update both distributions. Keep
+host-specific mechanisms outside the neutral method.
+
 ## Does it belong in a skill?
 
 | The guidance is | It belongs in |
 |-|-|
-| True in any repo, needed only for some tasks | a skill |
+| True in any repo, needed only for some tasks | a linked discipline |
 | True in any repo, needed on literally every turn | the shared workflow entry; optional host routing only points to it |
 | Specific to one repo | `templates/`, or a stack plugin's `templates/` and `rules/`, scaffolded in and owned by that repo |
 | A rule that must hold whether or not the model cooperates | an enforceable project check or supported hook |

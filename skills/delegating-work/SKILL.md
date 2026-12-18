@@ -5,6 +5,9 @@ description: Use when considering an authorized handoff, briefing a worker or as
 
 # Delegating work
 
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
+
 **Keep one writer per workspace.** Stay inline unless delegation is permitted
 and independent investigation or isolation of verbose output merits a handoff.
 File count alone is not a reason to delegate. No worker inherits extra authority.
@@ -38,7 +41,7 @@ output against that unit before applying it elsewhere.
   model policy. Narrow a missed decision or supply a missing fact before
   retrying. Do not assume a model change grants access or independence.
 - Check the result against the original criteria. Return to the unresolved
-  decision, not a separate design or approval process. Use `vvkit:reviewing-code`
+  decision, not a separate design or approval process. Use review (`vvkit:reviewing-code`)
   for independent review.
 
 ## The spawn prompt
@@ -81,5 +84,6 @@ it read them.
 | Re-reading a result that timed out | It can double-count or truncate. Reconcile any side effects before retrying |
 | Reporting a background agent's result before it lands | You do not know what it found until the notification arrives |
 
-Frontmatter fields, tool restrictions, memory, isolation and anti-patterns:
-`references/subagent-reference.md`.
+For host-specific mechanics see `references/subagent-reference.md`.
+
+<!-- Generated from framework/; edit the source, not this file. -->

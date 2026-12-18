@@ -43,7 +43,8 @@ project build variables, such as KIT_TEST_SCHEME, belong in project configuratio
 
 ## Development and updates
 
-Shared skills, commands and role instructions remain in the original source trees.
+Shared content lives in `framework/`. Discovery metadata lives in `adapters/skills.json`.
+Build first renders native skills from those sources, then packages them with commands and roles.
 `scripts/build-codex.py` translates names and runtime assumptions. Small
 platform-specific rewrites live in `codex/overrides/` and `codex/references/`.
 `codex/plugins/` is generated and committed so Git marketplace installation works

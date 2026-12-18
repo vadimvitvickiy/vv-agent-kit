@@ -5,6 +5,9 @@ description: Use when writing a constructor or initialiser, when a type needs a 
 
 # Injecting dependencies
 
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
+
 **A complex collaborator is a required parameter.** Services, engines, controllers, coordinators,
 repositories, clients — whoever configures the object supplies them, not the object itself.
 
@@ -55,3 +58,5 @@ a comment, leaves it for a refactor to break silently.
 - Wiring moves out to a composition point — where that knowledge belongs.
 - **A parameter list that feels too long is information:** the type has too many responsibilities.
   Defaults hide the evidence, not the responsibilities.
+
+<!-- Generated from framework/; edit the source, not this file. -->

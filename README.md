@@ -13,20 +13,15 @@ are optional adapters. Projects own their requirements, tooling and permissions.
 **No installation:** point a reader at [START.md](START.md) in this checkout.
 No automatic discovery is assumed.
 
-Start a feature, fix or refactor with [developing changes](skills/developing-changes/SKILL.md)
-(`vvkit:developing-changes` in Claude, `$vvkit-developing-changes` in Codex).
-The workflow connects existing disciplines by the next unresolved question.
-A bug starts with reproduction. A feature starts with what should change and
-what must stay true. A resumed task starts by checking the work already done.
-Design-only and review-only requests stop at that deliverable.
+[The methodology](framework/methodology.md) defines what to decide, which
+constraints travel with the work and where to stop. [The change workflow](framework/workflows/change.md)
+connects features, bugs, refactors, performance and resume to the relevant
+[engineering disciplines](framework/disciplines/). Read only what the decision needs.
 
-Without a plugin, read the linked file from a trusted checkout. Resolve
-`vvkit:NAME` to `skills/NAME/SKILL.md` or `agents/NAME.md` for a role, or `commands/NAME.md` for a requested command.
-Resolve relative references from the owning file. For `vvkit-STACK:NAME`,
-use the same layout under `plugins/STACK/`. If a tool is unavailable, use
-an authorized equivalent or report the gap. A role read inline is not
-independent review;
-role guidance does not grant tool permissions.
+For native discovery, `vvkit:developing-changes` in Claude and
+`$vvkit-developing-changes` in Codex deliver the same method. Skill names
+and triggers are packaging, not an execution order. No runtime is required.
+See [how the adapters are built](docs/methodology-first.md).
 
 ## Install in Codex
 
@@ -186,7 +181,7 @@ Everything in this repo answers a single question:
 
 | Answer | Home | Consequence |
 |-|-|-|
-| Yes | `skills/`, `agents/`, `commands/`, `hooks/` | Lives in the plugin. Never copied into a project. Updating the plugin updates every project at once. |
+| Yes | `framework/` for engineering guidance; host adapters for operations | Ships through the plugin. Never copied into a project. Updating the plugin updates every project at once. |
 | No | `templates/`, `plugins/<stack>/templates/` and `rules/` | Inert data. `/vvkit:onboard` scaffolds it into a project, which then owns it. |
 
 A target name, a script path, a scheme, a ticket prefix inside a skill is the defect this plugin
@@ -222,7 +217,9 @@ A stack skill is only worth adding where a model gets the stack wrong without it
 ## Layout
 
 ```
-skills/            the neutral tier — the vvkit plugin
+framework/         canonical methodology, workflow, disciplines and references
+adapters/          host discovery metadata, not engineering policy
+skills/            generated native entries plus host authoring guidance
 commands/          /vvkit:onboard, /vvkit:review, /vvkit:scripts, /vvkit:explore, /vvkit:wire,
                    /vvkit:worktree, /vvkit:merge, /vvkit:rebase, /vvkit:open-pr
 agents/            architecture-surveyor, commit-reviewer, test-runner

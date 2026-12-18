@@ -30,3 +30,5 @@ Example: after reconnecting queued clients, compare attempts per operation and
 queue drainage with baseline. A slow dependency can delay correct deliveries;
 a retry loop can overload it. Inspect correlated timings, then vary one cause
 and replay. Report correctness, timing and recovery separately.
+
+<!-- Generated from framework/; edit the source, not this file. -->

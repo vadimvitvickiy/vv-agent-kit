@@ -5,9 +5,12 @@ description: Use when preparing to report your own changes as complete or after 
 
 # Reflecting on changes
 
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
+
 **The first version that works is rarely the one to keep.** It carries the scaffolding of how it was
 found. Read it once more as a reader, not its author. This does not replace an independent review —
-`vvkit:reviewing-code`.
+review (`vvkit:reviewing-code`).
 
 ## Review the requested change, not the staging area
 
@@ -48,7 +51,7 @@ Leave alone what is only taste, and what the project does consistently another w
 - **A pass that finds nothing ends the loop** — say so in one line.
 - **Three passes is the cap.** Still improving on the third means a shape problem; say what keeps
   recurring.
-- Every pass that changed code gets its checks re-run — `vvkit:verifying-changes`. An untested
+- Every pass that changed code gets its checks re-run — verification (`vvkit:verifying-changes`). An untested
   simplification is an untested behavior change.
 
 ## Before reporting done
@@ -57,3 +60,5 @@ Leave alone what is only taste, and what the project does consistently another w
 - [ ] Remaining concerns and limits on coverage are explicit
 - [ ] Other contributors' changes and staging choices are intact
 - [ ] Applicable checks cover the final change
+
+<!-- Generated from framework/; edit the source, not this file. -->

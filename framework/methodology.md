@@ -1,0 +1,45 @@
+# Engineering a change
+
+**Follow the intended outcome, not a list of activities.** Keep four facts in
+view: what must change, what must stay true, how to tell and what was observed.
+A sentence is enough for a local correction. For longer work use the project's
+existing plan. Do not invent a parallel record.
+
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
+
+## Rules that travel with the work
+
+- **Respect the request.** Apply project constraints and permissions. Investigate
+  technical unknowns yourself. Ask only when the unresolved choice changes a
+  product outcome, authority or safety. A design is not permission to implement.
+- **Preserve meaning.** At every handoff carry the same scope, affected revision,
+  authority and acceptance criteria. A specialist returns the answer, evidence
+  and remaining uncertainty, not a second workflow. A lack of evidence cannot
+  turn into a pass. Review alone never authorizes edits or integration.
+- **Pay for the next decision only.** Follow the relevant link, not every link.
+  Reopen a decision when new evidence challenges its basis. Keep unrelated work
+  intact. Do not repeat an external action whose outcome is unknown.
+
+## Choose the deliverable
+
+| Requested result | First question and stopping point |
+|---|---|
+| Implement or resume | Follow the [change workflow](workflows/change.md) at the first unanswered decision. Stop at verified work or a specific gap. |
+| Explain a product | [Explore](disciplines/exploration.md) one path from entry to effect. Return the explanation and its limits. |
+| Diagnose only | [Investigate](disciplines/diagnosis.md) the first divergence. Return the supported cause or missing observation, not a patch. |
+| Recommend a design | [Design](disciplines/design.md) around the affected contracts. Return the recommendation and trade-offs. |
+| Plan only | [Plan](disciplines/planning.md) the order, dependencies and final evidence. Do not execute. |
+| Review only | [Review](disciplines/review.md) the exact requested scope without editing. Return findings and coverage limits. |
+| Assess an outcome | [Verify](disciplines/verification.md) against the requirement. Separate observations from assumptions. |
+
+When a specialty is called during implementation, return to the open decision
+with its result. A standalone request instead ends at its own deliverable.
+
+## Project guidance and delivery
+
+- When asked to establish or revise standing instructions, use [project guidance](disciplines/project-guidance.md).
+  Keep current product rules and rationale in [feature knowledge](disciplines/knowledge.md).
+- For explicit integration work, use [delivery](disciplines/delivery.md). If
+  histories conflict, [reconcile intent](disciplines/conflicts.md) before
+  checking the integrated result. Delivery does not follow automatically from review.

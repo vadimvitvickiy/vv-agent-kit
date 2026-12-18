@@ -5,19 +5,26 @@ description: Use when auditing a test suite for low-value tests, or when deletin
 
 # Pruning tests
 
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
+
 **Report first, edit second, prove every batch.** A deleted test changes what the suite protects.
 
 - The candidate list goes to the person before any test is edited — "clean it up" asks for the list,
   not permission to skip it.
 - The pruner does not grade itself: the proof is numbers, or a separate reviewer.
-- What makes a test low-value is decided in `vvkit:writing-tests`. This skill covers removing it
+- What makes a test low-value is decided in testing (`vvkit:writing-tests`). This guide covers removing it
   without losing protection.
 
 ## Audit
 
-1. **Baseline.** Record every in-scope test's pass/fail before touching anything. A failing test is a
+An audit alone permits no edits or delegation. Work inline by default, grouped
+by production owner. Only if separately authorized, use delegation (`vvkit:delegating-work`)
+for read-only surveys and reconcile their findings across owners.
+
+1. **Baseline.** Use available results or permitted checks. Mark unknown outcomes. A failing test is a
    bug report until shown otherwise — in one subsystem-wide prune, all three baseline failures were
-   real delivery bugs. Fix them at the owner; never delete them.
+   real delivery bugs. Report them to the owner; repair separately only when authorized. Never delete them.
 2. **Read and mark each test by its assertions, not its name** — one named for clearing a window
    asserted it was *not* cleared. Read the production owner, callers and history (did a bug fix add
    it?).
@@ -38,14 +45,12 @@ description: Use when auditing a test suite for low-value tests, or when deletin
 - **A weak test that is the only one reaching a path is rewritten, not deleted.** Deleting one that
   slept and asserted loosely took its path from 65% coverage to 0%.
 
-## While pruning
+## While pruning (only after authorization)
 
 - **Audit doubles too.** Replace a hand-written double with the shared one, keep it with a comment
   naming the control the shared one lacks, or merge copies. The third copy gets promoted.
-- **Duplicated production code behind a cluster of tests:** extract it and test it once.
+- **Duplicated production code behind a cluster of tests:** report the opportunity; production edits require separate scope.
 - **Never weaken a test** to improve the deletion count. One coherent batch per change.
-- **A whole subsystem** splits by production owner: one read-only agent marks each area, then one pass
-  across the marks looks for a redundant layer.
 
 ## Prove the prune
 
@@ -76,7 +81,11 @@ Copy into the work for every batch that deletes, merges or rewrites tests:
 
 CRAP = complexity² × (1 − coverage)³ + complexity. Where the project has tools for coverage, CRAP,
 duplication or mutation testing, use them over hand-run mutants. Coverage commands for a stack are in
-its testing skill — for Swift, `vvkit-swift:swift-testing`.
+its testing guide — for Swift, the Swift testing guide.
 
 Adapted from sergdort's "Pragmatic Testing" agent skill and post (2026), and OpenClaw's `test-audit`
 skill, the source of the baseline and review figures.
+
+Optional when applicable and available: `vvkit-swift:swift-testing`.
+
+<!-- Generated from framework/; edit the source, not this file. -->

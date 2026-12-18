@@ -5,6 +5,9 @@ description: "Use when authoring or updating Codex skills, role instructions, or
 
 # Writing skills for Codex
 
+For this kit edit `framework/` and `adapters/skills.json`, not generated copies.
+Run `python3 scripts/build-codex.py` for both distributions.
+
 Read the bundled `skill-creator` skill for authoring and validation. Keep portable
 workflows in user skills and project facts in AGENTS.md. Use name and description
 frontmatter; keep detailed conditional guidance in references. Verify local links.

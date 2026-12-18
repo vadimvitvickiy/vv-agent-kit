@@ -5,10 +5,8 @@ description: "Use when planning diagnostics for runtime behavior, adding or revi
 
 # Writing logs
 
-**Choose the question before the signal.** When two causes look the same to
-users, identify where they diverge. Reuse existing instrumentation first.
-Implement the smallest missing observation with the behavior and its tests.
-A pure transformation usually needs a focused test, not a new event stream.
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
 
 ## Codex runtime
 
@@ -18,6 +16,11 @@ Delegate only when available and permitted. Inline analysis is not independent
 review. Respect session, project and user limits; never override required approvals.
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
+
+**Choose the question before the signal.** When two causes look the same to
+users, identify where they diverge. Reuse existing instrumentation first.
+Implement the smallest missing observation with the behavior and its tests.
+A pure transformation usually needs a focused test, not a new event stream.
 
 ## Follow one operation
 
@@ -58,4 +61,8 @@ and follow recovery? For ambiguous failures, vary one cause at a time. Verify
 correlation, timing and redaction, using synthetic sensitive markers if useful.
 Check the resulting state independently; telemetry alone cannot prove it.
 
-For Swift APIs and privacy annotations, see `$vvkit-swift-swift-logging`.
+For Swift APIs and privacy annotations, see the Swift logging guide.
+
+Optional when applicable and available: `$vvkit-swift-swift-logging`.
+
+<!-- Generated from framework/; edit the source, not this file. -->

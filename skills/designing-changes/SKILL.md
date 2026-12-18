@@ -5,6 +5,9 @@ description: Use when asked to build, add or change behavior and the approach ha
 
 # Designing changes
 
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
+
 **Resolve product choices before making them in code.** If the intended result
 is clear and implementation was requested, make technical decisions within that
 scope. Do not require approval of every intermediate step. Preserve explicit
@@ -24,7 +27,7 @@ user, project and host approval requirements.
 - **Read before you ask** — files, docs, recent commits. Do not spend the human's attention on what
   the code answers.
 - Trace affected callers, type ownership and previous extensions. For a wider
-  survey use `vvkit:architecture-surveyor` when delegation is allowed and useful;
+  survey use a read-only architecture surveyor when delegation is allowed and useful;
   otherwise inspect the relevant code yourself.
 - If two product outcomes remain plausible, show one case where they differ,
   recommend one and ask which is intended. Pause dependent work, not unrelated
@@ -54,7 +57,7 @@ questions about this code, not reasons to add types:
 - Can the owner accept the variation without unrelated callers branching on
   it? Would every substitute still honor ordering, failures and lifecycle?
 - Does each consumer depend only on capabilities it uses? Keep domain policy
-  independent of storage and transport. Use `vvkit:injecting-dependencies`
+  independent of storage and transport. Use dependencies (`vvkit:injecting-dependencies`)
   where construction hides that boundary.
 
 If the existing boundary fits, extend it. Otherwise name the constraint,
@@ -96,7 +99,11 @@ a new storage layer nor a new fetch. Prefer the smaller change in both cases.
   what stays true, how failure would appear and how to verify the result.
 - Keep durable decisions with the project's designs. Distinguish requirements
   from assumptions. Resolve contradictions rather than guessing product intent.
-- When implementation is authorized, carry the decision into
-  `vvkit:developing-changes` at the next unresolved question. Use
-  `vvkit:planning-changes` when changes depend on one another. Do not restart
+- When implementation is authorized, carry the decision into the
+  change workflow (`vvkit:developing-changes`) at the next unresolved question. Use
+  planning (`vvkit:planning-changes`) when changes depend on one another. Do not restart
   discovery or ask again about settled decisions.
+
+Optional when applicable and available: `vvkit:architecture-surveyor`.
+
+<!-- Generated from framework/; edit the source, not this file. -->

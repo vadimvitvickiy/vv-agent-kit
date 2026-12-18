@@ -5,10 +5,8 @@ description: "Use when adding or changing behavior, fixing a bug, or judging whe
 
 # Writing tests
 
-**A behavior change ships with a test that fails when the change is undone — and with no test that
-cannot name the bug it catches.** Both halves bind. Green proves nothing broke, not that the new code
-runs. Volume is the opposite failure: dozens of tests restating the code, each making the next
-refactor dearer.
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
 
 ## Codex runtime
 
@@ -18,6 +16,11 @@ Delegate only when available and permitted. Inline analysis is not independent
 review. Respect session, project and user limits; never override required approvals.
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
+
+**A behavior change ships with a test that fails when the change is undone — and with no test that
+cannot name the bug it catches.** Both halves bind. Green proves nothing broke, not that the new code
+runs. Volume is the opposite failure: dozens of tests restating the code, each making the next
+refactor dearer.
 
 **Read-only review:** apply the criteria to the diff and existing evidence.
 Report any gap. The following execution and editing steps are for authorized
@@ -70,7 +73,7 @@ hand-off change (new call, ordering, gate or teardown), and a bug that needs two
 
 - **Faking a middle collaborator** is a unit test wearing a component test's name.
 - **A missing seam is no reason to drop to unit.** Move construction to the caller —
-  `$vvkit-injecting-dependencies` — or say the seam is out of scope.
+  dependencies (`$vvkit-injecting-dependencies`) — or say the seam is out of scope.
 - **The database is not an edge to fake with another engine.** SQLite accepts what Postgres rejects.
   Run the real engine, or fake the repository interface and test its queries on the real engine.
 
@@ -142,9 +145,13 @@ untested: the test or check that covers it. For a bug fix: kept, folded or disca
 
 ## Elsewhere
 
-- Framework APIs and assertion shapes: the stack skill — for Swift, `$vvkit-swift-swift-testing`.
-- Deleting, merging or rewriting tests on purpose: `$vvkit-pruning-tests`.
+- Framework APIs and assertion shapes: the platform guide — for Swift, the Swift testing guide.
+- Deleting, merging or rewriting tests on purpose: test maintenance (`$vvkit-pruning-tests`).
 
 Budget, owner-layer and effect-only rules adapted from sergdort's "Pragmatic Testing" agent skill
 (2026), after Orta Therox's *A Pragmatic Approach to iOS Testing*. Negative-test and fixture rules from
 OpenClaw's `test-audit` skill.
+
+Optional when applicable and available: `$vvkit-swift-swift-testing`.
+
+<!-- Generated from framework/; edit the source, not this file. -->

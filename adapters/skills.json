@@ -1,0 +1,89 @@
+{
+  "capturing-decisions": {
+    "source": "disciplines/knowledge.md",
+    "description": "Use when a feature’s behavior or edge cases change, or a decision, correction or rationale would be lost after the session."
+  },
+  "committing-changes": {
+    "source": "disciplines/delivery.md",
+    "description": "Use when writing a commit message, opening a pull request, titling and describing a change for someone else to review, or deciding how to integrate a finished branch."
+  },
+  "debugging-systematically": {
+    "source": "disciplines/diagnosis.md",
+    "description": "Use when a test fails, a bug is reported, or observed behavior does not match expectation, and before proposing or applying any fix."
+  },
+  "delegating-work": {
+    "source": "disciplines/delegation.md",
+    "description": "Use when considering an authorized handoff, briefing a worker or assessing returned work."
+  },
+  "designing-changes": {
+    "source": "disciplines/design.md",
+    "description": "Use when asked to build, add or change behavior and the approach has not been agreed yet, when a request is open-ended or ambiguous about scope, or when an idea needs shaping into a design before any code is written.",
+    "optional": [
+      "vvkit:architecture-surveyor"
+    ]
+  },
+  "exploring-a-codebase": {
+    "source": "disciplines/exploration.md",
+    "description": "Use when starting work in an unfamiliar repository, when locating code across many files, or when a project's code map or architecture notes look stale.",
+    "optional": [
+      "vvkit:architecture-surveyor"
+    ]
+  },
+  "injecting-dependencies": {
+    "source": "disciplines/dependencies.md",
+    "description": "Use when writing a constructor or initialiser, when a type needs a collaborator to do its work, or when adding a parameter so something can be swapped in a test."
+  },
+  "planning-changes": {
+    "source": "disciplines/planning.md",
+    "description": "Use when an agreed design needs turning into an implementation plan, when a written plan is about to be carried out, or when resuming a plan part-way through after a break or a compaction."
+  },
+  "pruning-tests": {
+    "source": "disciplines/test-maintenance.md",
+    "description": "Use when auditing a test suite for low-value tests, or when deleting, merging or rewriting existing tests or test doubles.",
+    "optional": [
+      "vvkit-swift:swift-testing"
+    ]
+  },
+  "reflecting-on-changes": {
+    "source": "disciplines/self-review.md",
+    "description": "Use when preparing to report your own changes as complete or after revising them in response to feedback."
+  },
+  "resolving-conflicts": {
+    "source": "disciplines/conflicts.md",
+    "description": "Use when a merge, rebase or cherry-pick stops on a conflict, or when integrating a branch across a rename, move or other refactor made on the other side."
+  },
+  "reviewing-code": {
+    "source": "disciplines/review.md",
+    "description": "Use when reading a diff or pull request for defects, when acting as the reviewer on a change you did not write, or when review feedback arrives on your own change."
+  },
+  "verifying-changes": {
+    "source": "disciplines/verification.md",
+    "description": "Use when checking a change, measuring performance, exercising a running system or deciding whether a result justifies a completion claim."
+  },
+  "writing-comments": {
+    "source": "disciplines/comments.md",
+    "description": "Use when writing or reviewing comments and doc comments, or when a diff adds explanatory prose alongside code."
+  },
+  "writing-logs": {
+    "source": "disciplines/observability.md",
+    "description": "Use when planning diagnostics for runtime behavior, adding or reviewing logs, traces or metrics, or investigating indistinguishable failures.",
+    "optional": [
+      "vvkit-swift:swift-logging"
+    ]
+  },
+  "writing-project-instructions": {
+    "source": "disciplines/project-guidance.md",
+    "description": "Use when creating or editing a project instruction file, when it has grown long, or when a rule in it also exists in an installed skill."
+  },
+  "writing-tests": {
+    "source": "disciplines/testing.md",
+    "description": "Use when adding or changing behavior, fixing a bug, or judging whether an existing or generated test earns its place.",
+    "optional": [
+      "vvkit-swift:swift-testing"
+    ]
+  },
+  "developing-changes": {
+    "source": "workflows/change.md",
+    "description": "Use when implementing or resuming a feature, behavior change, bug fix, refactor or performance improvement in a project."
+  }
+}

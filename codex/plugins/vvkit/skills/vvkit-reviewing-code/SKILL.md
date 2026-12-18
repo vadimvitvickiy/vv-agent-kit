@@ -5,8 +5,8 @@ description: "Use when reading a diff or pull request for defects, when acting a
 
 # Reviewing code
 
-**A review exists to catch what the author could not see.** Not to show diligence or produce a list.
-What you bring is that you do not share the author's assumptions.
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
 
 ## Codex runtime
 
@@ -16,6 +16,9 @@ Delegate only when available and permitted. Inline analysis is not independent
 review. Respect session, project and user limits; never override required approvals.
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
+
+**A review exists to catch what the author could not see.** Not to show diligence or produce a list.
+What you bring is that you do not share the author's assumptions.
 
 ## Ground rules
 
@@ -79,9 +82,9 @@ Correctness before convention:
   failure.
 - **Remote calls** — no timeout, a retry around a non-idempotent operation, a retry loop with no cap.
 - **Boundaries** — first, last, empty, maximum, negative.
-- **Behavior changing without a test** — `$vvkit-writing-tests` decides whether one is owed.
+- **Behavior changing without a test** — testing (`$vvkit-writing-tests`) decides whether one is owed.
 
-Convention after, and only where established — `$vvkit-writing-comments` for over-commented diffs.
+Convention after, and only where established — comments (`$vvkit-writing-comments`) for over-commented diffs.
 
 ## Review against the requirements
 
@@ -153,3 +156,5 @@ A finding is a claim, and gets the same scrutiny as any claim.
 - **One item at a time, tested each**, blocking first.
 - **A conflict with the human's earlier decision goes to the human.**
 - Acknowledge with the change — "Fixed: the nil path at `Parser.swift:88`" — not "Great catch!".
+
+<!-- Generated from framework/; edit the source, not this file. -->

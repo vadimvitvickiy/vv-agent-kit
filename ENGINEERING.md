@@ -5,7 +5,9 @@ show that the result meets the user's intent. Start with one agent using the
 project's normal tools. Independent review remains a separate responsibility.
 
 The [workflow design](docs/engineering-workflow.md) connects these principles.
-Use the [framework completion plan](docs/framework-completion.md) for priorities. Research cases are examples, not mandatory release prerequisites.
+The [eight-point plan](docs/framework-completion.md) is the completed baseline.
+Use the [methodology-first plan](docs/methodology-first.md) and its source
+[methodology](framework/methodology.md). Research cases are examples.
 
 ## Current priority: finish the kit
 

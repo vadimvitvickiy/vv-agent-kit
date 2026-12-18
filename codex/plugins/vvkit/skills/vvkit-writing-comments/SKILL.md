@@ -5,8 +5,8 @@ description: "Use when writing or reviewing comments and doc comments, or when a
 
 # Writing comments
 
-**The default is no comment.** Names and structure carry the meaning; a comment is for what they
-provably cannot. Where the project has a convention, follow the project.
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
 
 ## Codex runtime
 
@@ -16,6 +16,9 @@ Delegate only when available and permitted. Inline analysis is not independent
 review. Respect session, project and user limits; never override required approvals.
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
+
+**The default is no comment.** Names and structure carry the meaning; a comment is for what they
+provably cannot. Where the project has a convention, follow the project.
 
 ## The one test
 
@@ -69,3 +72,5 @@ git diff -U0 | awk '/^\+ *(\/\/|#|--)/{n++; if (n>1) print; next} {n=0}'
 
 Empty output, or only type-level overviews, passes. Anything else is over the limit until you can
 name why that block earns a second line.
+
+<!-- Generated from framework/; edit the source, not this file. -->

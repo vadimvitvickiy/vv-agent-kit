@@ -3,17 +3,12 @@ name: vvkit-developing-changes
 description: "Use when implementing or resuming a feature, behavior change, bug fix, refactor or performance improvement in a project."
 ---
 
-# Developing changes
+# Engineering a change
 
-**Carry one thread through the work: what must change, what must stay true,
-how to tell, and what you observed.** Keep it inline for a small fix. Use the
-existing plan for longer work. Follow only the links needed for the current
-decision. The request sets the scope. A specialist answers a question; it
-does not start a second workflow. Carry the answer and any remaining
-uncertainty back to the caller. Preserve the requested scope, permissions,
-revision and acceptance criteria at every handoff. A specialist cannot expand
-its authority or turn missing evidence into a pass. Revisit an earlier decision only if new evidence
-changes it. A stand-alone review or investigation ends with its findings.
+**Follow the intended outcome, not a list of activities.** Keep four facts in
+view: what must change, what must stay true, how to tell and what was observed.
+A sentence is enough for a local correction. For longer work use the project's
+existing plan. Do not invent a parallel record.
 
 ## Codex runtime
 
@@ -24,64 +19,93 @@ review. Respect session, project and user limits; never override required approv
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
 
-## Start at the requested outcome
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
 
-- **Feature:** compare current and intended behavior. For an unfamiliar path,
-  use `$vvkit-exploring-a-codebase` to find the entry point, owner and consumers.
-- **Bug:** start with `$vvkit-debugging-systematically`. Carry the reproduction
-  and cause into the fix. If the boundary still fits, skip redesign.
-- **Refactor:** name the obstacle and protect observable behavior before
-  changing structure. Do not silently add functionality.
-- **Performance:** measure a representative workload first. Locate the bottleneck
-  and repeat the same measurement after the change, checking correctness too.
-- **Resume:** check the request, actual edits and last relevant result. Continue
-  at the first unanswered question. Reconcile uncertain effects before retrying.
-  For an interrupted plan, use the resume guidance in `$vvkit-planning-changes`.
-  For a handoff, separate progress from intent with `$vvkit-capturing-decisions`.
+## Rules that travel with the work
 
-Explanation, investigation, design, plan and review requests alone do not
-permit implementation. Answer at the requested scope and stop.
+- **Respect the request.** Apply project constraints and permissions. Investigate
+  technical unknowns yourself. Ask only when the unresolved choice changes a
+  product outcome, authority or safety. A design is not permission to implement.
+- **Preserve meaning.** At every handoff carry the same scope, affected revision,
+  authority and acceptance criteria. A specialist returns the answer, evidence
+  and remaining uncertainty, not a second workflow. A lack of evidence cannot
+  turn into a pass. Review alone never authorizes edits or integration.
+- **Pay for the next decision only.** Follow the relevant link, not every link.
+  Reopen a decision when new evidence challenges its basis. Keep unrelated work
+  intact. Do not repeat an external action whose outcome is unknown.
 
-## Scale the help, not the standard
+## Choose the deliverable
 
-- Known owner and one observable correction: work inline. A change across
-  many files may still be one mechanical decision.
-- Competing contracts or dependent changes: make the boundary and order
-  explicit. One line changing data retention can warrant product clarification.
-- If a contributor misses a constraint, supply a counterexample and narrow
-  the next decision. If the source is missing, retrieve it. If access is
-  missing, report the limit. Changing models will not repair either gap.
-- Drop extra scaffolding once the uncertainty clears. The same outcome,
-  authority limits and independent review requirements apply throughout.
+| Requested result | First question and stopping point |
+|---|---|
+| Implement or resume | Follow the change workflow at the first unanswered decision. Stop at verified work or a specific gap. |
+| Explain a product | Explore (`$vvkit-exploring-a-codebase`) one path from entry to effect. Return the explanation and its limits. |
+| Diagnose only | Investigate (`$vvkit-debugging-systematically`) the first divergence. Return the supported cause or missing observation, not a patch. |
+| Recommend a design | Design (`$vvkit-designing-changes`) around the affected contracts. Return the recommendation and trade-offs. |
+| Plan only | Plan (`$vvkit-planning-changes`) the order, dependencies and final evidence. Do not execute. |
+| Review only | Review (`$vvkit-reviewing-code`) the exact requested scope without editing. Return findings and coverage limits. |
+| Assess an outcome | Verify (`$vvkit-verifying-changes`) against the requirement. Separate observations from assumptions. |
+
+When a specialty is called during implementation, return to the open decision
+with its result. A standalone request instead ends at its own deliverable.
+
+## Project guidance and delivery
+
+- When asked to establish or revise standing instructions, use project guidance (`$vvkit-writing-project-instructions`).
+  Keep current product rules and rationale in feature knowledge (`$vvkit-capturing-decisions`).
+- For explicit integration work, use delivery (`$vvkit-committing-changes`). If
+  histories conflict, reconcile intent (`$vvkit-resolving-conflicts`) before
+  checking the integrated result. Delivery does not follow automatically from review.
+
+## Enter where the uncertainty is
+
+| Situation | What to establish before changing code |
+|---|---|
+| Feature or changed requirement | Compare intended and observed behavior. Trace (`$vvkit-exploring-a-codebase`) the real owner and affected consumers if unfamiliar. A defect is not a requirement. |
+| Bug | Reproduce and diagnose (`$vvkit-debugging-systematically`) the first divergence. Carry the cause and reproducer into the correction. Skip redesign if the boundary still fits. |
+| Refactoring | Name the structural obstacle. Protect observable contracts and change structure in independently checkable steps. Do not silently add functionality. |
+| Performance | Measure (`references/runtime-checks.md`) a representative workload before editing. Locate the bottleneck and compare equivalent runs, including correctness and resource trade-offs. |
+| Resume | Reconcile the current request, edits, revision and last result with the handoff (`$vvkit-capturing-decisions`). Inspect uncertain effects before retrying. For an interrupted plan, use execution and recovery (`references/executing-a-plan.md`). |
 
 ## Decide before editing
 
-1. Investigate technical unknowns yourself. If materially different product
-   outcomes remain possible, use `$vvkit-designing-changes` to clarify the
-   deciding example. Honor explicit approvals and access limits. Otherwise
-   proceed within the request; work inline unless delegation is authorized.
-2. Can the existing owner support the change without breaking callers or
-   duplicating policy? For a boundary decision use **Extend or refactor?** in
-   `$vvkit-designing-changes`. Verify any prerequisite before adding the feature.
-3. Choose an observation that would distinguish success from a plausible
-   mistake. Check uncertain prerequisites early and decide how to distinguish
-   likely causes of failure. For dependent changes without a plan, carry this
-   into `$vvkit-planning-changes`. Otherwise continue the next unfinished task.
-   For a local fix, go directly from the reproduction to the correction.
+1. **Would two reasonable choices produce different user-visible results?**
+   Look for the owning requirement. If unresolved, clarify the distinguishing example (`$vvkit-designing-changes`) and pause only dependent work. Otherwise
+   proceed within authorization. Work inline unless delegation (`$vvkit-delegating-work`)
+   is permitted and useful.
+2. **Can the owner extend this without breaking callers or duplicating policy?**
+   For a boundary decision use design (`$vvkit-designing-changes`). If not,
+   protect existing behavior, decompose only the obstruction and verify
+   preservation before adding the feature. A presentation filter need not
+   change storage; account isolation may require changing who owns the cache.
+3. **Which observation rules out a plausible wrong result?** Check uncertain
+   prerequisites early. Identify failure modes that would look alike and how
+   to distinguish them. For dependent changes plan (`$vvkit-planning-changes`)
+   around those decisions. Otherwise move directly to the correction.
+
+Scale structure to uncertainty, not file count. A broad rename may be mechanical;
+a one-line retention change may need clarification. If a constraint is missed,
+supply a counterexample. Retrieve a missing fact; report a missing permission.
+Do not change models to solve either. Drop scaffolding once uncertainty clears.
 
 ## Implement, check and respond to evidence
 
-- Build the change with `$vvkit-writing-tests` for behavior. If failures would
-  look alike, use `$vvkit-writing-logs` to close diagnostic gaps as you develop.
-- Inspect your changes with `$vvkit-reflecting-on-changes`. Use
-  `$vvkit-verifying-changes` to compare the finished result with the original
-  expectation, including affected callers. Recheck after edits.
-- A mismatch goes back to `$vvkit-debugging-systematically`. If the cause
-  invalidates a boundary, revisit design. If evidence is missing, obtain the
-  distinguishing observation or report the gap. Do not weaken the criterion.
-- Use `$vvkit-reviewing-code` to request independent review after substantial
-  work and before default-branch merges. If unavailable, report it pending;
-  self-review is not independent. Review does not authorize integration.
-- Reconcile the owning feature note with `$vvkit-capturing-decisions`. Report
-  what changed, what was observed and what remains uncertain. Stop at the
-  requested deliverable.
+- Develop behavior with behavioral tests (`$vvkit-writing-tests`). Close
+  diagnostic gaps (`$vvkit-writing-logs`) alongside the feature so a
+  failure can be explained. Observe the actual effect independently of logs.
+- Inspect the change (`$vvkit-reflecting-on-changes`) and verify (`$vvkit-verifying-changes`)
+  the original expectation, preserved contracts and affected callers. Recheck
+  after edits. Use platform guidance for platform-specific decisions.
+- If evidence is insufficient, obtain the missing observation or report the gap.
+  If behavior is wrong, investigate (`$vvkit-debugging-systematically`). Return to
+  implementation for a local defect, design for an invalid boundary, or the
+  requirement for conflicting intent. Replay the original failure after repair.
+- Request independent review (`$vvkit-reviewing-code`) after substantial work
+  and before default-branch merges. If unavailable, report it pending. Self-review
+  is not independent. Integration requires separate authorization.
+- Reconcile feature knowledge (`$vvkit-capturing-decisions`) with the approved
+  change. Report what changed, what was observed and what remains uncertain.
+  Stop at the requested result.
+
+<!-- Generated from framework/; edit the source, not this file. -->

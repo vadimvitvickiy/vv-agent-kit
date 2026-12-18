@@ -8,8 +8,8 @@ request. It is not a summary of this file — this file is the short pointer, th
 
 > **Does this text stay true in another repo?**
 
-Yes → it belongs in `skills/`, `agents/`, `commands/` or `hooks/`, and every project that installs
-the plugin gets it.
+Yes → edit `framework/` for engineering decisions. See [the adapter contract](docs/methodology-first.md)
+for discovery and generated files. Host mechanisms belong to the relevant adapter.
 
 No → it belongs in `templates/`, or a stack plugin's `templates/` and `rules/`, which are inert data
 that `/vvkit:onboard` scaffolds into a project, after which that project owns it.
@@ -20,6 +20,8 @@ exact defect this plugin exists to prevent. If you are writing one, you are writ
 ## Before you open a pull request
 
 ```bash
+python3 scripts/build-codex.py
+python3 scripts/build-codex.py --check
 ./scripts/validate.sh                  # must exit 0
 ./scripts/validate.sh tests/fixtures   # must exit 1
 claude plugin validate .               # must exit 0

@@ -5,8 +5,8 @@ description: "Use when checking a change, measuring performance, exercising a ru
 
 # Verifying changes
 
-**Evidence before assertions.** Check actual outcomes on the relevant revision.
-Never claim to have run a command you did not run.
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
 
 ## Codex runtime
 
@@ -16,6 +16,10 @@ Delegate only when available and permitted. Inline analysis is not independent
 review. Respect session, project and user limits; never override required approvals.
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
+
+**Evidence before assertions.** Check actual outcomes on the relevant revision.
+Use only authorized observations and commands. An assessment-only request
+ends with results and gaps. Never claim to have run a command you did not run.
 
 ## Scope while iterating, sweep at the end
 
@@ -38,7 +42,7 @@ Check what the user sees and what survives downstream, including recovery.
 Name simulated dependencies. A log saying “saved” does not prove a durable
 write. After a retry, inspect identities and counts, not only the response.
 
-For performance or capacity claims read `references/runtime-checks.md`.
+For performance or capacity claims read runtime checks (`references/runtime-checks.md`).
 A correct result can be too slow. A fast error can lower average latency.
 Do not require load tests for unrelated work.
 
@@ -47,9 +51,9 @@ Do not require load tests for unrelated work.
 - Separate what passed, what failed (including pre-existing failures) and
   what was not exercised. Name the build, environment and scope that matter.
   A local demonstration is not a production observation.
-- If actual and expected outcomes differ, use `$vvkit-debugging-systematically`.
-  Reproduce, repair the cause and replay the original scenario plus affected
-  paths. When blocked, identify the missing evidence rather than retrying blindly.
+- If actual and expected outcomes differ, use diagnosis (`$vvkit-debugging-systematically`).
+  Report the mismatch. Only with repair authority correct the cause and replay
+  the original scenario plus affected paths. When blocked, name the missing evidence.
 
 ## Read the result, not the log
 
@@ -75,3 +79,5 @@ Do not require load tests for unrelated work.
 - [ ] For tests, the intended cases ran with nonzero passing evidence
 - [ ] Required checks ran and each claimed behavior has a matching observation
 - [ ] Anything unverified is stated as unverified
+
+<!-- Generated from framework/; edit the source, not this file. -->

@@ -5,6 +5,9 @@ description: Use when planning diagnostics for runtime behavior, adding or revie
 
 # Writing logs
 
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
+
 **Choose the question before the signal.** When two causes look the same to
 users, identify where they diverge. Reuse existing instrumentation first.
 Implement the smallest missing observation with the behavior and its tests.
@@ -49,4 +52,8 @@ and follow recovery? For ambiguous failures, vary one cause at a time. Verify
 correlation, timing and redaction, using synthetic sensitive markers if useful.
 Check the resulting state independently; telemetry alone cannot prove it.
 
-For Swift APIs and privacy annotations, see `vvkit-swift:swift-logging`.
+For Swift APIs and privacy annotations, see the Swift logging guide.
+
+Optional when applicable and available: `vvkit-swift:swift-logging`.
+
+<!-- Generated from framework/; edit the source, not this file. -->

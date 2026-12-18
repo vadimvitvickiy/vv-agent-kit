@@ -24,7 +24,9 @@ validator that passes everything is worse than none.
 
 Everything answers one question: **does this text stay true in another repo?**
 
-Yes → `skills/`, `agents/`, `commands/`, `hooks/` of the plugin it belongs to. No → `templates/`, or a
+Yes → `framework/` for shared engineering guidance. Edit `adapters/skills.json` for discovery.
+Run `python3 scripts/build-codex.py` to refresh generated skills and Codex packages.
+Host-specific skills, agents, commands and hooks stay with their plugin. No → `templates/`, or a
 stack plugin's `templates/` and `rules/`.
 
 A repo-specific fact in a skill is the defect this kit exists to prevent. If you find yourself

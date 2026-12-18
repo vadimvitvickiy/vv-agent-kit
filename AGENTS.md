@@ -6,7 +6,8 @@ commit, push, and local plugin refresh.
 
 For modernization work, follow [the engineering plan](ENGINEERING.md).
 
-For implementation work in this checkout, start with
-[the shared workflow](skills/developing-changes/SKILL.md). Without native
-plugin discovery, read `vvkit:NAME` as `skills/NAME/SKILL.md` for a skill or
-`agents/NAME.md` for a role. A role is guidance, not a launch instruction.
+For implementation work, use [the methodology](framework/methodology.md).
+Edit shared engineering guidance under `framework/`, never its generated
+copies. Run `python3 scripts/build-codex.py` to refresh both distributions and
+`python3 scripts/build-codex.py --check` to check parity. See the
+[adapter contract](docs/methodology-first.md).

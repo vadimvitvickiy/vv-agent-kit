@@ -5,6 +5,9 @@ description: Use when a merge, rebase or cherry-pick stops on a conflict, or whe
 
 # Resolving conflicts
 
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
+
 **A conflict is two intents meeting, not two texts.** Picking a side per line, or pasting both
 halves, produces code neither author wrote. Work out what each side meant, and write code that does
 both.
@@ -56,7 +59,7 @@ both merge and rebase without a conflict and failed on import.
 
 - For every old name on your list: `git grep -n '<old name>'`. Every hit outside comments and
   changelogs is code to update, whichever side wrote it.
-- Then build and test the integrated tree — `vvkit:verifying-changes`. The grep finds renames only,
+- Then build and test the integrated tree — verification (`vvkit:verifying-changes`). The grep finds renames only,
   not a changed default, a reordered argument, a call that now happens twice.
 
 | Operation | The fix lands in |
@@ -70,3 +73,5 @@ both merge and rebase without a conflict and failed on import.
   on top of the refactor, and the human decides.
 
 Source for the term: Martin Fowler, "SemanticConflict".
+
+<!-- Generated from framework/; edit the source, not this file. -->

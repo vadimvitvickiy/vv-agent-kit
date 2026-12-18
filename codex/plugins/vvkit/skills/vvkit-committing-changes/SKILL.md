@@ -5,7 +5,8 @@ description: "Use when writing a commit message, opening a pull request, titling
 
 # Committing changes
 
-**The diff shows what changed. Everything you write is for the why.**
+**Scope:** Answer the requested question. A reference does not authorize edits,
+delegation, external actions or integration. Return evidence and limits to the caller.
 
 ## Codex runtime
 
@@ -16,6 +17,8 @@ review. Respect session, project and user limits; never override required approv
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
 
+**The diff shows what changed. Everything you write is for the why.**
+
 ## Ground rules
 
 - **The repo's convention wins.** Read `git log --oneline -20` first; follow its prefixes, types,
@@ -25,7 +28,7 @@ Claude hooks and plugin commands are not active in this package. Existing
 - **Check the branch first.** On `main` or `master`, branch — unless history shows the project commits
   there directly with no merges or PRs, and the human asked. Then say so.
 - **One logical change per commit.** A rename mixed with a behavior change makes `bisect` land on an
-  unreadable diff — `$vvkit-debugging-systematically`.
+  unreadable diff — diagnosis (`$vvkit-debugging-systematically`).
 
 ## Subject line
 
@@ -70,7 +73,7 @@ Really both `feat` and `fix` means really two commits.
 - **Description**, in order:
   1. **What changed** — grouped by area, not file. Name the entry point to start reading from.
   2. **Why** — the problem, and the approach chosen over which alternative.
-  3. **What was verified** — commands run and what they said — `$vvkit-verifying-changes`. "Tests
+  3. **What was verified** — commands run and what they said — verification (`$vvkit-verifying-changes`). "Tests
      pass" without a command is an assertion.
   4. **Out of scope** — deferred work, and what a reviewer would otherwise flag as missing.
 - Call out what needs a human decision: a schema change, a new dependency, a user-visible behavior
@@ -82,7 +85,7 @@ Really both `feat` and `fix` means really two commits.
 
 Integration is the human's decision. Before a default-branch merge, require
 independent review of the actual change including conflict fixes per
-`$vvkit-reviewing-code`. If absent, stop. A test waiver never waives review.
+review (`$vvkit-reviewing-code`). If absent, stop. A test waiver never waives review.
 Pin both tips and the candidate tree. Verify the exact candidate from clean
 inputs. Immediately before integration, confirm both tips are unchanged and
 both worktrees clean. Stop on movement or dirty state; refresh affected
@@ -117,3 +120,5 @@ verified tree before cleanup. Without integration authorization, present options
 - [ ] The title reads correctly with no other context
 - [ ] The description names what was verified, with the command
 - [ ] The diff is small enough to review, or the split is explained
+
+<!-- Generated from framework/; edit the source, not this file. -->
