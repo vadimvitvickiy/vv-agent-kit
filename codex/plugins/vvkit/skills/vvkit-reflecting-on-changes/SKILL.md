@@ -33,14 +33,12 @@ review (`$vvkit-reviewing-code`).
 - For a read-only request report findings. If ownership is unclear, flag the
   ambiguity instead of editing someone else's work.
 
-## Check ownership before polishing
+## Check the implemented design
 
-For a boundary change, trace the implemented path against the design (`$vvkit-designing-changes`).
-Name the consumer protected from change and check its actual dependencies.
-Look for a removed substitution point, a lost identity, or policy moved into
-an adapter that would have to be copied into its replacement. Check who can
-write each fact when results arrive out of order. Correct concrete regressions
-before simplifying; a green suite does not establish architectural compatibility.
+For changed boundaries, compare the actual dependencies and behavior with the
+design (`$vvkit-designing-changes`). Check that responsibilities remain coherent and that
+unaffected consumers retain their guarantees. Explain or correct discrepancies;
+passing tests alone do not establish this.
 
 ## What to look for, in order
 

@@ -65,15 +65,9 @@ with its result. A standalone request instead ends at its own deliverable.
    Look for the owning requirement. If unresolved, clarify the distinguishing example (`vvkit:designing-changes`) and pause only dependent work. Otherwise
    proceed within authorization. Work inline unless delegation (`vvkit:delegating-work`)
    is permitted and useful.
-2. **Can the owner extend this without breaking callers or duplicating policy?**
-   When connecting layers or changing ownership, use design (`vvkit:designing-changes`)
-   to trace the decisions across boundaries. If the owner cannot extend safely,
-   protect existing behavior, decompose only the obstruction and verify
-   preservation before adding the feature. A presentation filter need not
-   change storage; account isolation may require changing who owns the cache.
-   If there is no local precedent, establish owners, lifetimes and dependencies
-   first. State which consumer must remain unaffected by a plausible change.
-   Do not begin a cross-boundary implementation with those decisions implicit.
+2. **Does the design support the change?** For changes spanning responsibilities,
+   use design (`vvkit:designing-changes`) to establish ownership and required
+   contracts before editing. Decide whether to extend or refactor first.
 3. **Which observation rules out a plausible wrong result?** Check uncertain
    prerequisites early. Identify failure modes that would look alike and how
    to distinguish them. For dependent changes plan (`vvkit:planning-changes`)
@@ -96,12 +90,6 @@ Do not change models to solve either. Drop scaffolding once uncertainty clears.
   If behavior is wrong, investigate (`vvkit:debugging-systematically`). Return to
   implementation for a local defect, design for an invalid boundary, or the
   requirement for conflicting intent. Replay the original failure after repair.
-- Before calling cross-boundary work complete, show where the intended
-  separation and existing contracts survived in code. If failures can look
-  like success, exercise one and inspect the distinguishing diagnostic.
-  Record non-obvious guarantees and their rationale in the feature's durable
-  knowledge, not only in the final answer. Correct omissions within scope;
-  report blocked checks or edits as gaps even when all tests pass.
 - Request independent review (`vvkit:reviewing-code`) after substantial work
   and before default-branch merges. If unavailable, report it pending. Self-review
   is not independent. Integration requires separate authorization.

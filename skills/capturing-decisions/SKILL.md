@@ -18,8 +18,7 @@ Use project artifacts, not conversation history, for facts the next engineer nee
   one, keep a short note beside the owning code using the project's conventions.
   Respect edit permissions and avoid scaffolding unrelated features.
 - Define the terms, current rule and meaningful edge cases in product language.
-  Preserve why a dependency must remain replaceable, what survives a change
-  of lifetime, and which result wins when sources disagree, where relevant.
+  Preserve the reasons behind constraints future changes must respect.
   Link the checks that demonstrate them. Separate known defects and unanswered
   questions from guarantees. Do not invent history for undocumented behavior.
 - Compare the diff with the note. For an intentional change update the rule,

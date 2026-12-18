@@ -46,87 +46,34 @@ user, project and host approval requirements.
 - **Recheck assumptions as evidence changes.** Re-read them when fixes keep landing on new variants of one
   problem, or when work goes unusually smoothly.
 
-## Extend or refactor?
+## Decide where responsibilities belong
 
-For a boundary change, follow a caller through the decision to its effect.
-Compare direct extension with the smallest decomposition. Apply SOLID as
-questions about this code, not reasons to add types:
+Trace the requested behavior through its consumers. Use project decisions and
+comparable work to distinguish required contracts from incidental structure.
+Where no precedent fits, derive the boundaries from the behavior and constraints.
 
-- Which decisions change for different reasons? Separate those responsibilities
-  and keep each shared rule in one place. Similar syntax alone is not a rule.
-- Can the owner accept the variation without unrelated callers branching on
-  it? Would every substitute still honor ordering, failures and lifecycle?
-- Does each consumer depend only on capabilities it uses? Keep domain policy
-  independent of storage and transport. Use dependencies (`vvkit:injecting-dependencies`)
-  where construction hides that boundary.
+Apply SOLID as questions about the proposed change:
 
-If the existing boundary fits, extend it. Otherwise name the constraint,
-protect the old contract with passing behavioral checks, change the structure
-and rerun those same checks **before** enabling the new behavior. Resolve
-regressions separately. Do not preserve a known defect as a requirement.
+- Which decisions change together? Keep them cohesive. Give each rule one
+  owner and hide details that other components should not need to know.
+- Can the owner accommodate this change without unrelated consumers changing
+  or duplicating policy? Depend on the capabilities each consumer needs, not
+  implementation details. Use dependencies (`vvkit:injecting-dependencies`) when needed.
+- What guarantees do callers rely on? Check that alternatives preserve them.
+  Before changing a boundary, establish its purpose and account for each
+  guarantee that the request does not explicitly change.
 
-For example, adding a second account may require isolating cache ownership.
-Check both restoration and a late response from the previous account; fixing
-one need not fix the other. Filtering rows already on screen needs neither
-a new storage layer nor a new fetch. Prefer the smaller change in both cases.
-
-## Derive boundaries from the project
-
-For a change spanning components, read the applicable project decisions and
-trace a comparable feature from its caller to its effects. Identify which
-constraints are required, which are local conventions and which are just one
-implementation. Scope a convention to the subsystem where it holds. If two
-patterns coexist, compare their contracts and reasons for changing; neither
-recency nor frequency decides which fits.
-
-When several sources contribute to one outcome, identify who reconciles them,
-which source is authoritative when they disagree, and who interprets the result.
-Would changing how data arrives force unrelated consumers to change their
-rules? Would a new presentation requirement alter data acquisition? If so,
-move the leaking decision behind the smallest meaningful contract. Prefer an
-existing owner that already makes that decision. If no precedent fits, explain
-the boundary in terms of the current requirement, not a preferred pattern.
-Do not introduce a layer that only forwards calls to complete a diagram.
-
-## When there is no reliable precedent
-
-A small codebase may show how to render a result but say nothing about who
-should produce it. For the first cross-boundary change, establish the missing
-contracts **before implementation**. Use the existing design note or a short
-inline decision, not a mandatory template or approval round.
-
-1. Trace one normal operation and one partial failure. For each independently
-   changing fact name its identity, lifetime, authoritative source, permitted
-   writer and what happens on failure or a late result. Do not lose information
-   another decision needs or replace unrelated state as one snapshot.
-2. Assign owners for external translation, persistence, coordination, business
-   rules and presentation where applicable. Keep source-specific details out
-   of consumers. Do not make a UI component coordinate unrelated sources or
-   a storage implementation interpret remote responses merely because it
-   holds the result. Combine responsibilities only when they change together;
-   explain why. These are decisions, not required classes.
-3. Challenge the proposed boundaries with one realistic variation. For a
-   replaceable dependency, describe how a second implementation could satisfy
-   the consumer contract, including failures and timing. If substitution
-   requires rewriting the consumer or duplicating policy, revise the boundary
-   now. Do not implement hypothetical alternatives.
-
-Before removing or narrowing an existing seam, check its callers, requirements,
-checks and relevant history. One implementation is not proof the contract is
-unused. Preserve required substitution and explain where it moves. If intent
-is missing, prefer a compatible change; ask only when the choice affects the
-product or authority and cannot be resolved from evidence.
+Extend directly when the existing design fits. Otherwise identify the specific
+obstruction, protect required behavior, refactor only what blocks the change
+and verify preservation before adding new behavior. Do not preserve a known
+defect as a requirement or introduce abstractions for hypothetical needs.
 
 ## Shape the design
 
 - **Data shape first.** Get the types and their states right before the logic; make illegal states
   unrepresentable rather than checked for.
-- **Preserve distinctions callers act on.** Before collapsing outcomes into a
-  missing value, count or flag, ask whether two causes require different actions.
-  An empty result can mean “nothing matched” or “source unavailable”. If one
-  clears the screen and the other preserves cached data, carry that distinction
-  to the decision owner. If both lead to the same action, keep the simpler type.
-  Map technical errors to stable meanings; keep raw diagnostics out of the contract.
+- **Preserve distinctions callers act on.** Combine outcomes only when doing
+  so leaves the consumer able to make every required decision.
 - **Parse at the boundary, trust inside.** Validate outside data once, where it enters; keep business
   logic in pure functions behind that boundary.
 - **Subtract before you add.** Look for complexity the change lets you remove first.
