@@ -33,6 +33,9 @@ jobs:
       - name: Swift script summary output
         run: bash tests/swift-script-summary.sh
 
+      - name: Test reminder and Go summary
+        run: bash tests/test-gate.sh
+
       - name: Hooks fail open on garbage input
         run: |
           status=0

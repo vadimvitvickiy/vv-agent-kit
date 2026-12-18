@@ -149,8 +149,9 @@ by asking the build system, never by their folder — see `vvkit:exploring-a-cod
 
 **Hooks are registered by the plugins, not wired here.** `session-context` and a stack's lint hook are
 active wherever their plugin is enabled and no-op where they do not apply. The test gate is the only hook that can block a
-turn, so it stays inert until the project opts in — which happens by having `scripts/test.sh`, not by
-configuration.
+turn, so it stays inert until the project opts in — through an executable `scripts/test.sh` or
+an explicit `KIT_TEST_COMMAND`. Legacy runners may need the passing-run marker
+described in `/vvkit:scripts`.
 
 Copy each selected pack's `env` from `pack.json` into the `env` of `.claude/settings.json` — the Go
 pack sets `KIT_SOURCE_GLOB` to `*.go`, which narrows the test gate to Go sources. Unset, the gate

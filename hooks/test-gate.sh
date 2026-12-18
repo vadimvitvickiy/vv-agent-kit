@@ -1,25 +1,13 @@
 #!/usr/bin/env bash
-# Stop — the kit mandates a test with every behaviour change. Where PR CI runs no
-# unit tests, this is the only automated gate on that rule.
-#
-# Fires at most ONCE per session (sentinel), and only when a source file was
-# touched more recently than the newest local test run. One blocked turn is
-# enough: the model either runs the tests or states why the change is exempt.
-#
-# OPT-IN. This hook is registered for every project the plugin is installed in,
-# but it is the only one that can block a turn, so it stays inert unless the
-# project opted in. A blocking gate applied to a project that never asked for it
-# is worse than no gate at all — it gets the whole plugin disabled.
-#
-# A project opts in by having `scripts/test.sh` (written by /vvkit:scripts), or by
-# setting KIT_TEST_COMMAND explicitly. The script is preferred because it also
-# writes the run log this gate reads: without something writing that log, the
-# gate fires on every session regardless of whether tests ran.
+# Stop — one opt-in reminder per session, never proof of coverage. Enable
+# with an executable scripts/test.sh or KIT_TEST_COMMAND. The test scripts
+# publish a start-time marker only after a nonempty successful run. Legacy
+# runs without that marker may need to be acknowledged manually.
 #
 # Configuration:
 #   KIT_TEST_COMMAND   explicit test command; overrides scripts/test.sh
 #   KIT_SOURCE_GLOB    pathspec for source files         (default: every file but *.md, *.txt)
-#   KIT_TEST_LOG_DIR   dir whose newest file marks a run (default .agents/state/test-runs)
+#   KIT_TEST_LOG_DIR   marker directory (default $KIT_LOG_ROOT/test-runs)
 #
 # Fail-open: anything unexpected exits 0 so a bug here can never wedge a session.
 set -uo pipefail
@@ -30,7 +18,7 @@ payload="$(cat)"
 # A Stop hook that blocks re-enters Stop when the follow-up turn ends. Bail then.
 jq -e '.stop_hook_active == true' >/dev/null 2>&1 <<<"$payload" && exit 0
 
-session="$(jq -r '.session_id // "unknown"' <<<"$payload" 2>/dev/null)" || exit 0
+session="$(jq -er '.session_id | strings | select(test("^[a-zA-Z0-9._-]+$"))' <<<"$payload" 2>/dev/null)" || exit 0
 cwd="$(jq -r '.cwd // empty' <<<"$payload" 2>/dev/null)" || exit 0
 [ -n "$cwd" ] || exit 0
 cd "$cwd" 2>/dev/null || exit 0
@@ -46,7 +34,7 @@ else
   exit 0
 fi
 
-log_dir="${KIT_TEST_LOG_DIR:-.agents/state/test-runs}"
+log_dir="${KIT_TEST_LOG_DIR:-${KIT_LOG_ROOT:-.agents/state}/test-runs}"
 
 # The pathspecs ride in the positional parameters: macOS still ships bash 3.2,
 # where an empty array under `set -u` errors. With no glob configured, every
@@ -68,7 +56,7 @@ sentinel="${TMPDIR:-/tmp}/kit-test-gate-${session}"
 
 # BSD and GNU stat disagree on the mtime flag.
 mtime() {
-  stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null
+  stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null
 }
 
 changed="$(
@@ -89,17 +77,14 @@ done <<<"$changed"
 [ "$newest_change" -gt 0 ] || exit 0
 
 newest_test=0
-if [ -d "$log_dir" ]; then
-  for f in "$log_dir"/*; do
-    [ -f "$f" ] || continue
-    m="$(mtime "$f")" || continue
-    [ -n "$m" ] || continue
-    [ "$m" -gt "$newest_test" ] && newest_test="$m"
-  done
+marker="$log_dir/vvkit-passed"
+if [ -f "$marker" ] && [ ! -L "$marker" ]; then
+  newest_test="$(mtime "$marker")" || exit 0
 fi
-[ "$newest_test" -ge "$newest_change" ] && exit 0
+# Second-resolution ties cannot establish whether a file changed mid-run.
+[ "$newest_test" -gt "$newest_change" ] && exit 0
 
-: >"$sentinel"
+(set -C; : >"$sentinel") 2>/dev/null || exit 0
 count="$(printf '%s\n' "$changed" | grep -c .)"
 
 # Only files touched since the last test run are actionable; a long-lived branch
@@ -109,15 +94,15 @@ recent="$(
     [ -f "$f" ] || continue
     m="$(mtime "$f")" || continue
     [ -n "$m" ] || continue
-    [ "$m" -gt "$newest_test" ] && printf '%s\n' "$f"
+    [ "$m" -ge "$newest_test" ] && printf '%s\n' "$f"
   done <<<"$changed" | head -10
 )"
 
 {
-  printf 'Test gate: %s source file(s) changed with no local test run since.\n\n' "$count"
+  printf 'Test gate: %s changed file(s); no newer passing-run marker.\n\n' "$count"
   printf '%s\n' "$recent" | sed 's/^/  /'
-  printf '\nRun `%s`, or state explicitly which exemption applies\n' "$test_cmd"
-  printf '(see vvkit:writing-tests — generated code, pure layout, renames).\n'
+  printf '\nRun `%s`, report an existing result or explain the gap\n' "$test_cmd"
+  printf '(older or custom scripts may not write vvkit-passed).\n'
   printf 'This gate fires once per session — it will not block you again.\n'
 } >&2
 exit 2

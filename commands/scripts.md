@@ -7,7 +7,7 @@ invokes the same commands.
 
 ```
 scripts/build.sh   compile-check; exit 0 means it compiles
-scripts/test.sh    run tests; writes a run log the Stop hook reads, fails when 0 tests ran
+scripts/test.sh    run tests; requires a nonempty passing run for the Stop reminder
 scripts/lint.sh    lint; skips with a message when the linter is not installed
 scripts/db.sh      local database: up, migrate, reset (local only), seed, psql — backend only
 ```
@@ -78,16 +78,21 @@ Order matters: `.compile` is built from the raw logs `build.sh` and `test.sh` te
 before the first build reports zero compile entries. That is correct, not a failure — say so, and
 re-run after step 4.
 
-`Brewfile` lists what these need. `brew bundle` installs it, and every script degrades to a working
-slower path when a tool is absent rather than failing.
+`Brewfile` lists helper tools. Swift result parsing requires `jq` and an
+Xcode version providing `xcresulttool get test-results summary`.
 
-## 5. Wire the gate
+## 5. Wire the reminder
 
-`scripts/test.sh` existing is what activates the Stop test gate, and its run log is what the gate
-reads. Nothing else needs configuring.
+An executable `scripts/test.sh` or explicit `KIT_TEST_COMMAND` opts into one
+Stop reminder per session. The kit templates clear `vvkit-passed` before the
+run, create a temporary file at start and rename it to `vvkit-passed` only
+on success with a positive pass count. Preserve that start timestamp. Use
+`KIT_TEST_LOG_DIR` or `$KIT_LOG_ROOT/test-runs` (default `.agents/state/test-runs`).
 
-If the project has no tests yet, say so: the gate stays inert until `scripts/test.sh` can actually
-run something, which is correct — a gate firing in a project with nothing to run gets disabled.
+For existing scripts compare the template, merge the relevant changes without
+replacing local edits, and check a pass and a skipped run. A legacy log alone
+no longer suppresses the reminder. Missing evidence is not proof of failure,
+and a marker does not establish coverage of the change.
 
 ## 5b. Offer the map hook
 

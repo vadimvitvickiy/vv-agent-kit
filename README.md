@@ -170,7 +170,7 @@ configuration and hooks:
 | `session-context` | Injects branch and working-tree state at session start |
 | `using-vvkit` | Injects which skill to load in which situation, at session start and after `/clear` or compaction |
 | `subagent-model-gate` | Refuses a subagent launch that names no `model`, which would inherit the session's. Never picks one itself. On by default; `KIT_SUBAGENT_MODEL_GATE=0` turns it off |
-| `test-gate` | Blocks the turn once per session when source changed after the last test run — **inert unless the project opts in** |
+| `test-gate` | One reminder per session for changes without a newer passing-run marker — **inert unless the project opts in** |
 | `swiftlint` (`vvkit-swift`) | Autocorrects an edited Swift file; surfaces only what it could not fix |
 | `gofmt` (`vvkit-go`) | Formats an edited Go file with goimports, or gofmt when goimports is absent |
 | `db-guard` (`vvkit-backend`) | Refuses schema-dropping tool commands (`drizzle-kit push --force`, `prisma migrate reset`, `rails db:reset`, `migrate drop`) and DROP/TRUNCATE/unbounded DELETE or UPDATE sent to a non-local database, until re-run with `KIT_DB_ACK=1`. A tripwire, not a security boundary; `KIT_DB_GUARD=0` turns it off |
@@ -247,7 +247,7 @@ and `${CLAUDE_PLUGIN_ROOT}` resolves only inside that manifest.
 
 ```
 scripts/build.sh          compile-check
-scripts/test.sh           run tests; writes the log the Stop hook reads
+scripts/test.sh           run tests; publish a marker after a nonempty passing run
 scripts/lint.sh           lint; fails on errors only
 scripts/map.sh            regenerate the ranked code map
 scripts/setup-tooling.sh  bind xcodebuildmcp and sourcekit-lsp to Xcode's cache
@@ -257,8 +257,11 @@ They auto-detect project, scheme and simulator at runtime — nothing is substit
 scheme does not break them. Every performance choice in them was measured on a large Xcode project;
 the table in `commands/scripts.md` records what and why.
 
-`scripts/test.sh` existing is also what activates the test gate, and its run log is what makes that
-gate honest. Without something writing that log, the gate fires whether or not tests ran.
+An executable `scripts/test.sh` or explicit `KIT_TEST_COMMAND` enables the
+Stop reminder. Existing projects: merge the [marker changes](commands/scripts.md#5-wire-the-reminder)
+into your runner. Plain logs no longer suppress reminders. The marker is a
+local hint only, not evidence that the right cases ran. Concurrent runs,
+timestamp ties and untracked environments can make this hint unreliable.
 
 `setup-tooling.sh` exists because two tools pick a build location for you and neither says so. The
 `xcodebuildmcp` CLI builds into a private store — 3.53 GB of duplicate cache measured on one
