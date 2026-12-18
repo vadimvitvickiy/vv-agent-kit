@@ -87,7 +87,9 @@ commands as unverified. Report contradictions rather than rewriting requirements
 
 Keep project rules and approval requirements. Add only missing entry points,
 non-obvious constraints and links to the existing feature and decision homes.
-For new files use `templates/CLAUDE.md` as a starting point. Omit unused
+Use `AGENTS.md` as the shared entry. Start new guidance from `templates/AGENTS.md`.
+Link required project skills and documents by task. If a Claude entry is needed,
+point it to the shared entry without overwriting existing rules. Omit unused
 sections, placeholders, unresolved paths and references to unavailable skills.
 Do not create a parallel knowledge store. For minimal setup go to step 9.
 

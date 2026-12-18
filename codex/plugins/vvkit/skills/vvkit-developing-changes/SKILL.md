@@ -24,7 +24,13 @@ delegation, external actions or integration. Return evidence and limits to the c
 
 ## Rules that travel with the work
 
-- **Respect the request.** Apply project constraints and permissions. Investigate
+- **Respect project authority.** Start with the target project's `AGENTS.md`
+  where present. Read applicable local rules, linked skills and documents for
+  the task, and the affected feature's requirements. Follow approved constraints even
+  when another design seems preferable. A convention or existing violation
+  is not permission to override a rule. If requirements conflict, identify
+  the conflict and obtain an authorized decision before dependent work.
+- **Respect the request.** Investigate
   technical unknowns yourself. Ask only when the unresolved choice changes a
   product outcome, authority or safety. A design is not permission to implement.
 - **Preserve meaning.** At every handoff carry the same scope, affected revision,
@@ -57,6 +63,11 @@ with its result. A standalone request instead ends at its own deliverable.
 - For explicit integration work, use delivery (`$vvkit-committing-changes`). If
   histories conflict, reconcile intent (`$vvkit-resolving-conflicts`) before
   checking the integrated result. Delivery does not follow automatically from review.
+
+Before deciding how to change a feature, locate its project rules and current
+feature document (`$vvkit-capturing-decisions`). Treat binding requirements as
+acceptance criteria. Carry them through handoffs, including when a later
+request does not repeat them.
 
 ## Enter where the uncertainty is
 
@@ -102,8 +113,10 @@ Do not change models to solve either. Drop scaffolding once uncertainty clears.
 - Request independent review (`$vvkit-reviewing-code`) after substantial work
   and before default-branch merges. If unavailable, report it pending. Self-review
   is not independent. Integration requires separate authorization.
-- Reconcile feature knowledge (`$vvkit-capturing-decisions`) with the approved
-  change. Report what changed, what was observed and what remains uncertain.
-  Stop at the requested result.
+- Check the diff against the applicable rules. For each affected feature,
+  create or reconcile its document (`$vvkit-capturing-decisions`) in the same
+  change. Link the record in the handoff or report why it could not be updated.
+  Do not claim completion with unresolved violations. Report observations and
+  remaining uncertainty. Stop at the requested result.
 
 <!-- Generated from framework/; edit the source, not this file. -->

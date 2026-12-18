@@ -13,7 +13,9 @@ a symlink; ask before writing through an external or shared link.
 
 Use **First contact with an existing product** in $vvkit-exploring-a-codebase.
 Report product purpose, selected target and a representative path to an effect.
-Distinguish verified conventions from policy violations. Link existing feature and decision homes and verified commands.
+Use `AGENTS.md` as the shared entry. Link the required local skills and docs
+by task, existing feature and decision homes, and verified commands. Distinguish
+approved constraints from observed conventions and violations.
 Do not invent requirements. If nothing is missing, leave the checkout alone.
 Report any blocked checks. New layout, ignore rules, skills, hooks, plugins and
 tooling are separate choices. Preserve shared skills in .agents/skills. For

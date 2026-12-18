@@ -121,7 +121,7 @@ Skills load on their own when the situation matches. You never have to name one.
 | `resolving-conflicts` | A merge, rebase or cherry-pick conflicts, or a branch is integrated across a refactor the other side made |
 | `capturing-decisions` | Feature rules, edge cases or decision rationale need preserving |
 | `injecting-dependencies` | Writing a constructor, or adding a parameter so something can be swapped in a test |
-| `writing-project-instructions` | A `CLAUDE.md` is being edited, has grown long, or repeats an installed skill |
+| `writing-project-instructions` | Project rules or links to local skills and documents in `AGENTS.md` need attention |
 | `writing-skills` | Authoring or editing a component of this plugin |
 
 **Go (`vvkit-go`) and Backend (`vvkit-backend`) — tooling, no skills.** They ship scripts,

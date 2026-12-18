@@ -13,9 +13,28 @@ load different files at different times. Keep local constraints at their narrowe
 reliable scope. Name the trigger and path for optional material. Verify that a
 fresh reader can resolve the link without the author's private context.
 
-Use the project’s existing instruction source. If several hosts have entry
-files, link to the same rule where supported; preserve host-specific constraints.
-Do not require a plugin or link to a skill the team cannot resolve.
+Use `AGENTS.md` as the project's shared rulebook and index. In an existing
+project, preserve applicable instructions and link existing sources instead
+of migrating policy without consent. Host entry files can point to it while
+retaining host-specific constraints. No plugin is required.
+
+Keep unconditional rules in `AGENTS.md`. For scoped work state **when** a
+rule applies and **which** relative link the agent must follow: a project skill
+for how to perform the work, a document for what must hold and why. Distinguish
+required reading from optional examples. Verify links from the owning file;
+if a required source is missing, report the gap before depending on it.
+
+## Make the project contract discoverable
+
+Link the approved rules for each relevant scope and explain where to find or
+create a feature document. A fresh reader must be able to find both from the
+project entry without this conversation. Use the existing documentation layout.
+
+For each binding rule state where it applies, what must or must not happen,
+why, and how to verify it. Distinguish requirements from examples and advice.
+Only project owners can approve new policy or exceptions. Propose uncertain
+rules rather than promoting observed patterns to mandates. A shared discipline
+explains how to reason; it cannot replace a stricter local constraint.
 
 ## What goes where
 

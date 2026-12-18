@@ -10,7 +10,13 @@ delegation, external actions or integration. Return evidence and limits to the c
 
 ## Rules that travel with the work
 
-- **Respect the request.** Apply project constraints and permissions. Investigate
+- **Respect project authority.** Start with the target project's `AGENTS.md`
+  where present. Read applicable local rules, linked skills and documents for
+  the task, and the affected feature's requirements. Follow approved constraints even
+  when another design seems preferable. A convention or existing violation
+  is not permission to override a rule. If requirements conflict, identify
+  the conflict and obtain an authorized decision before dependent work.
+- **Respect the request.** Investigate
   technical unknowns yourself. Ask only when the unresolved choice changes a
   product outcome, authority or safety. A design is not permission to implement.
 - **Preserve meaning.** At every handoff carry the same scope, affected revision,

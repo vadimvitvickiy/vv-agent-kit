@@ -5,10 +5,14 @@ Use project artifacts, not conversation history, for facts the next engineer nee
 
 ## Maintain the feature note
 
-- Find the existing authoritative description. If another team owns the rule,
-  link it rather than copying it. On first substantive feature work without
-  one, keep a short note beside the owning code using the project's conventions.
-  Respect edit permissions and avoid scaffolding unrelated features.
+- Every feature touched by implementation needs a discoverable, authoritative
+  description. Reuse an existing page or dedicated section. If absent, create
+  a short document beside the owning code on first touch, following the
+  project's naming and placement rules. Link externally owned rules rather
+  than copying them. Do not generate documents for unrelated features.
+- Read before editing. Update changed requirements, reasons and references
+  alongside the code. Leave accurate records unchanged. For read-only work
+  or missing write authority, report gaps without writing.
 - Define the terms, current rule and meaningful edge cases in product language.
   Preserve the reasons behind constraints future changes must respect.
   Link the checks that demonstrate them. Separate known defects and unanswered
@@ -41,7 +45,7 @@ If the feature owner moved, repair the link where authorized. If the rule
 changed, revisit the examples and dependent callers before trusting old results.
 Treat an uncertain external write as pending until checked at its destination.
 
-## What earns a record
+## What earns a separate decision record
 
 Record it when the reasoning is not recoverable from the code:
 

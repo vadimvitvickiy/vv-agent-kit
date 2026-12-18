@@ -28,6 +28,9 @@ What you bring is that you do not share the author's assumptions.
 - **Scope is the diff.** Read whatever context you need; report only on touched lines. Pre-existing
   problems bury this change's findings. **Exception:** the diff makes an existing defect reachable —
   a dead path now called, an input no longer validated upstream.
+- Compare the diff with applicable project rules and feature knowledge (`$vvkit-capturing-decisions`).
+  Report a violated constraint or missing required documentation against the
+  change that creates the gap. Do not substitute personal design preferences.
 - An empty diff: say so and stop. Reviewing the whole repo instead is a task nobody asked for.
 
 ## Challenge a changed boundary

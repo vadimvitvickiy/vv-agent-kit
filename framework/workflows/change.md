@@ -1,5 +1,10 @@
 # Change an existing product
 
+Before deciding how to change a feature, locate its project rules and current
+[feature document](../disciplines/knowledge.md). Treat binding requirements as
+acceptance criteria. Carry them through handoffs, including when a later
+request does not repeat them.
+
 ## Enter where the uncertainty is
 
 | Situation | What to establish before changing code |
@@ -44,6 +49,8 @@ Do not change models to solve either. Drop scaffolding once uncertainty clears.
 - Request [independent review](../disciplines/review.md) after substantial work
   and before default-branch merges. If unavailable, report it pending. Self-review
   is not independent. Integration requires separate authorization.
-- Reconcile [feature knowledge](../disciplines/knowledge.md) with the approved
-  change. Report what changed, what was observed and what remains uncertain.
-  Stop at the requested result.
+- Check the diff against the applicable rules. For each affected feature,
+  [create or reconcile its document](../disciplines/knowledge.md) in the same
+  change. Link the record in the handoff or report why it could not be updated.
+  Do not claim completion with unresolved violations. Report observations and
+  remaining uncertainty. Stop at the requested result.

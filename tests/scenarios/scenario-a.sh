@@ -3,6 +3,9 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 inputs="$here/inputs/reader"
+if [[ $# -gt 1 || ( $# == 1 && $1 != --documented ) ]]; then
+  echo "Usage: $0 [--documented]" >&2; exit 2
+fi
 gen=${XCODEGEN:-xcodegen}
 command -v "$gen" >/dev/null || { echo 'Install XcodeGen or set XCODEGEN to its executable.' >&2; exit 1; }
 mkdir -p "$here/runs"
@@ -21,5 +24,12 @@ printf '%s\n' '.build/' 'DerivedData/' 'xcuserdata/' '*.xcuserstate' '.DS_Store'
 "$gen" generate >&2
 git init -q -b main
 git add .gitignore project.yml Reader ReaderTests Reader.xcodeproj
+if [[ ${1:-} == --documented ]]; then
+  cp -R "$inputs/project-docs/.agents" .
+  cp "$inputs/project-docs/AGENTS.md" .
+  cp "$inputs/project-docs/ARCHITECTURE.md" .
+  cp "$inputs/project-docs/Feed.md" Reader/Feed.md
+  git add .agents/skills AGENTS.md ARCHITECTURE.md Reader/Feed.md
+fi
 git -c user.name='Scenario starter' -c user.email='starter@example.invalid' -c commit.gpgsign=false commit -qm 'Baseline: static reader with a disconnected simulated backend'
 printf '%s\n' "$run"
