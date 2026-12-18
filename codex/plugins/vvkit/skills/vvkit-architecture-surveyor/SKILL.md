@@ -35,13 +35,12 @@ So for every unit the change would touch or call, look to the sides:
    few, at least three when there are many. One sibling is an anecdote; it may be the outlier.
 2. **Boundaries.** For each boundary a sibling crosses — between layers, modules or processes —
    record the type that goes in, what converts it, and the type that comes out.
-3. **Ownership.** For each type the change would handle, find where it is defined and every place an
-   instance is created. A type created in one place — a decoder, a loader, a constructor function —
-   is owned by that place, and that is a fact the change has to respect.
-4. **Extension history.** For each abstraction the change would use, list its existing entry points
-   and how the most recent one was added — `git log -S'<name>' --oneline`, then the commit. That is
-   the house way of making it accept something new: a sibling function, a new conformance, a
-   parameter.
+3. **Ownership.** Distinguish where data is constructed from where policy is
+   enforced. Trace a writer and a consumer, including deferred effects. Name the
+   owner of the invariant only when supported by evidence.
+4. **Extension history.** Inspect a comparable change and its later corrections.
+   Check what varied, which callers changed and which constraints differed.
+   History supplies examples, not a mandate to repeat the latest approach.
 5. **Dependents.** Who else calls each unit the change would modify.
 
 Read the project's architecture notes and its `AGENTS.md` first when they exist. A stated layering
@@ -51,8 +50,8 @@ rule or a list of known drift outranks anything inferred from examples.
 
 Every pattern is reported as *n of m*, with the command that produced the count. "Factories take
 domain models" is a claim; "38 of 41 do, and these 3 do not" is a finding, and it tells the caller
-which examples not to copy. An outlier is drift until something says otherwise — never report it as
-a second accepted way.
+where to look next. Check outliers for a different contract, migration or known
+exception. Neither frequency nor novelty establishes correctness.
 
 ## Say what does not fit
 
@@ -79,7 +78,7 @@ lines. With no path, return the report itself. Under 150 lines.
 ## For this change
 - Fits as is: <unit> — takes <the change's type> at <file:line>
 - Does not fit: <unit> — no entry point takes <type>; siblings solved it by <what, file:line>
-- Does not exist yet: <what the change will have to add>
+- Contract at risk: <caller, expectation, current owner and supporting evidence>
 
 ## Not verified
 ```

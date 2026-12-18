@@ -33,8 +33,8 @@ permit implementation. Answer at the requested scope and stop.
    deciding example. Honor explicit approvals and access limits. Otherwise
    proceed within the request; work inline unless delegation is authorized.
 2. Can the existing owner support the change without breaking callers or
-   duplicating policy? If not, design the smallest prerequisite refactor.
-   Verify preserved behavior separately before adding the feature.
+   duplicating policy? For a boundary decision use **Extend or refactor?** in
+   `vvkit:designing-changes`. Verify any prerequisite before adding the feature.
 3. Choose an observation that would distinguish success from a plausible
    mistake. For dependent changes without a plan, carry it into
    `vvkit:planning-changes`. With a plan, implement the next unfinished task.

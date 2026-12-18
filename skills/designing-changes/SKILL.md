@@ -43,14 +43,36 @@ user, project and host approval requirements.
 - **Recheck assumptions as evidence changes.** Re-read them when fixes keep landing on new variants of one
   problem, or when work goes unusually smoothly.
 
+## Extend or refactor?
+
+For a boundary change, follow a caller through the decision to its effect.
+Compare direct extension with the smallest decomposition. Apply SOLID as
+questions about this code, not reasons to add types:
+
+- Which decisions change for different reasons? Separate those responsibilities
+  and keep each shared rule in one place. Similar syntax alone is not a rule.
+- Can the owner accept the variation without unrelated callers branching on
+  it? Would every substitute still honor ordering, failures and lifecycle?
+- Does each consumer depend only on capabilities it uses? Keep domain policy
+  independent of storage and transport. Use `vvkit:injecting-dependencies`
+  where construction hides that boundary.
+
+If the existing boundary fits, extend it. Otherwise name the constraint,
+protect the old contract with passing behavioral checks, change the structure
+and rerun those same checks **before** enabling the new behavior. Resolve
+regressions separately. Do not preserve a known defect as a requirement.
+
+For example, adding a second account may require isolating cache ownership.
+Check both restoration and a late response from the previous account; fixing
+one need not fix the other. Filtering rows already on screen needs neither
+a new storage layer nor a new fetch. Prefer the smaller change in both cases.
+
 ## Shape the design
 
 - **Data shape first.** Get the types and their states right before the logic; make illegal states
   unrepresentable rather than checked for.
 - **Parse at the boundary, trust inside.** Validate outside data once, where it enters; keep business
   logic in pure functions behind that boundary.
-- **Extend where the boundary fits.** If extending would duplicate policy or break a caller,
-  protect existing behavior and verify the prerequisite refactor first.
 - **Subtract before you add.** Look for complexity the change lets you remove first.
 - **Operations that can be retried or interrupted are idempotent** — run twice, or after a crash
   halfway, they end in the same state.
