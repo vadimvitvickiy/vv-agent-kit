@@ -70,30 +70,23 @@ Check both restoration and a late response from the previous account; fixing
 one need not fix the other. Filtering rows already on screen needs neither
 a new storage layer nor a new fetch. Prefer the smaller change in both cases.
 
-## Where data crosses into a product feature
+## Derive boundaries from the project
 
-When connecting independent data sources to a user action, identify who owns
-acquisition, coordination, business decisions and rendering. Choose boundaries
-by what can change independently, not one type per noun.
+For a change spanning components, read the applicable project decisions and
+trace a comparable feature from its caller to its effects. Identify which
+constraints are required, which are local conventions and which are just one
+implementation. Scope a convention to the subsystem where it holds. If two
+patterns coexist, compare their contracts and reasons for changing; neither
+recency nor frequency decides which fits.
 
-- A repository hides the mechanics of a coherent data source: transport,
-  storage, representation mapping and reconciliation. Keep wire and storage
-  models behind that boundary. State which data is authoritative and when.
-- When a capability needs several repositories, put their coordination behind
-  a service **before** the consuming business logic. It provides one meaningful
-  operation and owns sequencing, consistency and partial availability. It does
-  not own product decisions just because it has the data. A presenter or use
-  case should not stitch repository responses together. A pass-through service
-  over one adequate contract needs no separate layer.
-- Keep screen lifecycle and user intent separate from rendering. A presenter
-  can consume the capability and give a view render-ready state. Extract a
-  mapper or factory when formatting or projection varies independently. Keep
-  navigation in its existing owner. Compose dependencies at the application
-  boundary, not inside consumers.
-
-Check the design by changing one assumption: replacing storage should not
-change a screen; a visual revision should not require transport changes. Use
-existing equivalents where they already protect those responsibilities.
+When several sources contribute to one outcome, identify who reconciles them,
+which source is authoritative when they disagree, and who interprets the result.
+Would changing how data arrives force unrelated consumers to change their
+rules? Would a new presentation requirement alter data acquisition? If so,
+move the leaking decision behind the smallest meaningful contract. Prefer an
+existing owner that already makes that decision. If no precedent fits, explain
+the boundary in terms of the current requirement, not a preferred pattern.
+Do not introduce a layer that only forwards calls to complete a diagram.
 
 ## Shape the design
 
