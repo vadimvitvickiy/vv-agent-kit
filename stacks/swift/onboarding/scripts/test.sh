@@ -49,9 +49,9 @@ kit_boot_async "$UDID"
 DESTINATION="platform=iOS Simulator,id=$UDID"
 
 FLAGS=()
-while IFS= read -r line; do
-  [ -n "$line" ] && FLAGS+=("$line")
-done < <(kit_common_flags)
+if [ -n "${KIT_DERIVED_DATA:-}" ]; then
+  FLAGS=(-derivedDataPath "$KIT_DERIVED_DATA")
+fi
 
 SAFE="${SCHEME// /_}"
 LOG_DIR="${KIT_TEST_LOG_DIR:-$KIT_LOG_ROOT/test-runs}"
@@ -60,13 +60,13 @@ RESULT="$LOG_DIR/$SAFE.xcresult"
 mkdir -p "$LOG_DIR" || exit 1
 rm -rf "$RESULT" || kit_die "cannot clear stale result: $RESULT"
 
-kit_resolve_packages_if_stale "${PROJECT_ARGS[@]}"
+kit_resolve_packages_if_stale "${PROJECT_ARGS[@]}" -scheme "$SCHEME" ${FLAGS[@]+"${FLAGS[@]}"} || exit $?
 
 # Artifact names are not scheme identities (App and App_Integration overlap).
 # Let Xcode select the scheme's current tests, including any filters.
 printf 'Testing %s on %s\n' "$SCHEME" "$UDID"
 KIT_XCODE_SUMMARY="$SUMMARY" kit_run_logged "$LOG" \
-  kit_timeout "$TIMEOUT" xcodebuild \
+  kit_xcodebuild "$TIMEOUT" \
     "${PROJECT_ARGS[@]}" -scheme "$SCHEME" -destination "$DESTINATION" \
     ${FLAGS[@]+"${FLAGS[@]}"} -resultBundlePath "$RESULT" \
     ${ONLY[@]+"${ONLY[@]}"} test

@@ -13,15 +13,11 @@ export TMPDIR="$fixture/tmp"
 export KIT_SIM=00000000-0000-0000-0000-000000000001
 export KIT_LOG_ROOT="$fixture/logs"
 unset KIT_DERIVED_DATA
-unset KIT_TRUST_BUILD_TOOLS
-(
-  . scripts/lib/common.sh
-  [[ -z $(kit_common_flags) ]]
-  [[ $(KIT_TRUST_BUILD_TOOLS=1 kit_common_flags) == $'-skipMacroValidation\n-skipPackagePluginValidation' ]]
-)
+unset KIT_TRUST_BUILD_TOOLS KIT_XCODE_SCM
 
 cat > bin/xcodebuild <<'SH'
 #!/usr/bin/env bash
+printf '%s\n' "$*" >>calls.log
 result_bundle=""
 derived_data="$PWD/default-build"
 scheme=""
@@ -34,7 +30,7 @@ for arg; do
     -xctestrun) exit 73 ;;
   esac
   case "$arg" in
-    -resolvePackageDependencies) exit 0 ;;
+    -resolvePackageDependencies) exit "${FIXTURE_RESOLVE_STATUS:-0}" ;;
     build|build-for-testing|test|test-without-building|-showBuildSettings) action="$arg" ;;
   esac
   previous="$arg"
@@ -108,7 +104,17 @@ omits_verbose_output() {
   fi
 }
 
+FIXTURE_RESOLVE_STATUS=65 run 65 scripts/build.sh
+contains 'Package resolution failed' console.log
+[[ ! -e $KIT_LOG_ROOT/.packages-stamp ]]
 run 0 scripts/build.sh
+[[ $(grep -c -- '-resolvePackageDependencies' calls.log) == 2 ]]
+if grep -Eq -- '-skipMacroValidation|-skipPackagePluginValidation|-scmProvider' calls.log; then exit 1; fi
+: >calls.log
+KIT_TRUST_BUILD_TOOLS=1 KIT_XCODE_SCM=xcode run 0 scripts/build.sh
+contains '-resolvePackageDependencies' calls.log
+contains ' build' calls.log
+if grep -vF -- '-scmProvider xcode -skipMacroValidation -skipPackagePluginValidation' calls.log; then exit 1; fi
 contains 'verbose build output' console.log
 run 0 scripts/build.sh --summary
 omits_verbose_output

@@ -70,7 +70,7 @@ targets_block() {
   pa="$(kit_project_args 2>/dev/null | tr '\n' ' ')"
   if [ -n "$pa" ]; then
     # shellcheck disable=SC2086
-    if xcodebuild $pa -list -json 2>/dev/null | python3 -c '
+    if kit_xcodebuild "${KIT_DISCOVERY_TIMEOUT:-120}" $pa -list -json 2>/dev/null | python3 -c '
 import json,sys
 try: d=json.load(sys.stdin)
 except Exception: sys.exit(1)

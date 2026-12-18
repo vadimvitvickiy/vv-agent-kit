@@ -54,17 +54,17 @@ else
 fi
 
 FLAGS=()
-while IFS= read -r line; do
-  [ -n "$line" ] && FLAGS+=("$line")
-done < <(kit_common_flags)
+if [ -n "${KIT_DERIVED_DATA:-}" ]; then
+  FLAGS=(-derivedDataPath "$KIT_DERIVED_DATA")
+fi
 
-kit_resolve_packages_if_stale "${PROJECT_ARGS[@]}"
+kit_resolve_packages_if_stale "${PROJECT_ARGS[@]}" -scheme "$SCHEME" ${FLAGS[@]+"${FLAGS[@]}"} || exit $?
 
 LOG="$KIT_LOG_ROOT/build-logs/${SCHEME// /_}.log"
 printf 'Building %s for %s\n' "$SCHEME" "$DESTINATION"
 
 KIT_XCODE_SUMMARY="$SUMMARY" kit_run_logged "$LOG" \
-  kit_timeout "$TIMEOUT" xcodebuild \
+  kit_xcodebuild "$TIMEOUT" \
     "${PROJECT_ARGS[@]}" \
     -scheme "$SCHEME" \
     -destination "$DESTINATION" \

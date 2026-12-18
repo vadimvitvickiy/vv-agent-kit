@@ -41,7 +41,7 @@ kit_scheme() {
   fi
 
   local schemes base preferred
-  schemes="$(xcodebuild "$@" -list 2>/dev/null \
+  schemes="$(kit_xcodebuild "${KIT_DISCOVERY_TIMEOUT:-120}" "$@" -list 2>/dev/null \
     | awk '/Schemes:/{s=1; next} s && NF {gsub(/^[ \t]+|[ \t]+$/,""); print} s && !NF {exit}')"
   [ -n "$schemes" ] || return 1
 
@@ -96,7 +96,7 @@ kit_derived_data() {
     fi
   fi
 
-  xcodebuild "$@" -showBuildSettings 2>/dev/null \
+  kit_xcodebuild "${KIT_DISCOVERY_TIMEOUT:-120}" "$@" -showBuildSettings 2>/dev/null \
     | awk -F' = ' '/^ *BUILD_DIR = /{ sub(/\/Build\/Products$/, "", $2); print $2; exit }'
 }
 
@@ -206,14 +206,16 @@ kit_boot_async() {
 #     builds warm each other. Pass KIT_DERIVED_DATA only for an isolated build.
 #   -disableAutomaticPackageResolution / -skipPackageUpdates — measured to
 #     change nothing. They govern version resolution, not the graph load.
-kit_common_flags() {
-  # Only for explicitly trusted dependencies, never a global Xcode preference.
+# Apply the same trust policy before project discovery, resolution and compilation.
+kit_xcodebuild() {
+  local seconds="$1"; shift
   if [ "${KIT_TRUST_BUILD_TOOLS:-0}" = 1 ]; then
-    printf -- '-skipMacroValidation\n-skipPackagePluginValidation\n'
+    set -- -skipMacroValidation -skipPackagePluginValidation "$@"
   fi
-  if [ -n "${KIT_DERIVED_DATA:-}" ]; then
-    printf -- '-derivedDataPath\n%s\n' "$KIT_DERIVED_DATA"
+  if [ "${KIT_XCODE_SCM:-}" = xcode ]; then
+    set -- -scmProvider xcode "$@"
   fi
+  kit_timeout "$seconds" xcodebuild "$@"
 }
 
 # --- SPM resolution gating --------------------------------------------------
@@ -228,6 +230,7 @@ kit_spm_stamp() {
   # writes a stamp that a later default-store run reads as "already resolved",
   # and the default store is then used unresolved.
   printf 'derived-data=%s\n' "${KIT_DERIVED_DATA:-default}"
+  printf 'scm=%s trust=%s\n' "${KIT_XCODE_SCM:-default}" "${KIT_TRUST_BUILD_TOOLS:-0}"
   # -L follows symlinks. A package directory symlinked into the tree — the normal
   # way a local package under active development is wired in — is walked straight
   # past by a plain find, so its manifest never enters the fingerprint and editing
@@ -239,12 +242,17 @@ kit_spm_stamp() {
 
 kit_resolve_packages_if_stale() {
   local stamp_file="$KIT_LOG_ROOT/.packages-stamp" current
-  current="$(kit_spm_stamp | shasum | cut -d' ' -f1)"
+  current="$({ printf '%s\0' "$@"; kit_spm_stamp; } | shasum | cut -d' ' -f1)"
   if [ -f "$stamp_file" ] && [ "$(cat "$stamp_file" 2>/dev/null)" = "$current" ]; then
     return 0
   fi
-  xcodebuild "$@" -resolvePackageDependencies >/dev/null 2>&1
-  mkdir -p "$(dirname "$stamp_file")"
+  mkdir -p "$KIT_LOG_ROOT" || return 1
+  local log="$KIT_LOG_ROOT/package-resolution.log" status=0
+  kit_xcodebuild "${KIT_RESOLVE_TIMEOUT:-600}" "$@" -resolvePackageDependencies >"$log" 2>&1 || status=$?
+  if [ "$status" -ne 0 ]; then
+    kit_warn "Package resolution failed (exit $status); see $log"
+    return "$status"
+  fi
   printf '%s\n' "$current" >"$stamp_file"
 }
 
