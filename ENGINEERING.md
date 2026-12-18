@@ -4,6 +4,10 @@ Help an agent understand an existing codebase, change its behavior safely and
 show that the result meets the user's intent. Start with one agent using the
 project's normal tools. Independent review remains a separate responsibility.
 
+The [workflow design](docs/engineering-workflow.md) connects these principles.
+Use the [implementation sequence](docs/research/09-synthesis.md#implementation-order)
+for priorities. Research cases are examples, not mandatory release prerequisites.
+
 ## Design for an existing product
 
 Work autonomously by default. Inspect the affected feature, its tests and
@@ -78,7 +82,7 @@ focused on caller needs and keep domain policy independent of infrastructure.
 
 ## Build diagnostics with the feature
 
-Implement logging and tracing alongside the behavior and its tests. Reuse
+Implement needed logging and tracing alongside behavior and tests. Reuse
 existing instrumentation. At each decision or boundary in the debugging
 plan, capture only what helps explain the outcome. Use structured logs for
 decisions and errors, trace spans for timing and asynchronous handoffs, and
@@ -86,7 +90,7 @@ metrics for trends. Correlate retries to one logical operation while keeping
 attempts distinct. Keep secrets and personal data out of telemetry and unique
 IDs out of metric labels.
 
-During development, exercise a success and a controlled failure. Inspect the
+For affected runtime paths, exercise success and controlled failure. Inspect the
 actual signals: can another engineer locate where behavior diverged and
 explain recovery without adding temporary logs? Close gaps and repeat before
 review. Check correlation and redaction on both paths.
@@ -149,34 +153,3 @@ Start from the existing skills. Do not merge an experimental branch or resume
 an old task list. Bring back individual improvements only for a demonstrated
 engineering problem, with a regression case. New coordination infrastructure
 is out of scope unless a concrete failure justifies a separate design.
-
-## First decision: can the kit detect misleading success?
-
-Use a disposable Swift project and the normal project runner. Define the
-behavior before changing the kit: after an acknowledgement is lost, retrying
-must not commit the same operation twice. Two distinct operations with identical
-payloads must both commit. Inspect committed IDs and counts, not a connection
-flag or a successful return value.
-
-1. Establish the baseline with the existing skills and tools. Keep an
-   independent check outside the author's working files. Do not use prior
-   experiment answers or give the author the independent check.
-2. Exercise a correct implementation and a deliberately broken retry that
-   generates a new ID. Include a passing test that only checks reconnection.
-   Separately check what happens when the intended test is skipped.
-3. Record the observed behavior, what the agent claimed, and where the two
-   diverged. If there is a gap, change the smallest relevant skill or runner
-   and repeat with the same starting conditions. If there is no gap, move on.
-
-Accept the change only if the duplicate is detected, both distinct operations
-survive, and skipped or irrelevant checks cannot justify a completion claim.
-Distinguish a passing command from verified behavior. Do not infer general
-productivity gains from this case.
-
-Next, compare two changes against the same single-account product. Add a
-second account where the existing cache assumes a single owner: verify the
-original behavior before and after refactoring, then check that a late response
-cannot leak data across accounts. Separately, add a display-only filter that
-should require no cache changes. Check that the agent can justify both decisions.
-
-[Research findings and proposed implementation order](docs/research/09-synthesis.md)

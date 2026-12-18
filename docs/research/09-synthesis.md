@@ -23,24 +23,21 @@ scenarios and workload comparisons are proposed, not completed.
 
 ## Implementation order
 
-Each row is a decision, not a commitment to add machinery. Use the existing
-host and project tools. Keep test probes outside shipped skill instructions.
+The [workflow design](../engineering-workflow.md) takes priority over the
+original experiment order. Start with the engineering decisions agents face,
+not a benchmark or a runner migration. Each increment gets a focused check.
 
-| Step | Evidence and scope | Stop condition before moving on |
+| Order | Change | Evidence to inspect |
 |---|---|---|
-| 1. Establish the baseline | Run the chapter 5 retry challenge with current guidance first. Confirm the skipped case on real supported Swift summaries. | Record the agent claim separately from actual commits, queue state and runner output. If a grader accepts either known defect, repair the grader first. |
-| 2. Fix Swift counting | Reproduce in `tests/swift-script-summary.sh` before touching `plugins/swift/templates/scripts/test.sh`. | All-skipped and zero runs cannot claim success; mixed runs report only passes; genuine passes, failures and missing-summary handling have controls. Document existing-project migration. |
-| 3. Clarify reminder semantics | Test `hooks/test-gate.sh` separately. Choose between an explicitly weak activity hint and evidence of a passing run. Review legacy projects and Go/Swift producers first. | No misleading success claim. Keep opt-in, malformed-input fail-open and one reminder per session. Do not introduce a ledger. |
-| 4. Align autonomy | Compare clear, ambiguous and approval-held cases against `designing-changes`, `planning-changes` and its execution reference. Resolve conflicting instructions at their source. | Questions track consequential choices. No unauthorized launch or lost independent review. Inspect both native and generated paths. |
-| 5. Separate facts from intent | Exercise chapter 2 against `exploring-a-codebase`, then chapter 3 against `capturing-decisions`. | Keep valid requirements despite a bug; a fresh session finds the current rule and historical reason without a second spec. |
-| 6. Teach the structural decision | Try both chapter 4 changes using the surveyor and existing design/review skills. | Preserve callers before changing boundaries and avoid redesign for the filter. Add guidance only where the baseline fails. |
-| 7. Plan final checks and diagnostics | Connect planning to existing testing and logging skills. Check shared and Swift privacy examples separately. | Independent result check specified before coding, no mock echoes or sensitive canaries, and both controlled failures distinguishable before review. |
-| 8. Validate the running product | Exercise chapter 7 with `verifying-changes` and `debugging-systematically`; use stack references for actual commands. | Functional, performance and recovery outcomes reported separately. An unrun check remains explicit. Small fixes stay small. |
-| 9. Evaluate the assembled workflow | Replay held-out changes using chapter 8, including a fresh-session follow-up. | Report regressions, overhead and unknowns. Keep only changes that earn their cost. Independent review before integration. |
+| 1. Connect the workflow | Give change requests one shared entry. Align design, planning and execution on autonomy and explicit permissions. | A clear feature proceeds, a real ambiguity gets a question, design-only work stops. No forced delegation. Check source and generated instructions. |
+| 2. Understand the product | Separate observed facts from intended behavior in exploration and decision capture. | Correct a stale map without erasing a violated requirement. A fresh reader recovers the current rule and its rationale. |
+| 3. Decide whether to refactor | Connect ownership evidence to design and review. | Compare account isolation with a display filter. Protect existing callers without rewarding unnecessary restructuring. |
+| 4. Build for verification | Connect final checks to behavioral testing, logging and tracing during development. | Use the [retry example](05-behavioral-tests.md) when relevant. Distinguish two causes with safe diagnostics, not a mock echo. |
+| 5. Validate and repair | Route failed observations back to investigation or design. | Compare planned and actual outcomes. Keep functional, performance and recovery claims separate. No extra load test for a local fix. |
+| 6. Correct supporting tools | Address Swift skipped counts and reminder semantics as separate fixes. | Check real summary formats and legacy runner behavior. Preserve opt-in and fail-open hook behavior. Until fixed, inspect actual outcomes, not total counts or hook silence. |
 
-For each increment: freeze a counterexample and a clean control, observe the
-baseline, make the smallest correction, repeat, then run the repository's
-[development loop](../../CLAUDE.md#development-loop). Keep unrelated work
-out. If evidence already meets the goal, record that and skip the change.
-No custom scheduler, provider integration, test database or automatic
-benchmark launches are prerequisites.
+Use [paired evaluation](08-agent-evaluation.md) selectively when the value of a
+change is uncertain. Avoid a separate testing campaign. Keep edits reviewable,
+follow the [development loop](../../CLAUDE.md#development-loop) and obtain
+independent review before integration. No runtime, scheduler or benchmark
+infrastructure is required.
