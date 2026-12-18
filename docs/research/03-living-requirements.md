@@ -41,7 +41,7 @@ decide what the product's Send button means.
 ## Editing policy and check
 
 On first substantive contact, find the existing note or follow the project's
-convention for one nearby. Respect the [decision skill's](../../skills/capturing-decisions/SKILL.md)
+convention for one nearby. Respect the [decision guide's](../../framework/disciplines/knowledge.md)
 restriction on inventing new documentation directories. Link shared rules
 rather than copying them across consumers. During review compare the change
 against the old rule: unchanged, corrected defect, or intentional change?

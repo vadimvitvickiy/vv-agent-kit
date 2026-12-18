@@ -11,7 +11,7 @@ delegation, external actions or integration. Return evidence and limits to the c
 ## Rules that travel with the work
 
 - **Respect project authority.** Start with the target project's `AGENTS.md`
-  where present. Read applicable local rules, linked skills and documents for
+  where present. Read applicable local rules, linked procedures and documents for
   the task, and the affected feature's requirements. Follow approved constraints even
   when another design seems preferable. A convention or existing violation
   is not permission to override a rule. If requirements conflict, identify

@@ -1,17 +1,16 @@
 # Writing project instructions
 
-**Reserve standing guidance for what matters before the first action.** Hosts
-load different files at different times. Keep local constraints at their narrowest
+**Reserve standing guidance for what matters before the first action.**
+Keep local constraints at their narrowest
 reliable scope. Name the trigger and path for optional material. Verify that a
 fresh reader can resolve the link without the author's private context.
 
 Use `AGENTS.md` as the project's shared rulebook and index. In an existing
 project, preserve applicable instructions and link existing sources instead
-of migrating policy without consent. Host entry files can point to it while
-retaining host-specific constraints. No plugin is required.
+of migrating policy without consent.
 
 Keep unconditional rules in `AGENTS.md`. For scoped work state **when** a
-rule applies and **which** relative link the agent must follow: a project skill
+rule applies and **which** relative link to follow: a project procedure
 for how to perform the work, a document for what must hold and why. Distinguish
 required reading from optional examples. Verify links from the owning file;
 if a required source is missing, report the gap before depending on it.
@@ -37,7 +36,7 @@ explains how to reason; it cannot replace a stricter local constraint.
 | Behavior and edge cases | [Feature document](knowledge.md), linked from the relevant index |
 | Why a consequential choice was made | Project decision record, linked from the affected rule |
 | One command | Verified invocation or link to its existing owner |
-| Repeated local work requiring judgment | Project skill or procedural guide |
+| Repeated local work requiring judgment | Project procedure |
 | Deterministic work or enforceable invariant | Existing script, build or CI check; propose missing automation separately |
 
 Use the smallest structure the team can maintain. A heading can be enough.
@@ -45,7 +44,7 @@ Do not replace a stricter local constraint with a generic guide. Before removing
 a duplicate, confirm the destination covers the same scope and is available
 to the team. Avoid private paths, session logs and machine-specific settings.
 
-## When a procedure deserves a local skill
+## When to document a local procedure
 
 Trace a repeated task with project-specific choices, not just a command list.
 Reuse or improve the current procedure before proposing a new one. With

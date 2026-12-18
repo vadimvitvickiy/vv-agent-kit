@@ -45,7 +45,7 @@ targets or prove that a correct operation occurred.
 ## Repair is part of validation
 
 [Effective Troubleshooting](https://sre.google/sre-book/effective-troubleshooting/)
-and [the existing debugging skill](../../skills/debugging-systematically/SKILL.md)
+and [the existing debugging guide](../../framework/disciplines/diagnosis.md)
 favor discriminating experiments. For a growing queue, compare time waiting on
 storage with outbound attempts per operation. Vary one condition, reproduce,
 fix the identified cause and rerun the original failure plus unaffected paths.

@@ -45,7 +45,7 @@ For [authorized delegation](../disciplines/delegation.md), check the actual diff
 and evidence for each returned task. A report that depends on a stale revision,
 missing context or an unresolved choice must not advance dependent work. If
 corrections produce no new evidence, reconsider the assumption or report the
-blocker. A different worker or model requires separate authorization.
+blocker. A handoff does not expand the authorized scope.
 
 ## Finish
 

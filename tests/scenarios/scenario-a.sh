@@ -25,11 +25,11 @@ printf '%s\n' '.build/' 'DerivedData/' 'xcuserdata/' '*.xcuserstate' '.DS_Store'
 git init -q -b main
 git add .gitignore project.yml Reader ReaderTests Reader.xcodeproj
 if [[ ${1:-} == --documented ]]; then
-  cp -R "$inputs/project-docs/.agents" .
-  cp "$inputs/project-docs/AGENTS.md" .
-  cp "$inputs/project-docs/ARCHITECTURE.md" .
-  cp "$inputs/project-docs/Feed.md" Reader/Feed.md
-  git add .agents/skills AGENTS.md ARCHITECTURE.md Reader/Feed.md
+  cp "$inputs/project-docs/BUILD.md.in" BUILD.md
+  cp "$inputs/project-docs/AGENTS.md.in" AGENTS.md
+  cp "$inputs/project-docs/ARCHITECTURE.md.in" ARCHITECTURE.md
+  cp "$inputs/project-docs/Feed.md.in" Reader/Feed.md
+  git add BUILD.md AGENTS.md ARCHITECTURE.md Reader/Feed.md
 fi
 git -c user.name='Scenario starter' -c user.email='starter@example.invalid' -c commit.gpgsign=false commit -qm 'Baseline: static reader with a disconnected simulated backend'
 printf '%s\n' "$run"

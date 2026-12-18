@@ -9,7 +9,7 @@ output against that unit before applying it elsewhere.
 
 ## Single writer is not fresh writer
 
-- **Single writer** is concurrency: never two agents editing at once.
+- **Single writer** is concurrency: never two contributors editing at once.
 - **Fresh writer per task** is context: deliberately discarding context between units.
 
 | A fresh writer per task wins | One writer holding full context wins |
@@ -29,16 +29,12 @@ output against that unit before applying it elsewhere.
 - Give readers independent questions, such as ownership of a boundary or
   compatibility of a contract. Investigate related failures together.
 - Keep product decisions with the main conversation. Check actual permissions,
-  context inheritance, workspace and budget before launching. Use the host’s
-  model policy. Narrow a missed decision or supply a missing fact before
-  retrying. Do not assume a model change grants access or independence.
+  available context and workspace. Supply missing evidence before retrying.
 - Check the result against the original criteria. Return to the unresolved
   decision, not a separate design or approval process. Use [review](review.md)
   for independent review.
 
-## The spawn prompt
-
-Every spawn carries four things; missing one is the usual cause of a useless result.
+## Handoff brief
 
 1. **Objective** — the question, not the procedure. Over-prescribed steps yield shallow work.
 2. **What is ruled out**, so it does not re-derive dead ends.
@@ -69,9 +65,9 @@ it read them.
 |-|-|
 | Fanning out implementers to go faster | Conflicting edits; writes stay serial |
 | Delegating the plan | The planner needs the full conversation |
-| Accepting a subagent's "done" | It reports what it intended |
+| Accepting an unchecked "done" | It reports what it intended |
 | Delegating just because multiple files changed | The same decision may need one context |
 | Omitting the output contract | Unstructured results defeat the isolation |
-| Nesting subagents | Keep ownership with the caller; never assume nested launch permissions |
+| Passing on a task without approval | Keep ownership with the caller; never assume permission to delegate further |
 | Re-reading a result that timed out | It can double-count or truncate. Reconcile any side effects before retrying |
-| Reporting a background agent's result before it lands | You do not know what it found until the notification arrives |
+| Reporting an unfinished investigation | You do not know what it found until the evidence arrives |

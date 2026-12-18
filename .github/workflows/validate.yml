@@ -1,59 +1,19 @@
 name: validate
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
+on: [push, pull_request]
 permissions:
   contents: read
-
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-
-      - name: Structural gate
-        run: ./scripts/validate.sh
-
-      - name: Codex packages match their sources
-        run: python3 scripts/build-codex.py --check
-
-      - name: Validator still has teeth
-        run: |
-          if ./scripts/validate.sh tests/fixtures; then
-            echo "::error::validate.sh accepted the broken fixtures; it is no longer catching anything"
-            exit 1
-          fi
-
-      - name: Shellcheck
-        run: shellcheck --severity=warning hooks/*.sh plugins/*/hooks/*.sh scripts/*.sh plugins/*/templates/scripts/*.sh plugins/*/templates/scripts/lib/*.sh
-
-      - name: Swift script summary output
-        run: bash tests/swift-script-summary.sh
-
-      - name: Test reminder and Go summary
-        run: bash tests/test-gate.sh
-
-      - name: Hooks fail open on garbage input
+      - run: ./scripts/validate.sh
+      - name: Check negative fixtures
         run: |
           status=0
-          for hook in hooks/*.sh plugins/*/hooks/*.sh; do
-            echo 'not json' | "$hook" >/dev/null 2>&1
-            code=$?
-            echo "$hook exit=$code"
-            [ "$code" -eq 0 ] || status=1
-          done
-          if [ "$status" -ne 0 ]; then
-            echo "::error::a hook returned non-zero on unparseable input; a hook must never be able to wedge a session"
-          fi
-          exit "$status"
-
-      - name: Hooks fail open on empty input
-        run: |
-          status=0
-          for hook in hooks/*.sh plugins/*/hooks/*.sh; do
-            : | "$hook" >/dev/null 2>&1 || status=1
-          done
-          exit "$status"
+          output=$(./scripts/validate.sh tests/fixtures 2>&1) || status=$?
+          echo "$output"
+          [[ $status == 1 && $output == *'10 violations'* ]]
+      - run: shellcheck --severity=warning scripts/*.sh stacks/*/templates/scripts/*.sh stacks/*/templates/scripts/lib/*.sh
+      - run: bash tests/swift-script-summary.sh
+      - run: bash tests/go-script-summary.sh

@@ -1,14 +1,11 @@
 # 1. One owner for progression
 
-[Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
-contrasts prescribed workflows with decisions made dynamically. Here the stable
-part is authority and the outcome to achieve; the variable part is which
-specialist can answer the next question. A dispatcher would duplicate the
-host, while a trigger list alone leaves completion ambiguous.
+Authority and the desired result stay fixed. The next question depends on
+what has already been established.
 
 ## Decision and audit
 
-The request owns scope. `developing-changes` owns progression during changes.
+The request owns scope. [The change workflow](../../framework/workflows/change.md) owns progression during changes.
 A specialty can be entered directly: investigation returns a supported cause,
 design a recommendation, review findings. None authorizes the next activity.
 The caller reconciles evidence and changes only the assumption it contradicts.

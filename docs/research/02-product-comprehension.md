@@ -14,8 +14,8 @@ starting point when names are unknown. Neither guarantees discovery of runtime
 registration, a feature flag or code excluded from the active build. Google’s
 infrastructure is not a prerequisite for this approach.
 
-The kit's [exploration skill](../../skills/exploring-a-codebase/SKILL.md)
-already checks target membership. The [surveyor](../../agents/architecture-surveyor.md)
+The kit's [exploration guide](../../framework/disciplines/exploration.md)
+already checks target membership. The [surveyor](../../framework/references/project-investigation.md)
 adds sibling features and extension history. Reuse those questions inline when
 useful. No separate map database, background worker or mandatory report.
 

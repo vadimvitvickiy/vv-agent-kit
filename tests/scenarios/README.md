@@ -44,7 +44,7 @@ The prior solution is local, not bundled: a clean A starter is not an A solution
 ## A with a project contract
 
 `tests/scenarios/scenario-a.sh --documented` adds only the Reader project's
-entry, local build skill, binding architecture rules and initial feature document to the same
+entry, local build procedure, binding architecture rules and initial feature document to the same
 baseline. Have the agent read `Reader/AGENTS.md` from the generated run
 alongside `START.md` and `REQUEST.md`. This variant evaluates following
 project policy, not discovering an architecture unaided. A2 carries these

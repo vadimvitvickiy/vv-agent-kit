@@ -1,0 +1,21 @@
+#!/usr/bin/env ruby
+#
+# Tooling the scripts in this project expect. `brew bundle` to install.
+#
+# Required by scripts/test.sh to read the structured xcresult summary.
+brew "jq"
+
+# scripts/lint.sh.
+brew "swiftlint"
+
+# Turns raw xcodebuild output into something a human can read. scripts/build.sh
+# and scripts/test.sh use it when present; formatter output never supplies counts.
+brew "xcbeautify"
+
+# Supplies `gtimeout`, which bounds every xcodebuild in scripts/build.sh and
+# scripts/test.sh so a wedged build fails instead of hanging. Without it a perl
+# alarm bounds them instead.
+brew "coreutils"
+
+# Optional language server integration for local builds.
+brew "xcode-build-server" unless ENV["CI"]

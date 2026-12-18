@@ -2,7 +2,7 @@
 
 Start with [the method](../START.md) and [the adoption workflow](../framework/workflows/adopt.md).
 The product owns its policy. Adoption helps a team find, decide and maintain
-that policy. It is not a request to install plugins or rework the application.
+that policy. It is not a request to rework the application.
 
 ## Pick the result you need
 
@@ -38,10 +38,10 @@ unrelated features or claim a command ran when it was only inspected.
 | Product investigation | [Explore](../framework/disciplines/exploration.md) the active target; expand only where needed. [C4](https://c4model.com/diagrams) uses different levels of detail for different audiences. No mandatory diagrams. |
 | Architecture recovery | [Trace and contrast](../framework/references/project-investigation.md) real operations, informed by [arc42 runtime scenarios](https://docs.arc42.org/section-6/). [Git history](https://git-scm.com/docs/git-log) helps explain changes but cannot authorize a rule. |
 | Contract | [Classify evidence](../framework/workflows/adopt.md) before proposing a rule. Preserve superseded decisions as advocated by [Nygard](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions). Approval belongs to the project. |
-| Knowledge structure | [Project guidance](../framework/disciplines/project-guidance.md) separates rules, procedures and rationale by reader need, following [Diátaxis](https://diataxis.fr/). Preserve nested instructions; [Codex discovery](https://developers.openai.com/codex/guides/agents-md/) is one host's behavior, not a universal guarantee. |
+| Knowledge structure | [Project guidance](../framework/disciplines/project-guidance.md) separates rules, procedures and rationale by reader need, following [Diátaxis](https://diataxis.fr/). Preserve nested instructions. |
 | Feature lifecycle | [Maintain one behavioral authority](../framework/disciplines/knowledge.md) per feature on first touch and through moves, splits and retirement. Retain the reason, not a transcript. |
-| Local skills | [Select procedures](../framework/disciplines/project-guidance.md) requiring recurring local judgment. [Agent Skills](https://agentskills.io/specification) supports progressive disclosure; use ordinary project links so native discovery is optional. |
-| Unified adoption | [One workflow](../framework/workflows/adopt.md) serves standalone Markdown, Claude and Codex. The host command owns only optional host operations. |
+| Local procedures | [Select procedures](../framework/disciplines/project-guidance.md) requiring recurring local judgment. Use ordinary links from the rulebook. |
+| Unified adoption | [One workflow](../framework/workflows/adopt.md) serves every reader. |
 | Maintenance | [Reconcile affected guidance before review](../framework/workflows/change.md), consistent with [Google's review guidance](https://google.github.io/eng-practices/review/reviewer/looking-for.html). Unchanged evidence should require no edits. |
 
 ## Completion check

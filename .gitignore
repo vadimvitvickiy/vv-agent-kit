@@ -1,7 +1,4 @@
 .DS_Store
-.agents/*
-!.agents/plugins/
-.claude/
 __pycache__/
 
 # Local product evaluations: generated checkouts, builds and observations

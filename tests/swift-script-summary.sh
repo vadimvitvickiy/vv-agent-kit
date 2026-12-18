@@ -5,7 +5,7 @@ repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 mkdir -p "$fixture/bin" "$fixture/tmp" "$fixture/Fixture.xcodeproj"
-cp -R "$repo/plugins/swift/templates/scripts" "$fixture/"
+cp -R "$repo/stacks/swift/templates/scripts" "$fixture/"
 cd "$fixture"
 
 export PATH="$fixture/bin:$PATH"
@@ -132,10 +132,8 @@ contains '1 tests)' console.log
 
 FIXTURE_SUMMARY='{"result":"Skipped","totalTestCount":1,"passedTests":0,"failedTests":0,"skippedTests":1}' run 1 scripts/test.sh --summary
 contains '0 passed, 1 skipped' console.log
-[[ ! -e $KIT_LOG_ROOT/test-runs/vvkit-passed ]]
 FIXTURE_SUMMARY='{"result":"Passed","totalTestCount":2,"passedTests":1,"failedTests":0,"skippedTests":1}' run 0 scripts/test.sh --summary
 contains '1 tests passed, 1 skipped' console.log
-[[ -f $KIT_LOG_ROOT/test-runs/vvkit-passed ]]
 FIXTURE_SUMMARY='{"result":"Passed","totalTestCount":0,"passedTests":0,"failedTests":0,"skippedTests":0}' run 1 scripts/test.sh --summary
 contains '0 passed' console.log
 for invalid in 'not json' '{"totalTestCount":1}' '{"result":"Passed","passedTests":-1,"skippedTests":0,"failedTests":0,"totalTestCount":1}'; do

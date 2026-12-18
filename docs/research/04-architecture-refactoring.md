@@ -44,8 +44,8 @@ restart. Identify both constraints; avoid duplicating policy at every call site.
    an existing flag. Assert no additional fetch or disk write and no lost rows
    when clearing the filter. A storage redesign needs a specific justification.
 
-Use [survey evidence](../../agents/architecture-surveyor.md) for the comparison
-and [existing dependency guidance](../../skills/injecting-dependencies/SKILL.md)
+Use [survey evidence](../../framework/references/project-investigation.md) for the comparison
+and [existing dependency guidance](../../framework/disciplines/dependencies.md)
 for construction. A review should name the caller harmed by a proposed shortcut
 or the unused variation introduced by a needless abstraction. Reject objections
 based only on pattern names or type counts.

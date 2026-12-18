@@ -3,7 +3,7 @@
 **Resolve product choices before making them in code.** If the intended result
 is clear and implementation was requested, make technical decisions within that
 scope. Do not require approval of every intermediate step. Preserve explicit
-user, project and host approval requirements.
+user and project approval requirements.
 
 ## Match the design to the question
 

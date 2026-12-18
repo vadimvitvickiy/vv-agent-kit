@@ -75,5 +75,4 @@ CRAP = complexity² × (1 − coverage)³ + complexity. Where the project has to
 duplication or mutation testing, use them over hand-run mutants. Coverage commands for a stack are in
 its testing guide — for Swift, the Swift testing guide.
 
-Adapted from sergdort's "Pragmatic Testing" agent skill and post (2026), and OpenClaw's `test-audit`
-skill, the source of the baseline and review figures.
+[Sources and attribution](testing.md#sources-and-attribution)

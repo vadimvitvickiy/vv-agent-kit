@@ -131,6 +131,9 @@ untested: the test or check that covers it. For a bug fix: kept, folded or disca
 - Framework APIs and assertion shapes: the platform guide — for Swift, the Swift testing guide.
 - Deleting, merging or rewriting tests on purpose: [test maintenance](test-maintenance.md).
 
-Budget, owner-layer and effect-only rules adapted from sergdort's "Pragmatic Testing" agent skill
-(2026), after Orta Therox's *A Pragmatic Approach to iOS Testing*. Negative-test and fixture rules from
-OpenClaw's `test-audit` skill.
+## Sources and attribution
+
+Budget, owner-layer, maintenance and effect-only guidance draws on sergdort's
+*Pragmatic Testing* (2026), after Orta Therox's *A Pragmatic Approach to iOS
+Testing*. Negative-test and fixture rules and baseline review figures draw on
+OpenClaw's `test-audit`.

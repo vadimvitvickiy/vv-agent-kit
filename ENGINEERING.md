@@ -1,20 +1,12 @@
-# Engineering workflow modernization
+# Engineering workflow principles
 
-Help an agent understand an existing codebase, change its behavior safely and
-show that the result meets the user's intent. Start with one agent using the
-project's normal tools. Independent review remains a separate responsibility.
+Understand an existing codebase, change its behavior safely and
+show that the result meets the user's intent. Use the project's normal tools. Independent review remains a separate responsibility.
 
 The [workflow design](docs/engineering-workflow.md) connects these principles.
 The [eight-point plan](docs/framework-completion.md) is the completed baseline.
 Use the [methodology-first plan](docs/methodology-first.md) and its source
 [methodology](framework/methodology.md). Research cases are examples.
-
-## Current priority: finish the kit
-
-Focus on engineering judgment, coherent handoffs and portability. Use focused
-repository checks for changes. Defer product replays, benchmark campaigns and
-sample applications. Once the kit itself is ready, ask the user to define a
-separate UI and API project and feature brief before starting that evaluation.
 
 ## Design for an existing product
 
@@ -110,7 +102,7 @@ it still pass after a behavior-preserving refactor?** Derive expectations from
 an independent rule, example or invariant. Reject self-comparisons (`a == a`),
 expectations computed by the same production logic and assertions that merely
 repeat a mock's setup. Test the observable outcome at the boundary that owns it.
-See [writing tests](skills/writing-tests/SKILL.md) for the detailed discipline.
+See [writing tests](framework/disciplines/testing.md) for the detailed discipline.
 
 For example, a lost acknowledgement may cause two requests. Counting requests
 does not establish whether the user was charged twice. Check the committed
@@ -153,11 +145,6 @@ where access permits. Missing evidence is not a pass.
 - Keep ordinary fixes small. For a bug, reproduce it, fix it and check the
   regression. Add design work only where a consequential choice needs it.
 - Preserve enduring decisions in the project's own documentation and tests.
-  Keep reusable engineering guidance in one shared skill per discipline.
+  Keep reusable engineering guidance in one shared guide per discipline.
 - Keep the existing review safeguards. Self-review is not independent review.
   If a required review cannot run, report it as pending.
-
-Start from the existing skills. Do not merge an experimental branch or resume
-an old task list. Bring back individual improvements only for a demonstrated
-engineering problem, with a regression case. New coordination infrastructure
-is out of scope unless a concrete failure justifies a separate design.

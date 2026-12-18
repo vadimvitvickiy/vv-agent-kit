@@ -15,9 +15,12 @@ real change. Do not redesign the product or document the whole repository.
 Use the narrowest authorized outcome. None grants permission to install tools,
 change permissions, introduce a directory layout, modify product code or
 publish changes. Resolve links before writes; ask before editing through a
-shared, external or ambiguous target. Preserve nested and host-specific rules.
+shared, external or ambiguous target. Preserve nested and scoped rules.
 
 ## Understand before proposing
+
+Confirm the target revision and build entry before drawing conclusions from
+files on disk. Keep evidence from other revisions separate.
 
 Use [exploration](../disciplines/exploration.md) to distinguish current facts
 from approved intent. For adoption or an unfamiliar architecture, follow the

@@ -45,7 +45,7 @@ Do not require load tests for unrelated work.
 - **Read the count, not just the status.** A typo'd test filter runs zero tests and exits green;
   "0 failures" can mean 0 tests. Check actual passed, failed and skipped cases.
   A total can include skips. Verify the intended cases ran and asserted the rule;
-  an unrelated pass or silent reminder is not evidence for a skipped case.
+  an unrelated pass is not evidence for a skipped case.
 - Incremental builds keyed on source fingerprints can skip a resource-only change entirely.
 - When relying on a cached or filtered run, name the gap.
 

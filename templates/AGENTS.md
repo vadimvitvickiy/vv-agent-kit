@@ -10,7 +10,7 @@ Exceptions: {{WHO_CAN_APPROVE_AND_WHERE_TO_FIND_THE_SCOPE}}
 
 ## Required guidance by task
 
-- Before {{TASK}}, follow [{{PROJECT_SKILL}}]({{RELATIVE_SKILL_PATH}}).
+- Before {{TASK}}, follow [{{PROJECT_PROCEDURE}}]({{RELATIVE_PROCEDURE_PATH}}).
 - For {{AREA}}, apply [{{DESIGN_RULES}}]({{RELATIVE_DOCUMENT_PATH}}).
 - For {{FEATURE}}, read [{{FEATURE_NAME}}]({{RELATIVE_FEATURE_PATH}}).
 

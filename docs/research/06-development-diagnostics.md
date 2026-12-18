@@ -33,9 +33,9 @@ symptom; avoid logging identical errors at every layer.
 
 ## The kit's conflicting defaults
 
-[Shared logging](../../skills/writing-logs/SKILL.md) recommends dense client
+[Shared logging](../../framework/disciplines/observability.md) recommends dense client
 entry logging and whole models while also forbidding personal data. The
-[Swift examples](../../plugins/swift/skills/swift-logging/SKILL.md) show a
+[Swift examples](../../stacks/swift/guides/swift-logging/README.md) show a
 public account ID. [Apple](https://developer.apple.com/documentation/os/generating-log-messages-from-your-code)
 describes privacy controls; the ability to reveal a value does not make it safe.
 [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)

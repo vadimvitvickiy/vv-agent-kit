@@ -8,7 +8,7 @@ deliverable.** This is a decision guide for an agent, not a program that dispatc
 
 ## What the workflow owns
 
-The missing layer is the connection between decisions. A skill tells an agent
+The missing layer is the connection between decisions. A guide tells an agent
 how to investigate a failure. The workflow tells it when a failure invalidates
 a design, which behavior to protect during repair, and what to recheck afterward.
 
@@ -17,7 +17,7 @@ a design, which behavior to protect during repair, and what to recheck afterward
 | User and project | Intended product behavior, constraints, permissions and required approvals | Which generic checklist every project must adopt |
 | Shared workflow | Where to enter, what information to carry, when to reconsider or stop | How to run a particular tool or how many agents to launch |
 | Discipline | How to make one engineering judgment well | Whether the task may expand beyond the request |
-| Stack and host | Applicable commands, capabilities and delivery of the guidance | What a successful product outcome means |
+| Stack and tools | Applicable commands, capabilities and delivery of the guidance | What a successful product outcome means |
 
 Use the request and current project evidence first. Answer technical unknowns by
 investigating. When two plausible product outcomes remain, show the smallest
@@ -52,13 +52,13 @@ phase reports, a new document per task, a database or a narrated checklist.
 
 | Unresolved question | Use only the relevant guidance | Carry forward |
 |---|---|---|
-| What happens today, and where? | [Explore](../skills/exploring-a-codebase/SKILL.md) when the path is unfamiliar | Reachable entry, owner, callers and current observation. Do not rewrite intent to match a bug. |
-| What must change? | [Design](../skills/designing-changes/SKILL.md) when the outcome or boundary needs a decision | Concrete example, invariant and affected consumers. Resolve consequential ambiguity before dependent edits. |
-| Can the owner support it safely? | Compare direct extension with the smallest decomposition. [Survey](../agents/architecture-surveyor.md) for missing ownership facts. | Extend directly or name the blocked contract. If blocked, protect it, refactor, verify unchanged behavior, then add the feature. |
-| How will we prove and debug it? | [Plan](../skills/planning-changes/SKILL.md) for dependent changes; otherwise decide inline before coding | Final observation, plausible counterexample and signals needed to distinguish likely causes. |
-| What should we build now? | Implement the smallest complete behavior with [tests](../skills/writing-tests/SKILL.md) and [diagnostics](../skills/writing-logs/SKILL.md) where needed | Working path, meaningful failure case and usable diagnostic evidence. Reuse existing signals. |
-| Did it work? | [Inspect own work](../skills/reflecting-on-changes/SKILL.md), [verify](../skills/verifying-changes/SKILL.md) the intended result, [request review](../skills/reviewing-code/SKILL.md) when due | Actual result against the criterion, remaining gaps, independent review status. Recheck after edits. |
-| What must survive? | Reconcile the owning feature note with the change; [capture decisions](../skills/capturing-decisions/SKILL.md) that cannot be reconstructed | Current rule, meaningful history and links to checks in project-owned artifacts. No copy of general kit guidance. |
+| What happens today, and where? | [Explore](../framework/disciplines/exploration.md) when the path is unfamiliar | Reachable entry, owner, callers and current observation. Do not rewrite intent to match a bug. |
+| What must change? | [Design](../framework/disciplines/design.md) when the outcome or boundary needs a decision | Concrete example, invariant and affected consumers. Resolve consequential ambiguity before dependent edits. |
+| Can the owner support it safely? | Compare direct extension with the smallest decomposition. [Survey](../framework/references/project-investigation.md) for missing ownership facts. | Extend directly or name the blocked contract. If blocked, protect it, refactor, verify unchanged behavior, then add the feature. |
+| How will we prove and debug it? | [Plan](../framework/disciplines/planning.md) for dependent changes; otherwise decide inline before coding | Final observation, plausible counterexample and signals needed to distinguish likely causes. |
+| What should we build now? | Implement the smallest complete behavior with [tests](../framework/disciplines/testing.md) and [diagnostics](../framework/disciplines/observability.md) where needed | Working path, meaningful failure case and usable diagnostic evidence. Reuse existing signals. |
+| Did it work? | [Inspect own work](../framework/disciplines/self-review.md), [verify](../framework/disciplines/verification.md) the intended result, [request review](../framework/disciplines/review.md) when due | Actual result against the criterion, remaining gaps, independent review status. Recheck after edits. |
+| What must survive? | Reconcile the owning feature note with the change; [capture decisions](../framework/disciplines/knowledge.md) that cannot be reconstructed | Current rule, meaningful history and links to checks in project-owned artifacts. No copy of general kit guidance. |
 
 These are questions, not mandatory calls. Do not load every linked discipline.
 For a formatting-only edit, inspect the output and run applicable project checks;
@@ -69,7 +69,7 @@ cannot satisfy it. Do not merge as a side effect of finishing development.
 
 ## When evidence disagrees
 
-- **Wrong outcome:** [debug](../skills/debugging-systematically/SKILL.md) the first divergence. Repair the identified cause, then replay the original scenario and affected checks.
+- **Wrong outcome:** [debug](../framework/disciplines/diagnosis.md) the first divergence. Repair the identified cause, then replay the original scenario and affected checks.
 - **Cannot distinguish causes:** improve the smallest missing observation and reproduce. A log message is not proof of durable state.
 - **Wrong boundary:** return to the owning contract, protect behavior and re-evaluate extension. Do not stack local fixes on a broken assumption.
 - **Conflicting intent:** surface the concrete disagreement. Do not weaken the test to match the implementation.
@@ -102,11 +102,7 @@ returns an observation or decision, not a command to restart from the beginning.
 
 - A larger trigger table alone cannot explain transitions. A mandatory sequence
   adds cost to small changes. Separate playbooks for every task duplicate rules.
-- Claude can point to the workflow from session routing. Codex needs a discoverable
-  equivalent generated from the same source, not a dependency on Claude hooks.
-  A checkout reader needs a plain path and resolvable local references. Choose
-  the smallest packaging that supplies all three; do not copy this design into
-  project instructions or install new infrastructure.
+- Use direct relative links from the shared entry.
 - Keep research, examples and implementation history outside the common prompt.
   Automate facts tools can establish, such as skipped counts. Leave product
   intent, appropriate decomposition and evidence sufficiency to judgment.
@@ -114,4 +110,4 @@ returns an observation or decision, not a command to restart from the beginning.
 **First slice:** make a settled change proceed, an ambiguous one ask, and a
 design-only request stop. Connect existing design, planning and execution
 instructions without weakening review or explicit approvals. Check those three
-routes on the source and generated package before expanding the workflow.
+routes from the shared entry before expanding the workflow.

@@ -1,7 +1,6 @@
 # 4. Recover the decision, not a transcript
 
-[Anthropic's long-running work study](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
-uses progress records and version history across context windows. [AWS on
+[AWS on
 idempotent operations](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 explains the danger of retrying an ambiguous effect. Borrow reconciliation,
 not mandatory commits, a global feature list or a task database.
