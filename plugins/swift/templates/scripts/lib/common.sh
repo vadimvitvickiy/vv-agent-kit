@@ -153,8 +153,14 @@ kit_sim_udid() {
     ????????-????-????-????-????????????) printf '%s\n' "$KIT_SIM"; return 0 ;;
   esac
 
-  want="${KIT_SIM:-$KIT_SIM_PREFERRED}"
   list="$(kit_sim_list "$os_name")"
+  if [ -n "${KIT_SIM:-}" ]; then
+    candidate="$(kit_sim_match "$list" any "$KIT_SIM")"
+    [ -n "$candidate" ] || return 1
+    printf '%s\n' "$candidate"
+    return 0
+  fi
+  want="$KIT_SIM_PREFERRED"
   [ -n "$list" ] || return 0
 
   # Ranked, and the order is the whole point: a booted preferred device, then any
@@ -212,10 +218,6 @@ kit_apply_xcode_defaults() {
 #     Simulator products need no signing anyway.
 #   -derivedDataPath — omitting it reuses Xcode's shared cache, so IDE and CLI
 #     builds warm each other. Pass KIT_DERIVED_DATA only for an isolated build.
-#     This applies to phases that COMPILE. `test-without-building -xctestrun`
-#     names no project, so omitting the flag there does the opposite: xcodebuild
-#     mints a fresh anonymous DerivedData per run for its logs. test.sh passes it
-#     deliberately — see the comment there before removing it.
 #   -disableAutomaticPackageResolution / -skipPackageUpdates — measured to
 #     change nothing. They govern version resolution, not the graph load.
 kit_common_flags() {

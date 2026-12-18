@@ -126,9 +126,12 @@ Request one after substantial work, and always before merging to the default bra
 reviewer what it cannot infer, and none of your reasoning:
 
 - **What was built** and **what it should do** — the plan, design or ticket.
-- **The exact range**: from the start commit or `git merge-base <base> HEAD` to `HEAD`. Never
-  `HEAD~1` for multi-commit work. For local work include the relevant staged,
-  unstaged and new files unless a narrower scope was requested.
+- **The exact range:** preserve both requested endpoints, even when the end
+  is not HEAD. Pin them to commit IDs for the reviewer. Only when reviewing
+  the current branch without explicit endpoints use the start commit or
+  merge base through HEAD. Never truncate multi-commit work to the last commit.
+  For local work include relevant staged, unstaged and new files unless a
+  narrower scope was requested.
 - **Read-only.** `git show`, `git diff`, `git log`; never move `HEAD` or touch the working tree.
 - **No sub-reviewers.** One seat; a diff too large for one pass is reviewed in passes, and says so.
 

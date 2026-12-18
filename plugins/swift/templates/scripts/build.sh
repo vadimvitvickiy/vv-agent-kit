@@ -43,7 +43,7 @@ done < <(kit_project_args) || kit_die "no .xcworkspace or .xcodeproj found in $(
 if [ "$USE_DEVICE" -eq 1 ]; then
   DESTINATION='generic/platform=iOS'
 else
-  UDID="$(kit_sim_udid iOS)"
+  UDID="$(kit_sim_udid iOS)" || kit_die "requested simulator unavailable: ${KIT_SIM:-iOS}"
   if [ -n "$UDID" ]; then
     DESTINATION="platform=iOS Simulator,id=$UDID"
     kit_boot_async "$UDID"

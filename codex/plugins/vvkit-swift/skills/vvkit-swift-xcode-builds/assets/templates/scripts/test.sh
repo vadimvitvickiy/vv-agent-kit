@@ -49,7 +49,7 @@ done < <(kit_project_args)
 [ -n "$SCHEME" ] || SCHEME="$(kit_scheme "${PROJECT_ARGS[@]}")"
 [ -n "$SCHEME" ] || kit_die "could not determine a scheme; pass --scheme NAME"
 
-UDID="$(kit_sim_udid iOS)"
+UDID="$(kit_sim_udid iOS)" || kit_die "requested simulator unavailable: ${KIT_SIM:-iOS}"
 [ -n "$UDID" ] || kit_die "no available iOS simulator to run tests on"
 kit_boot_async "$UDID"
 DESTINATION="platform=iOS Simulator,id=$UDID"
@@ -68,71 +68,18 @@ MARKER="$LOG_DIR/vvkit-passed"
 rm -f "$MARKER" || exit 1
 PENDING="$(mktemp "$LOG_DIR/.vvkit-run.XXXXXX")" || exit 1
 trap 'rm -f "$PENDING"' EXIT
-rm -rf "$RESULT" 2>/dev/null
+rm -rf "$RESULT" || kit_die "cannot clear stale result: $RESULT"
 
 kit_resolve_packages_if_stale "${PROJECT_ARGS[@]}"
 
-# Two-phase: compiling once and then replaying a prebuilt .xctestrun skips the
-# project reload and target-graph replan on every subsequent run. Measured at 3s
-# versus 14s per invocation on a large project. Falls back to a single-phase run
-# when the .xctestrun cannot be located.
-printf 'Building tests for %s\n' "$SCHEME"
-KIT_XCODE_SUMMARY="$SUMMARY" kit_run_logged "$LOG_DIR/$SAFE.build.log" \
+# Artifact names are not scheme identities (App and App_Integration overlap).
+# Let Xcode select the scheme's current tests, including any filters.
+printf 'Testing %s on %s\n' "$SCHEME" "$UDID"
+KIT_XCODE_SUMMARY="$SUMMARY" kit_run_logged "$LOG" \
   kit_timeout "$TIMEOUT" xcodebuild \
     "${PROJECT_ARGS[@]}" -scheme "$SCHEME" -destination "$DESTINATION" \
-    "${FLAGS[@]}" build-for-testing
-BUILD_STATUS=$?
-
-if [ "$BUILD_STATUS" -ne 0 ]; then
-  printf '\nTEST BUILD FAILED — see %s\n' "$LOG_DIR/$SAFE.build.log" >&2
-  kit_log_errors "$LOG_DIR/$SAFE.build.log"
-  exit "$BUILD_STATUS"
-fi
-
-BUILD_DIR="$(xcodebuild "${PROJECT_ARGS[@]}" -scheme "$SCHEME" -destination "$DESTINATION" \
-  "${FLAGS[@]}" -showBuildSettings 2>/dev/null | awk -F' = ' '/ BUILD_DIR = /{print $2; exit}')"
-# The products directory is SHARED across schemes, so it accumulates one .xctestrun per scheme
-# ever built. Matching anything other than this scheme's own file silently runs a different
-# target's tests and reports them as this scheme's — a green run that tested the wrong code.
-# If this scheme's file is not there, fall back to the slower single-phase run rather than
-# guessing.
-# NEWEST WINS. The products directory is never cleaned, so a scheme accumulates an .xctestrun per
-# destination it has ever been built for, and an older one survives a change that should have
-# invalidated it. `find | head -1` returns directory order, not time order — observed replaying a
-# stale bundle-less file written before a scheme gained its test targets, so the run reported
-# "no test bundles available" and 0 tests while a correct file sat beside it.
-XCTESTRUN=""
-if [ -n "$BUILD_DIR" ] && [ -d "$BUILD_DIR" ]; then
-  XCTESTRUN="$(find "$BUILD_DIR" -maxdepth 1 -name "${SCHEME}_*.xctestrun" \
-    -exec stat -f '%m %N' {} + 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)"
-fi
-
-printf 'Testing %s on %s\n' "$SCHEME" "$UDID"
-if [ -n "$XCTESTRUN" ]; then
-  # -xctestrun names no project, so xcodebuild has nothing to hash a DerivedData
-  # folder from and mints a fresh anonymous one per invocation to hold its Logs/
-  # and TestResults/. Left alone that is one orphan directory per test run —
-  # observed as 86 of them, 24-28K each, beside the single real 1GB cache.
-  # Point it at the store the products came from; the .xctestrun lives inside it.
-  # This does not contradict the "omit -derivedDataPath" rule in lib/common.sh:
-  # that rule protects the *build* cache from being split, and nothing compiles
-  # in this phase.
-  KIT_XCODE_SUMMARY="$SUMMARY" kit_run_logged "$LOG" \
-    kit_timeout "$TIMEOUT" xcodebuild \
-      -xctestrun "$XCTESTRUN" -destination "$DESTINATION" \
-      -derivedDataPath "${XCTESTRUN%%/Build/Products/*}" \
-      -resultBundlePath "$RESULT" \
-      ${ONLY[@]+"${ONLY[@]}"} \
-      test-without-building
-else
-  kit_warn "no .xctestrun located — falling back to a single-phase run (slower)"
-  KIT_XCODE_SUMMARY="$SUMMARY" kit_run_logged "$LOG" \
-    kit_timeout "$TIMEOUT" xcodebuild \
-      "${PROJECT_ARGS[@]}" -scheme "$SCHEME" -destination "$DESTINATION" \
-      "${FLAGS[@]}" -resultBundlePath "$RESULT" \
-      ${ONLY[@]+"${ONLY[@]}"} \
-      test
-fi
+    "${FLAGS[@]}" -resultBundlePath "$RESULT" \
+    ${ONLY[@]+"${ONLY[@]}"} test
 STATUS=$?
 
 # The result bundle is the only authoritative count. Every log-derived number is
@@ -151,11 +98,18 @@ ELAPSED="$(kit_elapsed "$(( $(kit_now) - START ))")"
 if [ "$STATUS" -ne 0 ]; then
   # Both the log and the result bundle are overwritten on the next run, so an
   # intermittent failure is otherwise unattributable. Preserve it now.
-  KEEP="$LOG_DIR/failures/$SAFE-$(date +%Y%m%d-%H%M%S)"
-  mkdir -p "$KEEP"
-  cp "$LOG" "$KEEP/" 2>/dev/null
-  cp -R "$RESULT" "$KEEP/" 2>/dev/null
-  printf '\nTESTS FAILED (%s, %s tests) — preserved in %s\n' "$ELAPSED" "${TOTAL:-unknown}" "$KEEP" >&2
+  printf '\nTESTS FAILED (%s, %s tests)\n' "$ELAPSED" "${TOTAL:-unknown}" >&2
+  if mkdir -p "$LOG_DIR/failures" && KEEP="$(mktemp -d "$LOG_DIR/failures/$SAFE.XXXXXX")"; then
+    for artifact in "$LOG" "$RESULT"; do
+      if [ -e "$artifact" ] && cp -R "$artifact" "$KEEP/"; then
+        printf '%s preserved in %s\n' "${artifact##*/}" "$KEEP" >&2
+      else
+        kit_warn "Missing or not archived: $artifact"
+      fi
+    done
+  else
+    kit_warn "Could not archive diagnostics; check $LOG and $RESULT before rerunning"
+  fi
   DIAGNOSTICS="$(grep -E '^[[:space:]]*"failureText"[[:space:]]*:' <<< "$TEST_SUMMARY" | head -20)"
   if [ -n "$DIAGNOSTICS" ]; then
     printf '%s\n' "$DIAGNOSTICS" >&2

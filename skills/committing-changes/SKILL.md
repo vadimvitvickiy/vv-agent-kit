@@ -74,8 +74,11 @@ Really both `feat` and `fix` means really two commits.
 Integration is the human's decision. Before a default-branch merge, require
 independent review of the actual change including conflict fixes per
 `vvkit:reviewing-code`. If absent, stop. A test waiver never waives review.
-Verify the exact candidate from clean inputs and recheck both tips and the
-result tree before cleanup. Without integration authorization, present options:
+Pin both tips and the candidate tree. Verify the exact candidate from clean
+inputs. Immediately before integration, confirm both tips are unchanged and
+both worktrees clean. Stop on movement or dirty state; refresh affected
+checks and review before proceeding. Confirm the integrated tree matches the
+verified tree before cleanup. Without integration authorization, present options:
 
 1. **Run the full suite on the tree about to be integrated.** Red: report and stop.
 2. **Confirm the base branch** from the plan, the conversation or the upstream — or ask.

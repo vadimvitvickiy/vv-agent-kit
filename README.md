@@ -171,7 +171,7 @@ configuration and hooks:
 | Hook | Event |
 |-|-|
 | `session-context` | Injects branch and working-tree state at session start |
-| `using-vvkit` | Injects which skill to load in which situation, at session start and after `/clear` or compaction |
+| `using-vvkit` | Injects which skill to load in which situation, at session start, resume and after `/clear` or compaction |
 | `test-gate` | One reminder per session for changes without a newer passing-run marker — **inert unless the project opts in** |
 | `swiftlint` (`vvkit-swift`) | Autocorrects an edited Swift file; surfaces only what it could not fix |
 | `gofmt` (`vvkit-go`) | Formats an edited Go file with goimports, or gofmt when goimports is absent |

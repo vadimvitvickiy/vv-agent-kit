@@ -73,7 +73,7 @@ if [ "$SETUP_MCP" -eq 1 ] && [ -f "$TEMPLATE" ]; then
   # A NAME, never the UDID: UDIDs are regenerated per machine and per Xcode
   # install, so a committed one resolves to nothing on the next checkout.
   # xcodebuildmcp re-resolves the name to this machine's UDID at runtime.
-  SIM_UDID="$(kit_sim_udid iOS)"
+  SIM_UDID="$(kit_sim_udid iOS)" || kit_die "requested simulator unavailable: ${KIT_SIM:-iOS}"
   SIM_NAME="$(kit_sim_name "$SIM_UDID" iOS)"
 
   # Xcode keeps the module and compilation caches beside the per-checkout folder,

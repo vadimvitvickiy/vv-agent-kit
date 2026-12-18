@@ -1,6 +1,6 @@
 # Independent architecture review — 983e00c
 
-**Keep the workflow architecture. Not ready to release.** Four independent
+**Original verdict: keep the architecture, block release. All 12 findings subsequently closed in re-review (see below).** Four independent
 read-only sessions of the same model inspected separate exports of the same
 consumer files. No design notes, conversation, git history or other reports
 were supplied. The fresh adopter began at `START.md`. The author checked all
@@ -77,3 +77,18 @@ All findings open at the reviewed revision. Fix in source, regenerate affected
 adapters, then request focused independent re-review of the affected paths.
 Do not treat this architecture review as approval of later changes. No product
 trial, model ranking, new runtime or repository restructure is justified here.
+
+## Focused re-review — core 0.52.1 / Swift 0.16.4
+
+**Closed: 1–12.** The first correction (`53ed152`) left two upstream
+conflicts: the review requester could still substitute HEAD, and direct
+integration checked tips too late. Both paths now preserve the same scope and
+pre-integration checks as their counterparts. The Swift runner selects a scheme
+directly, honors explicit devices and reports diagnostic archival per artifact.
+Only optional pre-merge testing may be skipped, never required review.
+
+A fresh read-only reviewer checked all twelve corrections in the revised source
+and generated instructions. Focused runner fixtures checked overlapping scheme
+names, device pinning and failed archiving. This is neither a live Xcode product
+run nor approval of every commit on the branch. Default-branch integration still
+requires authorization and review of the actual integration candidate.

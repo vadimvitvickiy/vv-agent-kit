@@ -22,4 +22,4 @@ Use the evidence in [the kit audit](research/01-kit-audit.md), [product comprehe
 Check the relevant source and generated artifact at each increment. No product trials
 in this pass. Ask the user about a separate UI/API product only after kit readiness.
 
-See the [independent architecture review](framework/independent-review.md) for the release decision and open findings on `983e00c`.
+See the [independent architecture review](framework/independent-review.md) for the original findings on `983e00c` and focused re-review closing all twelve.

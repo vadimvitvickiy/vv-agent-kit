@@ -19,13 +19,14 @@ cat > bin/xcodebuild <<'SH'
 #!/usr/bin/env bash
 result_bundle=""
 derived_data="$PWD/default-build"
-xctestrun=""
+scheme=""
 previous=""
 for arg; do
   case "$previous" in
     -resultBundlePath) result_bundle="$arg" ;;
     -derivedDataPath) derived_data="$arg" ;;
-    -xctestrun) xctestrun="$arg" ;;
+    -scheme) scheme="$arg" ;;
+    -xctestrun) exit 73 ;;
   esac
   case "$arg" in
     -resolvePackageDependencies) exit 0 ;;
@@ -37,15 +38,7 @@ case "$derived_data" in
   /*) ;;
   *) derived_data="$PWD/$derived_data" ;;
 esac
-products="$derived_data/Build/Products"
-if [ "$action" = -showBuildSettings ]; then
-  printf '    BUILD_DIR = %s\n' "$products"
-  exit 0
-fi
-if [ "$action" = build-for-testing ] && [ "${FIXTURE_TEST_PRODUCTS:-}" = 1 ]; then
-  mkdir -p "$products"
-  touch "$products/Fixture_current.xctestrun"
-fi
+printf 'Scheme %s in %s\n' "$scheme" "$derived_data"
 printf 'verbose %s output\n' "$action"
 if [ "$action" = "${FIXTURE_FAIL_ACTION:-}" ]; then
   if [ "$action" = test ]; then
@@ -58,25 +51,11 @@ if [ "$action" = "${FIXTURE_FAIL_ACTION:-}" ]; then
   fi
   exit 65
 fi
-if [ "$action" = test-without-building ]; then
-  printf 'Replayed %s\n' "$xctestrun"
-fi
-if [ "$action" = test ] || [ "$action" = test-without-building ]; then
+if [ "$action" = test ]; then
   if [ "${FIXTURE_TEST_BUNDLE:-1}" = 1 ]; then mkdir -p "$result_bundle"; fi
   printf 'Test run with 1 test passed\n'
 fi
 SH
-# The template uses BSD stat to order test products. Translate that call on GNU hosts.
-if stat -c '%Y' . >/dev/null 2>&1; then
-  cat > bin/stat <<'SH'
-#!/usr/bin/env bash
-if [ "$1" = -f ] && [ "$2" = '%m %N' ]; then
-  shift 2
-  exec /usr/bin/stat -c '%Y %n' -- "$@"
-fi
-exec /usr/bin/stat "$@"
-SH
-fi
 cat > bin/xcrun <<'SH'
 #!/usr/bin/env bash
 [ "$1" = xcresulttool ] || exit 0
@@ -139,7 +118,6 @@ run 0 scripts/test.sh --summary
 omits_verbose_output
 contains '1 tests passed' console.log
 contains 'test-runs/Fixture.log' console.log
-contains 'verbose build-for-testing output' "$KIT_LOG_ROOT/test-runs/Fixture.build.log"
 contains 'verbose test output' "$KIT_LOG_ROOT/test-runs/Fixture.log"
 
 FIXTURE_FAIL_ACTION='test' run 65 scripts/test.sh --summary
@@ -167,10 +145,24 @@ done
 FIXTURE_TEST_BUNDLE=0 run 1 scripts/test.sh --summary
 contains 'unverified' console.log
 
-mkdir -p default-build/Build/Products
-touch default-build/Build/Products/Fixture_stale.xctestrun
-FIXTURE_TEST_PRODUCTS=1 run 0 scripts/test.sh --isolated --summary
-contains "Replayed $PWD/.build/derived-data/Build/Products/Fixture_current.xctestrun" \
-  "$KIT_LOG_ROOT/test-runs/Fixture.log"
+mkdir -p .build/derived-data/Build/Products
+touch .build/derived-data/Build/Products/Fixture_Integration_current.xctestrun
+run 0 scripts/test.sh --isolated --summary
+contains "Scheme Fixture in $PWD/.build/derived-data" "$KIT_LOG_ROOT/test-runs/Fixture.log"
+contains 'verbose test output' "$KIT_LOG_ROOT/test-runs/Fixture.log"
 
-printf 'Swift script summary and isolated test checks passed\n'
+# Preserve the original status even when a failure cannot be archived.
+mv "$KIT_LOG_ROOT/test-runs/failures" saved
+touch "$KIT_LOG_ROOT/test-runs/failures"
+FIXTURE_FAIL_ACTION=test run 65 scripts/test.sh --summary
+contains 'Could not archive diagnostics' console.log
+if grep -q 'preserved in' console.log; then exit 1; fi
+
+(
+  . scripts/lib/common.sh
+  kit_sim_list() { printf 'booted A Other\n- B Requested device\n'; }
+  [ "$(KIT_SIM='Requested device' kit_sim_udid)" = B ]
+  if KIT_SIM=Missing kit_sim_udid; then exit 1; fi
+  [ "$(KIT_SIM='' KIT_SIM_PREFERRED='Requested device' kit_sim_udid)" = A ]
+)
+printf 'Swift script summary, simulator and isolated test checks passed\n'

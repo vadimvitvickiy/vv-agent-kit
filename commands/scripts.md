@@ -116,7 +116,7 @@ Each of these was measured on a large Xcode project. Do not "simplify" one witho
 | No `CODE_SIGNING_ALLOWED=NO` | A build-setting override changes the build description; alternating with Xcode then evicts both caches — a 5,879-file rebuild each switch |
 | No `-derivedDataPath` by default | Shares Xcode's cache, so IDE and CLI builds warm each other |
 | Never clean | Correctness comes from the build system reading sources every run; a clean only discards the cache |
-| `build-for-testing` + `-xctestrun` | Skips project reload and graph replan per run: 3s versus 14s |
+| `xcodebuild test -scheme` | Run the selected suite directly; cached test filenames can overlap across schemes |
 | SPM resolution gated on a stat stamp | Saves 6–12s warm, up to 32s cold, per run |
 | `-skipMacroValidation`, `-skipPackagePluginValidation`, plus the matching `defaults` | Avoids Xcode 26 fingerprint-revalidation hangs |
 | Simulator booted early, left booted | Overlaps a 20–35s cold boot with the build |

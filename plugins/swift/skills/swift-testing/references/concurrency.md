@@ -48,16 +48,17 @@ before writing your own.
 | Manual scheduler | A manual-clock scheduler with `advance(by:)`, safe to schedule from any thread | build it |
 | Hang guard | Watchdog on a **dedicated** thread, so it survives a wedged cooperative pool | build it |
 
-`/vvkit:onboard` copies the shipped three into the project as `TestSupport/`, from
-`plugins/swift/templates/testsupport/`. They are plain source files the project then owns — not a
-dependency, and not something the plugin updates later.
+Check for existing helpers and test-target membership before adding anything.
+Onboarding does not guarantee installation. In a checkout, see
+`plugins/swift/templates/testsupport/`; in the packaged Swift plugin look
+in the `assets/templates/testsupport/` directory of `vvkit-swift:xcode-builds`.
+Only with permission, copy missing helpers into the project's test support
+location and verify the build includes them in the intended test target.
+They are project-owned source, not a dependency updated by the plugin.
 
 `offCooperativePool` comes with them, for running a body on a real thread rather than the
 cooperative pool. `threadSanitizerEnabled` and `longTestsEnabled` read the environment, so a nightly
 sweep can turn the counts up without the pull-request loop paying for them.
-
-If `TestSupport/` is not present, the project was scaffolded before the pack shipped it, or the
-files were copied without being added to the test target. Check before assuming you must write them.
 
 ## The five shapes
 
