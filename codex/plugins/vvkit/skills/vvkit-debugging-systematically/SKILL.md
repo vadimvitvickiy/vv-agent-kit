@@ -55,10 +55,16 @@ Claude hooks and plugin commands are not active in this package. Existing
 
 ## A live incident mitigates first
 
-- Production failing now: stop the harm — roll back, flip the flag, shed traffic — as an open
-  decision, undone once the cause is fixed.
-- First keep the evidence — logs, a failing request, the bad record — since a rollback erases the
-  reproduction. Label the change as mitigation, then debug against that evidence.
+- Follow the incident process. Escalate promptly and mitigate only within
+  explicit authority. Preserve safe diagnostic evidence if that does not
+  delay containment. A rollback is mitigation, not proof of the cause.
+
+## After a correction
+
+Replay the original failure at the same boundary. Check adjacent callers and
+recovery with `$vvkit-verifying-changes`. For intermittent failures compare
+exposure and observed rates; one clean run is not proof. Report what remains
+unknown if reproduction or access is unavailable.
 
 ## Band-aids are never the fix
 
@@ -77,9 +83,9 @@ band-aid is never revisited.
 
 - **Two fixes resting on the same assumption fail the same way:** write that premise in one sentence
   and test it before a third fix.
-- **Three failed fixes is a design finding.** When each exposes coupling somewhere new, the structure
-  is wrong; a fourth fix is sunk cost. Take what the attempts revealed and the structural question to
-  the human — restructuring is their decision.
+- Repeated failures exposing coupling are grounds to revisit the boundary
+  with `$vvkit-designing-changes`, not proof that a rewrite is needed. Stop
+  when another attempt cannot distinguish causes. Ask before expanding scope.
 - The human's questions are signals: "is that not happening?" — you assumed; "will it show us…?" —
   evidence was due first; "stop guessing" — fixes without a cause. Go back to reproducing.
 

@@ -1,12 +1,12 @@
 ---
 name: vvkit-verifying-changes
-description: "Use when deciding what to build, run, or test after a change, and before claiming that work is complete, fixed, or passing."
+description: "Use when checking a change, measuring performance, exercising a running system or deciding whether a result justifies a completion claim."
 ---
 
 # Verifying changes
 
-**Evidence before assertions.** Never say complete, fixed or passing without having run the command
-and read its output.
+**Evidence before assertions.** Check actual outcomes on the relevant revision.
+Never claim to have run a command you did not run.
 
 ## Codex runtime
 
@@ -24,26 +24,42 @@ Claude hooks and plugin commands are not active in this package. Existing
 - **Too wide** — a full sweep per small fix — slows the loop someone is watching.
 - **Too narrow** — a compile-check when a suite covers the change, or one platform when the edit was
   in shared code — is how a regression ships.
-- A compile-check alone is enough only when no test covers the change.
+- Compilation establishes buildability only. Without coverage, exercise the
+  behavior directly or report the missing observation.
 - **A delete or rename reaches every suite that references the symbol**, not just the diff.
-- Run the full suite **once at the end**, as the final gate. Not per edit.
+- Run mandatory project gates. Sweep the full suite once at the end for
+  broad changes or when required. For isolated work check affected paths;
+  state what the narrower run leaves out.
+
+## Validate the actual outcome
+
+Return to the planned scenario and expected effect. For a critical journey or
+changed integration, drive the running product through its real entry point.
+Check what the user sees and what survives downstream, including recovery.
+Name simulated dependencies. A log saying “saved” does not prove a durable
+write. After a retry, inspect identities and counts, not only the response.
+
+For performance or capacity claims read `references/runtime-checks.md`.
+A correct result can be too slow. A fast error can lower average latency.
+Do not require load tests for unrelated work.
 
 ## Report honestly
 
-- Tests fail: say so, with the output — including failures you did not cause.
-- A step skipped: say which and why.
-- Done and verified: say it plainly, without hedging.
-- Not verified: say that, never imply it.
-
-A confident summary over an unrun command is the most expensive thing you can produce: it ends the
-review that would have caught the problem.
+- Separate what passed, what failed (including pre-existing failures) and
+  what was not exercised. Name the build, environment and scope that matter.
+  A local demonstration is not a production observation.
+- If actual and expected outcomes differ, use `$vvkit-debugging-systematically`.
+  Reproduce, repair the cause and replay the original scenario plus affected
+  paths. When blocked, identify the missing evidence rather than retrying blindly.
 
 ## Read the result, not the log
 
 - On failure, read the structured result — a result bundle, JUnit XML, a test summary — not
   thousands of console lines. Grepping for `error` reliably finds the wrong ones.
 - **Read the count, not just the status.** A typo'd test filter runs zero tests and exits green;
-  "0 failures" can mean 0 tests.
+  "0 failures" can mean 0 tests. Check actual passed, failed and skipped cases.
+  A total can include skips. Verify the intended cases ran and asserted the rule;
+  an unrelated pass or silent reminder is not evidence for a skipped case.
 - Incremental builds keyed on source fingerprints can skip a resource-only change entirely.
 - When relying on a cached or filtered run, name the gap.
 
@@ -55,9 +71,8 @@ review that would have caught the problem.
 
 ## Before claiming done
 
-- [ ] The command was run in this session, after the last edit
-- [ ] Its output was read, not assumed
-- [ ] The test count is non-zero and matches expectation
-- [ ] The full suite was swept once, at the end
-- [ ] Each requirement in the brief, plan or ticket was checked against the diff
+- [ ] The result covers the current inputs after the last relevant edit
+- [ ] Actual outcomes were inspected; reused evidence is identified as such
+- [ ] For tests, the intended cases ran with nonzero passing evidence
+- [ ] Required checks ran and each claimed behavior has a matching observation
 - [ ] Anything unverified is stated as unverified
