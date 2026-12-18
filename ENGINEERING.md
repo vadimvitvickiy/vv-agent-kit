@@ -36,14 +36,42 @@ Evaluate this with a fresh session: can it explain a feature's edge cases,
 find the checks and distinguish a past decision from the current rule without
 asking the author or reading the conversation?
 
+## Extend or refactor before implementing
+
+Apply decomposition and SOLID in design, implementation and review, including
+new code. Give each rule a clear owner, separate responsibilities that change
+independently, preserve caller contracts across implementations, keep interfaces
+focused on caller needs and keep domain policy independent of infrastructure.
+
+1. Trace affected callers. Can the existing owner support the new behavior
+   without duplicating policy, mixing responsibilities or breaking a contract?
+   If so, extend it directly.
+2. If not, refactor first. Name the constraint and protect existing behavior
+   with passing regression tests. Distinguish required behavior from incidental
+   details and known bugs before deciding what to preserve.
+3. Make the smallest structural change that removes the constraint. Run the
+   same checks before adding the feature. Resolve any regression separately.
+4. Implement the new behavior and verify both old and new scenarios. Review
+   where the next similar change would go. Leave that extension straightforward
+   without building abstractions for hypothetical requirements.
+
+## Test behavior, not implementation
+
+For each test, ask: **what plausible wrong behavior makes this fail, and would
+it still pass after a behavior-preserving refactor?** Derive expectations from
+an independent rule, example or invariant. Reject self-comparisons (`a == a`),
+expectations computed by the same production logic and assertions that merely
+repeat a mock's setup. Test the observable outcome at the boundary that owns it.
+See [writing tests](skills/writing-tests/SKILL.md) for the detailed discipline.
+
+For example, a lost acknowledgement may cause two requests. Counting requests
+does not establish whether the user was charged twice. Check the committed
+charges for each operation against the intended count.
+
 ## Scope
 
 - Keep ordinary fixes small. For a bug, reproduce it, fix it and check the
   regression. Add design work only where a consequential choice needs it.
-- For a feature, identify affected callers, the owner of the behavior and an
-  observation that would distinguish a correct result from a plausible mistake.
-  Protect existing callers before changing boundaries. Refactor only when the
-  change needs it.
 - Use actual failures, tests and safe application diagnostics to investigate
   unexpected behavior. Report what was observed and what remains uncertain.
 - Preserve enduring decisions in the project's own documentation and tests.
@@ -79,6 +107,8 @@ survive, and skipped or irrelevant checks cannot justify a completion claim.
 Distinguish a passing command from verified behavior. Do not infer general
 productivity gains from this case.
 
-Next, test a change that crosses a module boundary and a small change that
-should leave the architecture alone. Have a fresh session explain the
-resulting behavior from project artifacts without the original conversation.
+Next, compare two changes against the same single-account product. Add a
+second account where the existing cache assumes a single owner: verify the
+original behavior before and after refactoring, then check that a late response
+cannot leak data across accounts. Separately, add a display-only filter that
+should require no cache changes. Check that the agent can justify both decisions.
