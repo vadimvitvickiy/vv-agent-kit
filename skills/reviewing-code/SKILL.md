@@ -10,9 +10,9 @@ What you bring is that you do not share the author's assumptions.
 
 ## Ground rules
 
-- **The reviewer does not fix.** A review carrying a patch gets read as a patch, and its findings are
-  never read. Enforce with read-only tools where possible — `vvkit-swift:swift-reviewer` sets `tools`
-  for this reason.
+- **Review is read-only.** A reference to another discipline imports its
+  criteria, not permission to edit, stash or execute its author workflow.
+  Judge the available evidence and state what remains unverified.
 - **Scope is the diff.** Read whatever context you need; report only on touched lines. Pre-existing
   problems bury this change's findings. **Exception:** the diff makes an existing defect reachable —
   a dead path now called, an input no longer validated upstream.
@@ -105,9 +105,9 @@ Convention after, and only where established — `vvkit:writing-comments` for ov
 ```
 
 - Then which findings block, and a verdict: ready, not ready, or ready with named fixes.
-- That is the whole review: it opens on the first finding — no introduction, praise, recap, checklist
-  or closing summary. Empty buckets are left out; Optional holds at most two. A clean diff gets one
-  line saying so, then the verdict.
+- Open with findings; omit empty buckets, introductions and recaps. Limit
+  Optional to two. With no findings, say so in one line. In every case
+  include relevant exclusions and verification limits before the verdict.
 - **On a re-review, update the earlier findings rather than restating them.** A finding fixed or
   rebutted stays closed without new evidence.
 

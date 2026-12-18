@@ -27,13 +27,18 @@ the explicit request to commit and to merge that the first skill waits for.
 | `--into <base>` | The base branch to merge into |
 | `--rebase` | Linear history: rebase onto the base and fast-forward it, with no merge commit |
 | `--keep`, `-k` | Merge, and leave the branch and its worktree in place |
-| `--no-verify`, `-n` | Skip step 3 |
+| `--no-verify`, `-n` | Skip only optional pre-merge test execution; never bypass required checks or review |
 
 ## 1. Commit
+
+Confirm the selected branch is not the base before making a commit.
 
 Commit the staged changes, following the repository's own convention. Skip this when nothing is
 staged. Unstaged files are left alone: staging is the human's statement of what belongs in the
 commit.
+
+Before combining histories, require a clean candidate checkout including
+untracked inputs. Stop on unrelated edits. Never stash, discard or stage them.
 
 ## 2. Bring the base into the branch
 
@@ -62,11 +67,18 @@ merge commit to make.
 
 With `--rebase`, this step is `$vvkit-rebase <base>` instead.
 
-## 3. Verify the merged tree
+## 3. Pin the candidate and verify
 
-Run the project's full test command on the branch as it now stands — `scripts/test.sh` where the
-project has one. A green run from before step 2 proves only the tree it ran on. If it is red,
-report the failures and stop; the base has not been touched yet.
+Record the base commit, candidate HEAD and its tree ID after step 2. Confirm
+the base is an ancestor of the candidate. Check `git status --porcelain --untracked-files=all` succeeds and is empty. Exclude stale ignored inputs.
+Stop if you cannot tie verification to that committed tree.
+
+Run the full suite here. Stop on failure or missing required evidence. Only
+when explicitly requested and allowed by project policy, `--no-verify` may
+omit optional pre-merge tests. Report skipped checks as unverified. All other
+steps still apply.
+
+## Mandatory integration checks (all modes)
 
 Before integrating into the default branch, confirm independent review of the
 actual change per `$vvkit-reviewing-code`, including meaningful conflict fixes.
@@ -81,20 +93,27 @@ Find where the base is checked out:
 git worktree list --porcelain
 ```
 
+If the base has no checkout, ask where to check it out and stop.
+Immediately before updating the base, check both tips still match their
+recorded IDs, both checkouts are clean, and the destination is
+on the intended base. Stop on dirty state. If either tip moved, repeat from
+step 2 and renew affected checks and review. Use the recorded candidate ID:
+
 | | Run |
 |-|-|
-| Default | `git -C <base-worktree> merge --no-ff --no-edit <branch>` |
-| `--rebase` | `git -C <base-worktree> merge --ff-only <branch>` |
-| `--rebase`, base checked out nowhere | `git fetch . <branch>:<base>` |
+| Default | `git -C <base-worktree> merge --no-ff --no-edit <candidate-id>` |
+| `--rebase` | `git -C <base-worktree> merge --ff-only <candidate-id>` |
 
 Step 2 already put the base inside the branch, so this merge has nothing left to conflict on.
 `--no-ff` records the branch as one merge on the base's first-parent line, which is what
 `git revert -m 1` and `git log --first-parent` work with.
 
-When the base is checked out nowhere, a merge commit needs a checkout to be made in: check the base
-out in the main worktree, or ask where. If the base moved again since step 2, go back to step 2
-rather than resolving here. `--ff-only` and `git fetch .` refuse anything but a fast-forward; never
-force either.
+Never force an update.
+
+Confirm the resulting base tree equals the recorded candidate tree. Verify
+the integrated result per `$vvkit-committing-changes` before cleanup. On a
+mismatch, missing results or failure, report it and keep both worktrees and
+branches. Do not automatically reset shared state.
 
 ## 5. Clean up
 

@@ -10,6 +10,10 @@ cannot name the bug it catches.** Both halves bind. Green proves nothing broke, 
 runs. Volume is the opposite failure: dozens of tests restating the code, each making the next
 refactor dearer.
 
+**Read-only review:** apply the criteria to the diff and existing evidence.
+Report any gap. The following execution and editing steps are for authorized
+implementation only, never instructions to mutate a review target.
+
 ## Before writing a test
 
 Answer all three, or do not write it:
@@ -41,10 +45,12 @@ Answer all three, or do not write it:
 
 - **Test first** whenever you can; watch it fail for the expected reason — the behavior missing, not a
   typo or import error. A test written after passes on its first run, which proves nothing.
-- Code came first: break the line the test covers and watch it fail (filter item 2).
-- **A bug fix starts with the reproduction**, failing for the reported reason. Fix came first: stash
-  it and run the test on the unfixed code — re-breaking by hand tests only your theory. Then keep the
-  test, fold it into a parameterized one, or discard a pure diagnostic — and say which.
+- If the fix already exists, keep the same regression test and inputs. In a
+  disposable copy compare the actual unfixed implementation with the fix,
+  isolating only the implementation change. Confirm the test runs and fails
+  for the reported reason before it passes. A build error is not reproduction.
+  Never stash or reset the user's tree or index for this. Without safe
+  isolation, report the missing comparison rather than claiming reproduction.
 
 ## Unit or component
 
@@ -97,9 +103,10 @@ the total unchanged. Distinguish a repeated attempt from a second intent.
 Every test clears all ten.
 
 1. It compiles and passes.
-2. **It fails when the code is wrong.** Break the covered line, confirm red, restore, confirm the
-   source diff is empty. Restore by reversing your edit — never `git checkout` or `git restore`, which
-   discards the uncommitted implementation. Non-negotiable for timing, callbacks and polling.
+2. **It fails when the code is wrong.** Use the observed pre-fix failure. If
+   there was none, challenge a plausible wrong behavior in an authorized
+   disposable copy, especially for timing, callbacks and polling. Distinguish
+   a simulated mistake from reproducing the original bug. Report any gap.
 3. **No access widening.** Unreachable through the real seam is a design finding.
 4. **No tautology:** a constant; non-nil when the content is the point; your own fixture's contents;
    waiting for X then asserting X; what the previous line proved. **If it would still pass with every

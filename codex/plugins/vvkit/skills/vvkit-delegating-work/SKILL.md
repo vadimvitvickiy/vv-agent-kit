@@ -68,8 +68,11 @@ A report is a claim about the work, not evidence. It cites locations just as flu
 it read them.
 
 - **Read the cited `file:line` yourself** for every claim a decision rests on.
-- **Re-derive counts and outcomes from the machine** — `git diff --stat` for "changed N places", a
-  re-run or `$vvkit-test-runner`'s exit code for "tests pass".
+- **Verify the same claim as for inline work.** For tests, match the revision,
+  suite, target and filters to the request. Require a successful exit, actual
+  passes, no failures and execution of each required case. A skipped case,
+  empty selection or missing counts cannot establish it. Use the runner's
+  evidence or recheck within permission; label unsupported claims unverified.
 - Challenge consequential conclusions with independent evidence, not a vote.
   Preserve required approvals. If an independent reviewer is needed but not
   available or authorized, leave review pending rather than self-certifying.

@@ -10,7 +10,9 @@ how to tell, and what you observed.** Keep it inline for a small fix. Use the
 existing plan for longer work. Follow only the links needed for the current
 decision. The request sets the scope. A specialist answers a question; it
 does not start a second workflow. Carry the answer and any remaining
-uncertainty back to the caller. Revisit an earlier decision only if new evidence
+uncertainty back to the caller. Preserve the requested scope, permissions,
+revision and acceptance criteria at every handoff. A specialist cannot expand
+its authority or turn missing evidence into a pass. Revisit an earlier decision only if new evidence
 changes it. A stand-alone review or investigation ends with its findings.
 
 ## Codex runtime

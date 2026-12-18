@@ -80,7 +80,11 @@ Really both `feat` and `fix` means really two commits.
 
 ## Integrating a finished branch
 
-Integration is the human's decision — present it, do not take it:
+Integration is the human's decision. Before a default-branch merge, require
+independent review of the actual change including conflict fixes per
+`$vvkit-reviewing-code`. If absent, stop. A test waiver never waives review.
+Verify the exact candidate from clean inputs and recheck both tips and the
+result tree before cleanup. Without integration authorization, present options:
 
 1. **Run the full suite on the tree about to be integrated.** Red: report and stop.
 2. **Confirm the base branch** from the plan, the conversation or the upstream — or ask.
