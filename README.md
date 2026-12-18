@@ -118,7 +118,7 @@ Skills load on their own when the situation matches. You never have to name one.
 | `choosing-subagent-models` | Any subagent is about to be launched — which of `haiku`, `sonnet`, `opus` its job needs |
 | `exploring-a-codebase` | Starting in an unfamiliar repo, or a map or architecture note looks stale |
 | `writing-comments` | A diff adds explanatory prose alongside code |
-| `writing-logs` | Adding log statements, or deciding what level a message belongs at |
+| `writing-logs` | Planning and checking runtime diagnostics, logs, traces or metrics |
 | `committing-changes` | Writing a commit message, describing a pull request, or integrating a finished branch |
 | `resolving-conflicts` | A merge, rebase or cherry-pick conflicts, or a branch is integrated across a refactor the other side made |
 | `capturing-decisions` | Feature rules, edge cases or decision rationale need preserving |

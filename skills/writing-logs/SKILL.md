@@ -1,86 +1,52 @@
 ---
 name: writing-logs
-description: Use when adding or reviewing log statements, or when deciding what level a message belongs at.
+description: Use when planning diagnostics for runtime behavior, adding or reviewing logs, traces or metrics, or investigating indistinguishable failures.
 ---
 
 # Writing logs
 
-**Logs are read at 3am by someone who cannot reproduce the problem.** Write for that reader.
+**Choose the question before the signal.** When two causes look the same to
+users, identify where they diverge. Reuse existing instrumentation first.
+Implement the smallest missing observation with the behavior and its tests.
+A pure transformation usually needs a focused test, not a new event stream.
 
-- Levels use the common set — `trace`, `debug`, `info`, `warning`, `error`. Map them onto your stack's
-  names; the distinctions are what matter.
-- **A logging policy the project already follows wins** — a guide, or the density of the files around
-  yours — over both tables below.
+## Follow one operation
 
-## An app or library on a device
+- Use structured events at decisions and effects. Record a stable category,
+  outcome, duration and safe failure class. Log a failure once where its
+  consequence is known, not at every catch and method entry.
+- Follow asynchronous handoffs and expensive calls with the project's tracing
+  facilities. Preserve context only across trusted boundaries. On a device
+  without tracing, correlate a small number of lifecycle events instead.
+- Distinguish the logical operation, the attempt and the span. Retries share
+  intent but not attempts. A restart can start a new trace. Use approved opaque
+  correlation values, not user identifiers or the actual idempotency key.
+- Use metrics for rates, latency distributions, errors and saturation. Bound
+  labels to known categories; never put unique identifiers in metric labels.
 
-Logs stay on the device until collected, rarely with a trace. The trail of method entries is the only
-reconstruction, so log densely.
+For example, a queued send may still be pending after a timeout. A server
+commit followed by a client timeout points to a lost reply. A received reply
+followed by a local persistence error points to a failed queue update. Check
+both the committed records and the reopened queue. A missing span may reflect
+sampling, not an absent write.
 
-| Code pattern | Log | Level |
-|-|-|-|
-| Public or internal method entry | The method name | `info` |
-| Method exit, when there are several return paths | Which path was taken, before returning | `info` |
-| Early return or failed precondition | The reason it failed, before returning | `debug` |
-| Catch block | The error | `error` |
-| Error callback or failure branch | The error | `error` |
-| Conditional branch controlling flow | Which branch, with the state that decided it | `trace` |
-| Network, IPC, or database call | Before the call, with identifying parameters | `debug` |
-| State mutation others observe | The new value | `trace` |
+## Keep signals useful and safe
 
-## A service
+- Follow project levels and retention rules. Use trace/debug for detail,
+  info for meaningful outcomes, warning for unexpected recovery and error
+  for failed operations. A handled retry is not necessarily a failed operation.
+- Allowlist fields. Omit whole models, request bodies, raw error text, secrets,
+  credentials and personal information. Inspect nested errors and exported
+  trace attributes too. Never rely solely on a viewer hiding a field.
+- On high-volume paths check cost and sampling. Avoid duplicating an existing
+  span in logs. Prefer a bounded summary to a message per item.
 
-Every line is multiplied by traffic, shipped, indexed and paid for. Where the service has tracing, the
-trace is the trail — method-entry logging says less than one span.
+## Check the signals while developing
 
-| Event | Log | Level |
-|-|-|-|
-| A request or job completes | Route or job, outcome, duration | `info` |
-| A request or job fails | The error, and the identifiers that locate the case — never the payload | `error` |
-| A dependency call fails, retries or times out | The dependency, the attempt, the error | `warning` |
-| An event someone will audit — an order placed, a permission changed | The event and the entity identifiers | `info` |
-| A precondition or branch a trace cannot explain | Which one, and the state that decided it | `debug` |
+Exercise success and a controlled failure in an authorized environment. Inspect
+what is actually collected. Can another engineer locate the first divergence
+and follow recovery? For ambiguous failures, vary one cause at a time. Verify
+correlation, timing and redaction, using synthetic sensitive markers if useful.
+Check the resulting state independently; telemetry alone cannot prove it.
 
-- **Structured fields, not prose.** `user_id=42 outcome=denied` can be queried; a sentence only
-  grepped, and its wording drifts.
-- **Every line carries the request or correlation ID** — the only way to pull one request out of a
-  million.
-
-## Levels
-
-| Level | For |
-|-|-|
-| `trace` | Filter evaluations, state checks, branch tracing |
-| `debug` | Failed preconditions, outbound calls, operational detail |
-| `info` | Method lifecycle, meaningful business events |
-| `warning` | Unexpected but recovered |
-| `error` | Catch blocks, error callbacks, unexpected nil where a value was required |
-
-## Rules
-
-- **Log a result at the consumer, not the producer.** The producer is pure and does not know what the
-  result is for.
-- **Whole models or nothing.** Two cherry-picked fields are incomplete and rot when the model grows.
-  Log a meaningful description in full, or delete the line. Personal data or credentials: log by
-  identifier, or through a redacting description.
-- **Never log** accessors, pure computations and factories, destructors without cleanup worth
-  tracking, layout methods, or trivial branchless one-liners.
-- **Never** a context-free "here" or "done"; never tokens, credentials or personal data — check every
-  interpolation; never a failure at `debug`, where it is invisible exactly when it matters.
-- **Labels.** Every line carries a label or category. Reuse the file's existing one; only in a file
-  with no logs, fall back to the enclosing type name. A second label for one file fragments the
-  filter.
-
-Logger APIs, privacy annotations and imports live in the stack skill — for Swift,
-`vvkit-swift:swift-logging`.
-
-## Checklist
-
-- [ ] On a device: new or modified methods log entry. In a service: every request or job outcome is
-      logged once, with its request ID, as structured fields
-- [ ] Every failed precondition logs its reason
-- [ ] Every catch block and error callback logs the error
-- [ ] Significant branches log which path was taken
-- [ ] Outbound calls are logged before invocation
-- [ ] Labels match what the file already uses
-- [ ] No credentials, tokens, or personal data in any message
+For Swift APIs and privacy annotations, see `vvkit-swift:swift-logging`.

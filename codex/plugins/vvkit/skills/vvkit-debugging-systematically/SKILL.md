@@ -39,12 +39,13 @@ Claude hooks and plugin commands are not active in this package. Existing
 - A toolchain failure no change explains: read the **last** error in the log, and rule out an
   exhausted resource first. A full disk surfaces as a corrupt cache or a linker failure.
 
-## Instrument every boundary the path crosses
+## Locate the first divergence
 
-- Across components, each layer looks correct on its own. Log what enters and leaves each boundary,
-  run once; the first with right input and wrong output names the component.
-- Configuration too: a variable set in the workflow and absent in the script it launches looks like a
-  logic bug from inside.
+- Follow existing observations through the affected boundaries. Check where
+  the expected input first gives the wrong outcome. If causes look alike,
+  use `$vvkit-writing-logs` to fill the gap, then reproduce. Do not dump inputs.
+- Verify configuration at both ends of a handoff without exposing values.
+  A missing setting can look like a logic defect.
 
 ## One hypothesis, one change
 

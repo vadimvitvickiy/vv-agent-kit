@@ -23,26 +23,28 @@ private let log = Logger(subsystem: "com.example.app", category: "ExampleService
 
 ## Privacy annotations
 
-`os.Logger` redacts dynamic strings by default and shows numerics in the clear. Be explicit:
+Dynamic strings and numeric values can have different defaults. Make the
+intended visibility explicit. Here `attempt` is a bounded retry ordinal:
 
 ```swift
-log.debug("loaded account \(id, privacy: .public)")
-log.error("auth failed: \(error.localizedDescription, privacy: .private)")
-log.info("user \(email, privacy: .sensitive)")
+log.debug("retry attempt=\(attempt, privacy: .public)")
+log.error("queue update failed")
 ```
 
-- `.public` — safe in a sysdiagnose: identifiers, counts, state names.
-- `.private` — redacted in release; the default for interpolated strings.
-- `.sensitive` — credentials and personal data. Prefer not logging it.
-- **A numeric interpolation is public by default** — an account id, amount or timestamp is already in
-  the clear.
+- Use `.public` only for fields known to be safe in collected diagnostics.
+  A numeric account identifier is not safe just because it is numeric.
+- `.private` and `.sensitive` are display controls, not permission to log
+  credentials, email addresses, model descriptions or arbitrary error text.
+- For latency, use the project's signpost intervals where supported. Pair
+  start and end for the same operation on success, error and cancellation;
+  verify the interval in Instruments, including overlapping work.
 
 ## Levels
 
-- `Logger` has `trace`, `debug`, `info`, `notice`, `warning`, `error`, `fault`. `notice` is the
-  persisted default; `fault` is programmer error, not a failed network call.
-- **`debug` and `trace` are not persisted** without a live stream. Anything needed in a bug report is
-  `info` or above.
+- Use `notice` for important lifecycle events needed outside live debugging.
+  Use `fault` for serious internal failures, not ordinary network errors.
+- Do not assume `debug` or `info` survives in a collected report. Verify on
+  the target OS and collection configuration, not just the live console.
 
 ## Availability
 
@@ -52,4 +54,4 @@ facade, not at every call site.
 ## Checklist
 
 - [ ] Every interpolation has a considered privacy annotation
-- [ ] Anything needed in a bug report is `info` or above, not `debug`
+- [ ] Signals needed in a bug report survive the intended collection path

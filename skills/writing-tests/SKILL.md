@@ -61,6 +61,11 @@ hand-off change (new call, ordering, gate or teardown), and a bug that needs two
 
 ## What a test asserts
 
+Name the independent expectation. Comparing a value with itself or calling
+production logic again for the expected answer checks nothing. For retries,
+check identities and multiplicity: an extra delivery and a lost one can leave
+the total unchanged. Distinguish a repeated attempt from a second intent.
+
 - **Expected values are literals from the product rule**, with inputs on the rule's boundary. An
   expectation computed by the code under test, its helpers, or branching on the test's parameters
   passes whatever the code does. A literal copied from running the code is a characterization test —

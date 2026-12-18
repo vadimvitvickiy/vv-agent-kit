@@ -36,7 +36,8 @@ permit implementation. Answer at the requested scope and stop.
    duplicating policy? For a boundary decision use **Extend or refactor?** in
    `vvkit:designing-changes`. Verify any prerequisite before adding the feature.
 3. Choose an observation that would distinguish success from a plausible
-   mistake. For dependent changes without a plan, carry it into
+   mistake. Decide how to distinguish likely causes of failure. For dependent
+   changes without a plan, carry this into
    `vvkit:planning-changes`. With a plan, implement the next unfinished task.
    For a local fix, go directly from the reproduction to the correction.
 

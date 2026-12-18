@@ -23,7 +23,7 @@ stages just because their triggers may apply eventually.
 | Starting in an unfamiliar repo, or locating code | `vvkit:exploring-a-codebase` |
 | Writing a constructor, or adding a parameter as a test seam | `vvkit:injecting-dependencies` |
 | Writing comments or doc comments | `vvkit:writing-comments` |
-| Adding log statements, or choosing a log level | `vvkit:writing-logs` |
+| Planning or checking runtime diagnostics, logs, traces or metrics | `vvkit:writing-logs` |
 | Feature rules, edge cases or decision rationale need preserving | `vvkit:capturing-decisions` |
 | Editing a CLAUDE.md or AGENTS.md | `vvkit:writing-project-instructions` |
 | Authoring a skill, agent, command or hook | `vvkit:writing-skills` |

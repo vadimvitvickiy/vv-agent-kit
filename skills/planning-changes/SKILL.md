@@ -13,6 +13,18 @@ Use the requested outcome and settled constraints as the design. If a product
 choice remains, use `vvkit:designing-changes` to resolve it. A plan-only request
 ends with the plan. A local correction with a known check needs no separate file.
 
+## Plan the final observation first
+
+For each outcome, name the starting state, action and expected effect. Identify
+where to observe it independently and one plausible implementation that would
+fail. Choose the real entry point for critical journeys. Where performance or
+capacity matters, identify the baseline, workload and target before editing.
+
+Use `vvkit:writing-tests` for the behavioral check. When different causes share
+a symptom, identify the signal that distinguishes them. Include any missing
+instrumentation and a controlled failure in the implementation task itself —
+`vvkit:writing-logs`. Plan how to verify the result even if the logs look right.
+
 ## Map the files before the tasks
 
 - List each file created or changed and its one responsibility. This is where the decomposition is
@@ -57,9 +69,7 @@ Each is a defect, because the executor fills it with a guess:
 - Every requirement points to a task that implements it.
 - Every name and signature is spelled the same where produced and consumed — `clearLayers()` in Task 3
   and `clearAllLayers()` in Task 7 is a bug found here for free.
-- Identify the final observable result and one plausible failure the checks
-  must catch. For a prerequisite refactor, check preserved behavior before
-  adding the new one. Include diagnostic gaps that must close during development.
+- For a prerequisite refactor, check preserved behavior before adding the new one.
 
 ## Carrying it out
 
