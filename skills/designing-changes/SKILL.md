@@ -70,6 +70,31 @@ Check both restoration and a late response from the previous account; fixing
 one need not fix the other. Filtering rows already on screen needs neither
 a new storage layer nor a new fetch. Prefer the smaller change in both cases.
 
+## Where data crosses into a product feature
+
+When connecting independent data sources to a user action, identify who owns
+acquisition, coordination, business decisions and rendering. Choose boundaries
+by what can change independently, not one type per noun.
+
+- A repository hides the mechanics of a coherent data source: transport,
+  storage, representation mapping and reconciliation. Keep wire and storage
+  models behind that boundary. State which data is authoritative and when.
+- When a capability needs several repositories, put their coordination behind
+  a service **before** the consuming business logic. It provides one meaningful
+  operation and owns sequencing, consistency and partial availability. It does
+  not own product decisions just because it has the data. A presenter or use
+  case should not stitch repository responses together. A pass-through service
+  over one adequate contract needs no separate layer.
+- Keep screen lifecycle and user intent separate from rendering. A presenter
+  can consume the capability and give a view render-ready state. Extract a
+  mapper or factory when formatting or projection varies independently. Keep
+  navigation in its existing owner. Compose dependencies at the application
+  boundary, not inside consumers.
+
+Check the design by changing one assumption: replacing storage should not
+change a screen; a visual revision should not require transport changes. Use
+existing equivalents where they already protect those responsibilities.
+
 ## Shape the design
 
 - **Data shape first.** Get the types and their states right before the logic; make illegal states

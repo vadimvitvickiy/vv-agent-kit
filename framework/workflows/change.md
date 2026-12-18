@@ -17,7 +17,8 @@
    proceed within authorization. Work inline unless [delegation](../disciplines/delegation.md)
    is permitted and useful.
 2. **Can the owner extend this without breaking callers or duplicating policy?**
-   For a boundary decision use [design](../disciplines/design.md). If not,
+   When connecting layers or changing ownership, use [design](../disciplines/design.md)
+   to trace the decisions across boundaries. If the owner cannot extend safely,
    protect existing behavior, decompose only the obstruction and verify
    preservation before adding the feature. A presentation filter need not
    change storage; account isolation may require changing who owns the cache.
