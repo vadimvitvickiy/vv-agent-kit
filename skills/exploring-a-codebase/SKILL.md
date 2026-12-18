@@ -9,25 +9,17 @@ description: Use when starting work in an unfamiliar repository, when locating c
 snapshot decaying since it was written. The evidence for repo maps is thin; the well-attested failure
 is a stale map pointing confidently at code that moved. A map is a hint, never the truth.
 
-## Two artifacts, one hard line
+## Follow one behavior
 
-Paths are what `/vvkit:onboard` scaffolds; elsewhere look for an `ARCHITECTURE.md`, `docs/`, or a
-generated map.
-
-| Artifact | Written by | Trust it for |
-|-|-|-|
-| A code map — `.agents/state/map.xml` after onboarding | a generator, never a human | Which types matter and roughly where they are |
-| Architecture notes — `.claude/context/architecture.md` after onboarding | a human | Constraints and gotchas no amount of reading reveals |
-
-A hand-written description of the directory tree is a liability: derivable, so duplicated, so it
-drifts.
-
-## Order
-
-1. **The generated map**, if any — cheap, ranked by what is referenced.
-2. **The architecture constraints**, if any — layering rules, frozen names, generated files. They are
-   invisible in the file you edit.
-3. **Then search** — the map says what matters; grep says where it is used today.
+- Start at the user action, incoming event or failing example. Check the feature
+  note and relevant constraints. Use a map to find candidates, not to infer
+  which implementation the target, flag or runtime actually selects.
+- Follow the active path through the decision owner to the visible result and
+  durable effects. Check other callers of the rule. For asynchronous work,
+  trace the callback too: a correct write can still render the wrong result.
+- Stop when you can predict a distinguishing example, name the affected callers
+  and identify where to observe it. Expand only to resolve a remaining doubt.
+  A local edit with a known owner does not need a repository survey.
 
 ## Match the tool to the question
 
@@ -59,12 +51,18 @@ On anything large, locate the section before reading it whole.
 
 ## When a map or doc contradicts the code
 
-**The code wins.** Fix the artifact in the same change:
+Identify what the claim describes before deciding which evidence to trust.
 
-- A wrong generated map: regenerate it, never edit it.
-- A wrong architecture note: correct it, and say so in the summary.
+| Question | Authority | On conflict |
+|-|-|-|
+| Where is the code? | Current files, build membership and wiring | Regenerate a stale map when authorized; never hand-edit generated output. |
+| What happens now? | Reproduction on the relevant build and input, supported by reachable code | Separate observation from inference. A passing test may cover a different path. |
+| What should happen? | Current approved requirement or product decision | Preserve the rule. Reproduce the discrepancy and treat it as a possible bug. |
+| Why was it chosen? | Decision record and relevant history | Verify the rationale still applies. A commit title alone cannot settle policy. |
 
-Working around a wrong doc silently leaves it wrong for the next reader.
+For example, correct a retired cache path, not the requirement that accounts
+remain isolated. If intent is genuinely unsettled, show the competing outcomes
+before changing policy. For read-only work report discrepancies without edits.
 
 ## Verify before you assert
 
@@ -72,7 +70,7 @@ Before writing a convention into a document others will trust:
 
 | Claim | Check |
 |-|-|
-| A library is banned or required | Grep for its import |
+| A dependency rule is respected | Find the policy, then check imports and manifest for violations |
 | A component has shape X | Compare against the project's scaffold, or the newest examples |
 | A marker or prefix convention holds | Grep for it; count occurrences |
 | A command builds or tests the project | Run it |

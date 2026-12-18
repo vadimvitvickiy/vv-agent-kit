@@ -63,6 +63,5 @@ permit implementation. Answer at the requested scope and stop.
 - Use `$vvkit-reviewing-code` to request independent review after substantial
   work and before default-branch merges. If unavailable, report it pending;
   self-review is not independent. Review does not authorize integration.
-- Reconcile feature documentation and use `$vvkit-capturing-decisions` for
-  lasting rationale. Report what changed, what was observed and what remains
+- Reconcile the owning feature note with `$vvkit-capturing-decisions`. Report what changed, what was observed and what remains
   uncertain. Stop at the requested deliverable.

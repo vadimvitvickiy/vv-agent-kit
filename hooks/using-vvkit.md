@@ -24,7 +24,7 @@ stages just because their triggers may apply eventually.
 | Writing a constructor, or adding a parameter as a test seam | `vvkit:injecting-dependencies` |
 | Writing comments or doc comments | `vvkit:writing-comments` |
 | Adding log statements, or choosing a log level | `vvkit:writing-logs` |
-| A decision or rationale would otherwise be lost | `vvkit:capturing-decisions` |
+| Feature rules, edge cases or decision rationale need preserving | `vvkit:capturing-decisions` |
 | Editing a CLAUDE.md or AGENTS.md | `vvkit:writing-project-instructions` |
 | Authoring a skill, agent, command or hook | `vvkit:writing-skills` |
 

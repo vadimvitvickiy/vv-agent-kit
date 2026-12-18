@@ -1,14 +1,12 @@
 ---
 name: vvkit-capturing-decisions
-description: "Use when a decision, correction, or design rationale emerges that would otherwise be lost when the session ends."
+description: "Use when a feature\u2019s behavior or edge cases change, or a decision, correction or rationale would be lost after the session."
 ---
 
 # Capturing decisions
 
-**Session state is disposable. Anything that must outlive the session is promoted into the repo**,
-wherever this project keeps its decisions — at the moment it is decided, not at the end. There is no
-end: in the repo this kit came from, plans piled up for months while the decisions file beside them
-stayed an empty header.
+**Keep current behavior rules near their owner and preserve why they changed.**
+Use project artifacts, not conversation history, for facts the next engineer needs.
 
 ## Codex runtime
 
@@ -19,6 +17,26 @@ perform the role inline. Follow the active session's model, context and permissi
 rules. User authorization takes precedence over imported workflow approval gates.
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
+
+## Maintain the feature note
+
+- Find the existing authoritative description. If another team owns the rule,
+  link it rather than copying it. On first substantive feature work without
+  one, keep a short note beside the owning code using the project's conventions.
+  Respect edit permissions and avoid scaffolding unrelated features.
+- Define the terms, current rule and meaningful edge cases in product language.
+  Link the checks that demonstrate them. Separate known defects and unanswered
+  questions from guarantees. Do not invent history for undocumented behavior.
+- Compare the diff with the note. For an intentional change update the rule,
+  record the date, reason and prior decision, and update checks together. For
+  a fix preserve the rule. For a refactor repair moved references, not history.
+- Example: “A retry is the same send. A second deliberate send is a new intent,
+  even with identical text.” Link the lost-reply and repeat-send checks. Keep
+  the retired payload-matching rule only as history explaining the distinction.
+- A fresh reader should be able to predict the edge case, find its check and
+  tell which rule applies now. Omit file inventories and commit-by-commit logs.
+
+## Other records
 
 | What | Goes to |
 |-|-|
@@ -55,4 +73,5 @@ remember something already there, record what was non-obvious about it instead.
 ## Recalled records are stale by default
 
 - Before acting on a record that names a file, function or flag, **verify it still exists.**
-- Delete records that turn out wrong. An outdated record is not harmless history.
+- Correct factual errors. Mark once-valid choices superseded and link their
+  replacements; do not silently erase the rationale or weaken a violated rule.

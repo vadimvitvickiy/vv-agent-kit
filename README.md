@@ -121,7 +121,7 @@ Skills load on their own when the situation matches. You never have to name one.
 | `writing-logs` | Adding log statements, or deciding what level a message belongs at |
 | `committing-changes` | Writing a commit message, describing a pull request, or integrating a finished branch |
 | `resolving-conflicts` | A merge, rebase or cherry-pick conflicts, or a branch is integrated across a refactor the other side made |
-| `capturing-decisions` | A rationale emerges that would otherwise die with the session |
+| `capturing-decisions` | Feature rules, edge cases or decision rationale need preserving |
 | `injecting-dependencies` | Writing a constructor, or adding a parameter so something can be swapped in a test |
 | `writing-project-instructions` | A `CLAUDE.md` is being edited, has grown long, or repeats an installed skill |
 | `writing-skills` | Authoring or editing a component of this plugin |

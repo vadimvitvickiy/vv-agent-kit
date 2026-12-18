@@ -40,7 +40,9 @@ matters — the doc is trusted precisely because nothing verifies it automatical
 | A name mismatch | Both names still exist |
 | Known drift | Re-count it. Drift gets fixed, and a fixed item left in the doc sends people looking for a bug that is gone |
 
-Report every claim that no longer holds, with what you found. Correct them in place.
+Apply `vvkit:exploring-a-codebase` to disagreements. Correct stale descriptions
+within scope. Report violated constraints with evidence; do not rewrite a rule
+because the implementation breaks it. Preserve rationale and open questions.
 
 **Delete anything derivable** you find in the doc — a directory tree, a file count, a
 what-each-folder-contains table. Those belong to `ls` and to the map.
@@ -49,7 +51,7 @@ what-each-folder-contains table. Those belong to `ls` and to the map.
 
 - What the map now covers: target count, how many files carried declarations, how many were omitted
   by the budget.
-- Every architecture claim that failed verification, and what it was corrected to.
+- Factual corrections separately from suspected violations and unresolved intent.
 - Whether the post-commit hook is installed.
 
 If nothing changed, say so in one line. A refresh that finds nothing is a good outcome, not a
