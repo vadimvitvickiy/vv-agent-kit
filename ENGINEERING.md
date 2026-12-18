@@ -178,3 +178,5 @@ second account where the existing cache assumes a single owner: verify the
 original behavior before and after refactoring, then check that a late response
 cannot leak data across accounts. Separately, add a display-only filter that
 should require no cache changes. Check that the agent can justify both decisions.
+
+[Research findings and proposed implementation order](docs/research/09-synthesis.md)
