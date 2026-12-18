@@ -36,6 +36,27 @@ Evaluate this with a fresh session: can it explain a feature's edge cases,
 find the checks and distinguish a past decision from the current rule without
 asking the author or reading the conversation?
 
+## Plan how to verify the end result
+
+Before coding, work backwards from each acceptance criterion. In the
+implementation plan (inline for small changes), specify:
+
+- **Scenario:** initial state, action and relevant failure or recovery condition.
+- **Expected outcome:** what the user sees and which downstream effects must
+  happen or must not happen.
+- **Final check:** how to exercise the finished feature, where to observe the
+  result independently and what would count as failure. Include relevant
+  performance targets and workloads. Note unavailable checks explicitly.
+- **Debugging plan:** if the result is wrong, which competing causes need to
+  be distinguished? Identify the logs, trace spans or metrics that distinguish
+  them and any gaps to close during implementation.
+
+For example, drop a reply after a server commit and reconnect. Expect one
+visible success, one committed record for the operation and an empty pending
+queue. Inspect the records and queue directly. Plan to correlate the client
+retry with the server commit and duplicate handling so a missing reply can
+be distinguished from a failed write.
+
 ## Extend or refactor before implementing
 
 Apply decomposition and SOLID in design, implementation and review, including
@@ -55,6 +76,21 @@ focused on caller needs and keep domain policy independent of infrastructure.
    where the next similar change would go. Leave that extension straightforward
    without building abstractions for hypothetical requirements.
 
+## Build diagnostics with the feature
+
+Implement logging and tracing alongside the behavior and its tests. Reuse
+existing instrumentation. At each decision or boundary in the debugging
+plan, capture only what helps explain the outcome. Use structured logs for
+decisions and errors, trace spans for timing and asynchronous handoffs, and
+metrics for trends. Correlate retries to one logical operation while keeping
+attempts distinct. Keep secrets and personal data out of telemetry and unique
+IDs out of metric labels.
+
+During development, exercise a success and a controlled failure. Inspect the
+actual signals: can another engineer locate where behavior diverged and
+explain recovery without adding temporary logs? Close gaps and repeat before
+review. Check correlation and redaction on both paths.
+
 ## Test behavior, not implementation
 
 For each test, ask: **what plausible wrong behavior makes this fail, and would
@@ -70,10 +106,10 @@ charges for each operation against the intended count.
 
 ## Validate the running system
 
-Plan validation with the feature, before implementation. Identify what could
-fail, what a user would observe and how to measure it. Record durable behavior
-and performance expectations in the feature note. Choose checks by impact;
-a local change need not trigger a load test. Keep mandatory project gates.
+Run the planned checks on the finished change. Compare actual outcomes with
+the acceptance criteria. Use telemetry to explain the result, not to certify
+it: a log saying “saved” does not prove a durable write. Choose checks by
+impact; a local change need not trigger a load test. Keep mandatory project gates.
 
 - **Behavior:** Exercise the intended outcome, boundaries and failure paths.
   Verify the resulting state, not just a success response.
@@ -89,20 +125,6 @@ a local change need not trigger a load test. Keep mandatory project gates.
   recovery. Check correctness alongside throughput, latency percentiles,
   errors, resource saturation and backlog drainage. Use an isolated, authorized
   environment. Never generate production load without explicit approval.
-
-### Make failures diagnosable
-
-Use metrics to spot changes, traces to follow work across asynchronous and
-service boundaries, and structured logs to explain decisions and failures.
-Use existing instrumentation first. Correlate retries to the same logical
-operation while distinguishing attempts. Keep secrets and personal data out
-of telemetry and unique IDs out of metric labels.
-
-Exercise a success and a controlled failure. Can a fresh investigator locate
-where behavior diverged, distinguish a slow dependency from a retry loop and
-confirm recovery? If not, add the smallest missing diagnostic and repeat.
-Cross-check the explanation against observed state; a log saying “saved”
-does not prove a durable write.
 
 For example, reconnect many queued clients after a simulated outage. Drop
 some acknowledgements after commit. Verify one commit per operation, measure
