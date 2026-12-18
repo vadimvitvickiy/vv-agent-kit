@@ -49,10 +49,17 @@ real caller before expanding to siblings. Follow references selectively, not
 all links in a feature note. Preserve exact constraints and exceptions.
 
 For extensive output use local search or an available trusted index to locate
-evidence. Verify decisive excerpts in the active checkout. Keep a short finding,
+evidence. Check the index belongs to this project and revision. If stale or
+unavailable, search locally. Do not send private inputs to an unapproved index.
+Verify decisive excerpts in the active checkout. Keep a short finding,
 source location, relevant revision and open doubt rather than the raw dump.
 Reopen the source after a relevant edit, target change or contradiction. Stop
 when more reading would not change the decision. No indexing service is required.
+
+When context gets tight, drop raw output and duplicate explanations before
+scope, permissions, invariants or unresolved decisions. After compaction verify
+the current instruction scope and changed inputs; a summary is a pointer, not
+new authority.
 
 ## History answers "why is this here"
 

@@ -118,11 +118,15 @@ reviewer what it cannot infer, and none of your reasoning:
 
 - **What was built** and **what it should do** — the plan, design or ticket.
 - **The exact range**: from the start commit or `git merge-base <base> HEAD` to `HEAD`. Never
-  `HEAD~1` for multi-commit work.
+  `HEAD~1` for multi-commit work. For local work include the relevant staged,
+  unstaged and new files unless a narrower scope was requested.
 - **Read-only.** `git show`, `git diff`, `git log`; never move `HEAD` or touch the working tree.
 - **No sub-reviewers.** One seat; a diff too large for one pass is reviewed in passes, and says so.
 
-Then fix Critical at once, Important before moving on, and record Minor.
+Return findings to the author; a read-only reviewer stops here. The author
+addresses Critical and Important findings within authorized scope, records Minor
+and rechecks affected results. If a separate reviewer is unavailable or not
+permitted, label the review pending rather than claiming independence.
 
 ## When you are the author
 

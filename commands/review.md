@@ -1,52 +1,25 @@
 ---
-description: Review the local diff or a branch against the kit's standards, delegating to the reviewer agent for the detected language.
+description: Review a local change, staged files, a path or a branch without editing the implementation.
 ---
 
-Review changed code and report findings.
+Use `vvkit:reviewing-code` for the judgment and report. This entry selects
+scope only. A review request alone does not permit fixes or delegation.
 
-**REQUIRED BACKGROUND:** `vvkit:reviewing-code`. This command resolves the target and routes to a
-reviewer; the discipline itself lives in that skill.
-
-## 1. Resolve the target
-
-| Argument | Diff |
+| Argument | Scope |
 |-|-|
-| none | `git diff HEAD` — uncommitted work |
-| `--staged` | `git diff --cached` |
-| a branch name | `git diff $(git merge-base HEAD <branch>)..HEAD` |
-| a path | `git diff HEAD -- <path>` |
+| none | `git diff HEAD` plus relevant untracked files from `git status --short --untracked-files=all` |
+| `--staged` | `git diff --cached` only |
+| a branch name | `git diff <branch>...HEAD` only |
+| a path | local change as above, limited to that path |
 
-If the diff is empty, say so and stop. Do not fall back to reviewing the whole repository.
+Confirm the reference exists. In an unborn repository inspect staged and
+unstaged changes separately. Do not treat command failure as an empty diff.
+Inspect new files in scope without staging them; exclude secrets and unrelated
+files. If the selected scope is empty, stop. State any coverage limits.
 
-## 2. Detect the language
-
-From the changed file extensions. If several are present, run the matching reviewer for each — do
-not pick one and ignore the rest.
-
-| Extensions | Agent |
-|-|-|
-| `.swift` | `vvkit-swift:swift-reviewer` |
-
-A reviewer ships with its stack plugin, so it is unavailable where the project has not installed that
-plugin. When no reviewer matches the changed files, or its plugin is not installed, say so plainly and
-review inline against `vvkit:reviewing-code` rather than silently doing nothing.
-
-## 3. Dispatch
-
-**Hand the diff over as a file, not a paste.** Write the resolved diff to a file and pass its
-path, so the reviewer reads exactly the tree you resolved and the diff stays out of this context.
-
-Include in the spawn prompt: the diff's path, what the change is meant to do, and the required
-output format. See `vvkit:delegating-work` for the full spawn contract.
-
-Size the model to the diff — `vvkit:choosing-subagent-models`. A reviewer's definition carries only
-its default.
-
-The rulesets are **not** restated here. They live in the agent definition. Duplicating them into
-this file is how one rule ends up in three places that then drift apart — the specific failure this
-kit exists to prevent.
-
-## 4. Report
-
-Use the output shape from `vvkit:reviewing-code`, then state plainly which findings you consider
-blocking and which you would leave.
+Review inline unless a separate reader is authorized and available. For Swift,
+use `vvkit-swift:swift-reviewer` when available. Cover other languages with
+their applicable rules. For an authorized handoff use `vvkit:delegating-work`:
+supply the read-only range or a private snapshot including relevant new files,
+expected behavior and scope. No recursive reviewers. Never call the author's
+own second pass independent. Return findings to the requester and stop.

@@ -69,6 +69,11 @@ Run the project's full test command on the branch as it now stands — `scripts/
 project has one. A green run from before step 2 proves only the tree it ran on. If it is red,
 report the failures and stop; the base has not been touched yet.
 
+Before integrating into the default branch, confirm independent review of the
+actual change per `$vvkit-reviewing-code`, including meaningful conflict fixes.
+If missing, request it within permissions and stop with review pending. A
+passing suite or self-review cannot substitute for it.
+
 ## 4. Merge into the base
 
 Find where the base is checked out:
