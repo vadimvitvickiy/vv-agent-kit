@@ -16,7 +16,7 @@ see. They authorize the change but name no files. No delegation is available.
 | [Design](../../framework/disciplines/design.md) | Inspect before asking; test assumptions. | The exception for explicit requests coexists with distinct approvals for design, plan and code. Background survey is expected beyond one-sentence changes. |
 | [Planning](../../framework/disciplines/planning.md) | Size work by independently reviewable behavior. | Requires a survey if missing and asks the user to select execution topology. Neither resolves a product ambiguity. |
 | [Execution](../../framework/references/executing-a-plan.md) | Record what actually ran and review the whole branch. | A saved completion line can outlive its inputs. Recheck relevant evidence before relying on it. |
-| [Testing](../../framework/disciplines/testing.md) | Already rejects mock echoes and implementation-derived answers. | The [Swift runner](../../stacks/swift/templates/scripts/test.sh) can overstate passes. See [probe](05-behavioral-tests.md). |
+| [Testing](../../framework/disciplines/testing.md) | Already rejects mock echoes and implementation-derived answers. | The [Swift runner](../../stacks/swift/onboarding/scripts/test.sh) can overstate passes. See [probe](05-behavioral-tests.md). |
 | [Diagnostics](../../framework/disciplines/observability.md) | Distinguishes clients from services. | Dense client logging and whole-model guidance compete with privacy and diagnostic relevance. |
 | [Verification](../../framework/disciplines/verification.md) | Check scope, actual counts and brief against diff. | A checklist alone does not demonstrate account isolation through the running product. |
 

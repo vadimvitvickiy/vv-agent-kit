@@ -1,21 +1,32 @@
-# Stack guidance
+# Optional stack onboarding
 
-Apply only the material relevant to the target. Project rules determine
-which tools and conventions apply. These are ordinary documents and examples;
-read scripts before adapting them, including their effects on local settings.
-Do not overwrite existing project tooling or change permissions implicitly.
+Use this after [project investigation](../framework/workflows/adopt.md) when
+selecting tools or procedures. A report can recommend options; adding tooling
+requires separate authorization. A project can adopt the methodology alone.
 
-## Swift
+| Confirm from the actual build or deployment | Select only what is missing |
+|---|---|
+| Xcode workspace, project generator or Swift package | [Swift onboarding](swift/onboarding/README.md): Xcode builds, test evidence, lint, test support, navigation and editor tools |
+| Go modules, workspace and package boundaries | [Go onboarding](go/onboarding/README.md): build, vet, tests, lint and formatting |
+| Local PostgreSQL services or SQL migrations | [Backend onboarding](backend/onboarding/README.md): local database, Compose and migration checks |
 
-- [Style](swift/guides/swift-style/README.md), [concurrency](swift/guides/swift-concurrency/README.md), [logging](swift/guides/swift-logging/README.md) and [review](swift/review.md).
-- [Testing](swift/guides/swift-testing/README.md), [asynchronous tests](swift/guides/swift-testing-async/README.md) and [concurrency tests](swift/guides/swift-testing/references/concurrency.md).
-- [Xcode builds](swift/guides/xcode-builds/README.md), [sample rules](swift/rules/) and [templates](swift/templates/). Keep `scripts/lib/common.sh` with the scripts that source it.
+A Go service can use both Go and backend resources. An embedded project or
+fixture is not evidence that the whole repository needs its stack. For other
+stacks use the verified native project commands, not guessed wrappers.
 
-## Go and backend
-
-- [Go](go/templates/): build, lint and test scripts and an example lint configuration.
-- [Backend](backend/templates/): local database and Compose examples. Verify the destination and permissions before any operation affecting data.
-
-For scripts using `KIT_LOG_ROOT`, local output defaults to `.build/reports`.
-Adapt [ignore patterns](../templates/gitignore.fragment) to the project rather
-than replacing existing rules. Verify the intended target and actual test counts.
+1. **Inventory first.** Trace one normal build and test path through existing
+   scripts, CI and project instructions. Name what works and the specific gap.
+2. **Choose per capability.** Propose keep, adapt or add, stating destination,
+   dependencies and side effects. Diff collisions including shared libraries;
+   never overwrite existing files, follow unexpected symlinks or change tools,
+   permissions, Git hooks or ignore rules implicitly. Keep unrelated stacks
+   in their existing component roots rather than competing for `scripts/test.sh`.
+3. **Apply only the agreed subset.** Preserve executable bits and relative
+   paths. `scripts/` examples expect to live one level below the project root.
+   For local outputs merge only relevant [ignore patterns](../templates/gitignore.fragment).
+   Do not copy this catalog, unselected resources or unresolved kit links.
+4. **Verify and record.** Run the relevant safe check from the intended root.
+   Check selected targets, actual cases and outputs; distinguish a skipped tool
+   from success. Record working commands, residual prerequisites and limitations
+   in the project's rulebook or linked procedure. Repeating setup with unchanged
+   inputs should propose no replacements.

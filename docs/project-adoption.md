@@ -44,6 +44,14 @@ unrelated features or claim a command ran when it was only inspected.
 | Unified adoption | [One workflow](../framework/workflows/adopt.md) serves every reader. |
 | Maintenance | [Reconcile affected guidance before review](../framework/workflows/change.md), consistent with [Google's review guidance](https://google.github.io/eng-practices/review/reviewer/looking-for.html). Unchanged evidence should require no edits. |
 
+## Optional stack onboarding
+
+Use the [stack catalog](../stacks/README.md) to select capabilities independently.
+For example, an Xcode project with working build scripts but missing test support
+can adopt just the helpers. Verify test target membership and reuse its existing
+build commands. Copying an entire directory would obscure the project-specific
+choices and make the next reconciliation harder.
+
 ## Completion check
 
 Can a fresh reader find the applicable rule, its authority and limits, where

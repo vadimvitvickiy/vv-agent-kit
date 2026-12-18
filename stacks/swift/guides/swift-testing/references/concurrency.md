@@ -49,7 +49,7 @@ before writing your own.
 | Hang guard | Watchdog on a **dedicated** thread, so it survives a wedged cooperative pool | build it |
 
 Check for existing helpers and test-target membership before adding anything.
-See the [optional helpers](../../../templates/testsupport/).
+See the [optional helpers](../../../onboarding/testsupport/).
 Only with permission, copy missing helpers into the project's test support
 location and verify the build includes them in the intended test target.
 They are project-owned source.

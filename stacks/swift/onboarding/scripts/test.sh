@@ -26,7 +26,6 @@ while [ $# -gt 0 ]; do
 done
 
 START="$(kit_now)"
-kit_apply_xcode_defaults
 
 PROJECT_ARGS=()
 while IFS= read -r line; do
@@ -69,7 +68,7 @@ printf 'Testing %s on %s\n' "$SCHEME" "$UDID"
 KIT_XCODE_SUMMARY="$SUMMARY" kit_run_logged "$LOG" \
   kit_timeout "$TIMEOUT" xcodebuild \
     "${PROJECT_ARGS[@]}" -scheme "$SCHEME" -destination "$DESTINATION" \
-    "${FLAGS[@]}" -resultBundlePath "$RESULT" \
+    ${FLAGS[@]+"${FLAGS[@]}"} -resultBundlePath "$RESULT" \
     ${ONLY[@]+"${ONLY[@]}"} test
 STATUS=$?
 

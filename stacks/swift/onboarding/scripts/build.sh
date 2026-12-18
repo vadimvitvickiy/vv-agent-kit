@@ -27,7 +27,6 @@ while [ $# -gt 0 ]; do
 done
 
 START="$(kit_now)"
-kit_apply_xcode_defaults
 
 PROJECT_ARGS=()
 while IFS= read -r line; do
@@ -69,7 +68,7 @@ KIT_XCODE_SUMMARY="$SUMMARY" kit_run_logged "$LOG" \
     "${PROJECT_ARGS[@]}" \
     -scheme "$SCHEME" \
     -destination "$DESTINATION" \
-    "${FLAGS[@]}" \
+    ${FLAGS[@]+"${FLAGS[@]}"} \
     build
 STATUS=$?
 

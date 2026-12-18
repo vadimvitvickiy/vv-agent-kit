@@ -5,7 +5,7 @@ repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 mkdir -p "$fixture/bin" "$fixture/tmp" "$fixture/Fixture.xcodeproj"
-cp -R "$repo/stacks/swift/templates/scripts" "$fixture/"
+cp -R "$repo/stacks/swift/onboarding/scripts" "$fixture/"
 cd "$fixture"
 
 export PATH="$fixture/bin:$PATH"
@@ -13,7 +13,12 @@ export TMPDIR="$fixture/tmp"
 export KIT_SIM=00000000-0000-0000-0000-000000000001
 export KIT_LOG_ROOT="$fixture/logs"
 unset KIT_DERIVED_DATA
-touch "$TMPDIR/.kit-xcode-defaults"
+unset KIT_TRUST_BUILD_TOOLS
+(
+  . scripts/lib/common.sh
+  [[ -z $(kit_common_flags) ]]
+  [[ $(KIT_TRUST_BUILD_TOOLS=1 kit_common_flags) == $'-skipMacroValidation\n-skipPackagePluginValidation' ]]
+)
 
 cat > bin/xcodebuild <<'SH'
 #!/usr/bin/env bash

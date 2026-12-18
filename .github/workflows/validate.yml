@@ -14,6 +14,6 @@ jobs:
           output=$(./scripts/validate.sh tests/fixtures 2>&1) || status=$?
           echo "$output"
           [[ $status == 1 && $output == *'10 violations'* ]]
-      - run: shellcheck --severity=warning scripts/*.sh stacks/*/templates/scripts/*.sh stacks/*/templates/scripts/lib/*.sh
+      - run: shellcheck --severity=warning scripts/*.sh stacks/*/onboarding/scripts/*.sh stacks/*/onboarding/scripts/lib/*.sh
       - run: bash tests/swift-script-summary.sh
       - run: bash tests/go-script-summary.sh

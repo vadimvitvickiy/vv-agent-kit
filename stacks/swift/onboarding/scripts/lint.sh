@@ -21,15 +21,20 @@ if [ "${1:-}" = "--fix" ]; then
 fi
 
 if [ "$FIX" -eq 1 ]; then
-  swiftlint --fix --force-exclude --quiet "$@"
+  swiftlint --fix --force-exclude --quiet "$@" || exit $?
 fi
 
-OUT="$(swiftlint lint --force-exclude --quiet "$@" 2>/dev/null)"
+status=0
+OUT="$(swiftlint lint --force-exclude --quiet "$@" 2>&1)" || status=$?
 ERRORS="$(printf '%s\n' "$OUT" | grep -c ': error:' || true)"
 WARNINGS="$(printf '%s\n' "$OUT" | grep -c ': warning:' || true)"
 
 [ -n "$OUT" ] && printf '%s\n' "$OUT"
 
+if [ "$status" -ne 0 ] && [ "$ERRORS" -eq 0 ]; then
+  printf 'SwiftLint could not complete (exit %s)\n' "$status" >&2
+  exit "$status"
+fi
 printf '\n%s error(s), %s warning(s)\n' "$ERRORS" "$WARNINGS"
 
 [ "$ERRORS" -gt 0 ] && exit 1

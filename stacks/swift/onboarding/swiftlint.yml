@@ -10,6 +10,9 @@ excluded:
   - "**/*.pb.swift"
   - "**/*.grpc.swift"
 
+opt_in_rules:
+  - force_unwrapping
+
 disabled_rules:
   - todo                    # TODOs are kept deliberately
   - trailing_whitespace     # the editor handles this

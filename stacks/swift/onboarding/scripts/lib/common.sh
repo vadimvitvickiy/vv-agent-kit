@@ -195,21 +195,7 @@ kit_boot_async() {
 
 # --- xcodebuild invocation --------------------------------------------------
 
-# Xcode 26 re-validates macro and package-plugin fingerprints and can hang.
-# The CLI flags cover most cases; the defaults are belt-and-braces because the
-# hang can occur before the flags are parsed. cfprefsd must be kicked or the
-# write stays stale-cached.
-kit_apply_xcode_defaults() {
-  local stamp="${TMPDIR:-/tmp}/.kit-xcode-defaults"
-  [ -e "$stamp" ] && return 0
-  defaults write com.apple.dt.Xcode IDESkipMacroFingerprintValidation -bool YES 2>/dev/null
-  defaults write com.apple.dt.Xcode IDESkipPackagePluginFingerprintValidation -bool YES 2>/dev/null
-  defaults write com.apple.dt.Xcode IDEPackageSupportUseBuiltinSCM -bool YES 2>/dev/null
-  killall cfprefsd >/dev/null 2>&1
-  : >"$stamp"
-}
-
-# Flags safe on any project.
+# Build flags shared by build and test.
 #
 # NOT included, deliberately:
 #   CODE_SIGNING_ALLOWED=NO — a build-setting override changes the build
@@ -221,7 +207,10 @@ kit_apply_xcode_defaults() {
 #   -disableAutomaticPackageResolution / -skipPackageUpdates — measured to
 #     change nothing. They govern version resolution, not the graph load.
 kit_common_flags() {
-  printf -- '-skipMacroValidation\n-skipPackagePluginValidation\n'
+  # Only for explicitly trusted dependencies, never a global Xcode preference.
+  if [ "${KIT_TRUST_BUILD_TOOLS:-0}" = 1 ]; then
+    printf -- '-skipMacroValidation\n-skipPackagePluginValidation\n'
+  fi
   if [ -n "${KIT_DERIVED_DATA:-}" ]; then
     printf -- '-derivedDataPath\n%s\n' "$KIT_DERIVED_DATA"
   fi

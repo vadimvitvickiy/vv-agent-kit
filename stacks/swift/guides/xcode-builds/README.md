@@ -5,7 +5,7 @@
 **Default to the project's scripts.** Use `scripts/build.sh` and `scripts/test.sh` for CI and
 verification that needs predictable logs or result bundles. Pass `--summary` if the scripts
 support it to see the result, failure diagnostics, and full log path. If the project lacks
-scripts, adapt the [script templates](../../templates/scripts/) with approval.
+scripts, adapt the [script templates](../../onboarding/scripts/) with approval.
 
 ## Four traps in a hand-written invocation
 
@@ -38,8 +38,8 @@ dependency and reports success for the project. Pick the scheme named after the 
   with the template and merge the parsing changes without losing local edits.
 - Read test failures from the bundle with `xcrun xcresulttool get test-results summary --path <path>.xcresult`.
 - **A full disk does not look like one** — a `lipo` or linker failure, or a module "modified since the
-  module file was built", with `database or disk is full` only at the end. `bash
-  scripts/derived-data.sh` in this guide's directory reports data-volume free space (`df -h /` reads
+  module file was built", with `database or disk is full` only at the end. The
+  [DerivedData report](../../onboarding/scripts/derived-data.sh) reports data-volume free space (`df -h /` reads
   the sealed system volume) and orphaned DerivedData. Judge a cleanup by `df`, not `du`, which counts
   APFS clones twice.
 - Beyond [verification](../../../../framework/disciplines/verification.md)' gaps, a green build can hide: **an asset catalog or strings edit
@@ -57,8 +57,8 @@ dependency and reports success for the project. Pick the scheme named after the 
 
 Use one workspace, scheme and build configuration. For SourceKit-LSP,
 `xcode-build-server config` selects the scheme and `parse` supplies the compile
-flags. See [local setup](../../templates/scripts/setup-tooling.sh). Inspect
-[cache locations](scripts/derived-data.sh) before removing a worktree's build
+flags. See [local setup](../../onboarding/scripts/setup-tooling.sh). Inspect
+[cache locations](../../onboarding/scripts/derived-data.sh) before removing a worktree's build
 artifacts. Deletion requires separate approval.
 
 ## A slimmed simulator breaks features silently

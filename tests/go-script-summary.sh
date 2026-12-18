@@ -6,7 +6,7 @@ trap 'rm -rf "$fixture"' EXIT
 cd "$fixture"
 mkdir bin scripts tmp
 export TMPDIR="$PWD/tmp" KIT_LOG_ROOT="$PWD/tmp/logs" PATH="$PWD/bin:$PATH"
-cp "$repo/stacks/go/templates/scripts/test.sh" scripts/test.sh
+cp "$repo/stacks/go/onboarding/scripts/test.sh" scripts/test.sh
 cat > bin/go <<'SH'
 #!/usr/bin/env bash
 printf '{"Action":"%s","Package":"sample","Test":"TestSend"}\n' "$ACTION"

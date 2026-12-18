@@ -43,6 +43,14 @@ a recommendation. Only an authorized decision establishes new mandatory policy
 or exceptions. Keep proposals out of binding instructions until approved;
 continue unrelated authorized work. For investigation, **stop here**.
 
+## Optional tooling
+
+Keep project rules separate from tool installation. If tooling is requested,
+identify the target component, preserve working commands and select only
+missing capabilities. In a full vvkit checkout, `stacks/README.md` indexes
+stack-specific onboarding resources. With the standalone methodology use the
+project's existing tooling. Do not infer consent to install or replace tools.
+
 ## Establish and check the route
 
 1. Use [project guidance](../disciplines/project-guidance.md) to merge the

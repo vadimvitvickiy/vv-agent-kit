@@ -18,13 +18,13 @@ Both probes used the shipped baseline (`1facbff`) in temporary directories on
 macOS. These are **runner observations**, not model evaluations.
 
 **Swift.** Copy [the shell fixture](../../tests/swift-script-summary.sh) and
-[template scripts](../../stacks/swift/templates/scripts/) preserving their
+[template scripts](../../stacks/swift/onboarding/scripts/) preserving their
 relative paths. In the copy, replace the fake `xcresulttool` fields with
 `testFailures: []`, `totalTestCount: 1`, `skippedTests: 1`, `passedTests: 0`
 (one JSON field per line). Change the simulated raw success line to one skipped
 test. Stop after the first `run 0 scripts/test.sh --summary` and inspect
 `console.log`. The fixture accepted exit 0 and printed `1 tests passed`.
-The [runner](../../stacks/swift/templates/scripts/test.sh) reads total as
+The [runner](../../stacks/swift/onboarding/scripts/test.sh) reads total as
 passed. This proves a parser failure on that shape; confirm supported field
 names, mixed results and unavailable summaries against real Xcode bundles
 before relying on the fix. Do not equate missing pass counts with success.

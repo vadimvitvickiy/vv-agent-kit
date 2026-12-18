@@ -18,7 +18,7 @@ configuration or generation step is required.
 | Scope | Authority |
 |---|---|
 | Shared engineering responsibilities | [Methodology](framework/methodology.md) and its linked disciplines |
-| Platform practices and optional scripts | [Stack guides](stacks/README.md) |
+| Platform practices and optional scripts | [Optional stack onboarding and guides](stacks/README.md) |
 | Binding architecture, permissions and procedures | The project's own rulebook and linked documents |
 
 For adoption, start with the actual product revision and existing rules. The
