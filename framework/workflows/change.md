@@ -46,11 +46,15 @@ Do not change models to solve either. Drop scaffolding once uncertainty clears.
   If behavior is wrong, [investigate](../disciplines/diagnosis.md). Return to
   implementation for a local defect, design for an invalid boundary, or the
   requirement for conflicting intent. Replay the original failure after repair.
+- Before review, check the diff against the applicable rules. For each affected
+  feature, [create or reconcile its document](../disciplines/knowledge.md) in
+  the same change. If a boundary, tool or procedure changed, follow the
+  affected [project guidance](../disciplines/project-guidance.md) links and
+  repair stale facts within scope. Repeated exceptions warrant an owner
+  decision, not a silent policy change. Do not repeat project onboarding.
 - Request [independent review](../disciplines/review.md) after substantial work
   and before default-branch merges. If unavailable, report it pending. Self-review
   is not independent. Integration requires separate authorization.
-- Check the diff against the applicable rules. For each affected feature,
-  [create or reconcile its document](../disciplines/knowledge.md) in the same
-  change. Link the record in the handoff or report why it could not be updated.
+- Link affected records in the handoff or report why they could not be updated.
   Do not claim completion with unresolved violations. Report observations and
   remaining uncertainty. Stop at the requested result.

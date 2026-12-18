@@ -35,7 +35,7 @@ necessary to make the sources independent of triggers.
 
 Host-specific skill authoring, optional roles, commands, hooks and platform
 examples stay at the delivery edge. Stack knowledge is not a prerequisite for
-reading the shared method. The external UI/API exercise remains deferred.
+reading the shared method. See [project adoption](project-adoption.md) for the later onboarding workflow.
 
 ## Adapter contract
 
@@ -49,7 +49,7 @@ reading the shared method. The external UI/API exercise remains deferred.
   A reference is packaged beside each owner that uses it. Its copies are outputs.
 - `python3 scripts/build-codex.py` projects those sources into native skills
   before building Codex. The development entry combines the method and change
-  workflow. Other entries carry the shared `**Scope:**` paragraph and one discipline. Link labels survive projection.
+  workflow. Other entries carry the shared `**Scope:**` paragraph and their mapped discipline or workflow. Link labels survive projection.
   Files marked generated are not editing targets. The kit-authoring skill,
   host-specific references, role definitions, commands and stack packages are
   separate sources. A user reading Markdown needs none of the build tools.

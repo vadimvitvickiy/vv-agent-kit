@@ -36,44 +36,38 @@ Only project owners can approve new policy or exceptions. Propose uncertain
 rules rather than promoting observed patterns to mandates. A shared discipline
 explains how to reason; it cannot replace a stricter local constraint.
 
-## What goes where
+## Choose one home for each decision
 
-| Content | Home |
-|-|-|
-| Facts only this repo knows — how to build, run, test it | the applicable project guidance |
-| Constraints invisible in the file being edited — layering rules, generated files, frozen names | the applicable project guidance |
-| Standing preferences about how to respond | the applicable project guidance |
-| A discipline needed only for a certain kind of work | an on-demand guide |
-| A rule that must hold whether or not the model cooperates | a project check or supported hook |
-| Anything an available guide already states | a one-line reference, never a copy |
+| Need | Use |
+|---|---|
+| Always applicable constraint or permission | Project entry, scoped to where it applies |
+| Architectural responsibility or dependency direction | Existing architecture guide, with the reason and permitted exceptions |
+| Behavior and edge cases | Feature document (`vvkit:capturing-decisions`), linked from the relevant index |
+| Why a consequential choice was made | Project decision record, linked from the affected rule |
+| One command | Verified invocation or link to its existing owner |
+| Repeated local work requiring judgment | Project skill or procedural guide |
+| Deterministic work or enforceable invariant | Existing script, build or CI check; propose missing automation separately |
 
-Test for moving something out: **would it still make sense in a different repo?** Then it is a
-discipline, paid for on every turn to be relevant on a few.
+Use the smallest structure the team can maintain. A heading can be enough.
+Do not replace a stricter local constraint with a generic guide. Before removing
+a duplicate, confirm the destination covers the same scope and is available
+to the team. Avoid private paths, session logs and machine-specific settings.
 
-## Never duplicate an available guide
+## When a procedure deserves a local skill
 
-- A rule in both places is forked, not reinforced. When the copies drift, the always-on one wins.
-- Replace the copy with a reference:
+Trace a repeated task with project-specific choices, not just a command list.
+Reuse or improve the current procedure before proposing a new one. With
+approval, use the project's format and location. Give the entry a task trigger
+and a relative path. Keep the procedure readable without automatic discovery:
 
-  - **Testing:** testing (`vvkit:writing-tests`) for whether a test is owed, the Swift testing guide for how to write one.
-  - **Debugging:** diagnosis (`vvkit:debugging-systematically`) — trace to origin before proposing a fix.
+- State inputs, applicable scope, prerequisites and permission limits.
+- Explain which local decision changes the next action. Link existing commands,
+  scripts and rules instead of copying them.
+- Specify the observable result, common failure signs, safe recovery and when
+  to stop. Never imply permission for a side effect from reading a procedure.
 
-- **Before removing a rule, confirm the guide states it.** A rule with no home gets migrated first;
-  deleting it because it "feels covered" is how a convention silently stops being followed. A
-  portable rule with no home is a missing guide.
-
-## Keep what is genuinely always-on
-
-- The repo's build, test and lint commands — they save a discovery pass every session.
-- Constraints broken by the very edit that would trigger the skill.
-- Output and tone preferences.
-- Anything a hook depends on the reader knowing.
-
-## Shape
-
-- Short sections with headings, so a reader skips what does not apply.
-- Rules as rules, with the reason where it is not obvious — a reason generalises to the case the rule
-  did not spell out.
-- Plain statements. Emphasis everywhere marks nothing.
+Trace the route from the project entry as a new reader. Check that it selects
+the right target and explains how to distinguish success from a partial result.
+If the process varies by subsystem, keep the differences local.
 
 <!-- Generated from framework/; edit the source, not this file. -->

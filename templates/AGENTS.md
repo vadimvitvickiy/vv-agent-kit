@@ -6,6 +6,8 @@
 
 {{APPROVED_CONSTRAINTS_AND_PERMISSIONS}}
 
+Exceptions: {{WHO_CAN_APPROVE_AND_WHERE_TO_FIND_THE_SCOPE}}
+
 ## Required guidance by task
 
 - Before {{TASK}}, follow [{{PROJECT_SKILL}}]({{RELATIVE_SKILL_PATH}}).

@@ -31,6 +31,7 @@ delegation, external actions or integration. Return evidence and limits to the c
 
 | Requested result | First question and stopping point |
 |---|---|
+| Assess project practices, onboard or reconcile guidance | Follow [project adoption](workflows/adopt.md). A report alone never permits edits. |
 | Implement or resume | Follow the [change workflow](workflows/change.md) at the first unanswered decision. Stop at verified work or a specific gap. |
 | Explain a product | [Explore](disciplines/exploration.md) one path from entry to effect. Return the explanation and its limits. |
 | Diagnose only | [Investigate](disciplines/diagnosis.md) the first divergence. Return the supported cause or missing observation, not a patch. |

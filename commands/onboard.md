@@ -2,40 +2,22 @@
 description: Set up project guidance around an existing repository, with optional tooling and layout.
 ---
 
-Use `vvkit:writing-project-instructions`. Start with the smallest useful
-change. For a report only, stop before writes. For ordinary setup follow
-steps 1–3, 5–6 and 9. Steps 4, 7 and 8 require explicit selection.
+Follow `vvkit:adopting-projects` for investigation, authorized guidance changes
+and reconciliation. Pass through the requested scope. For a report only, stop
+with findings. For ordinary adoption, use `templates/AGENTS.md` only as a
+starting point for a missing entry; omit unused placeholders. Preserve existing
+host instructions. A requested Claude entry can point to the shared rules.
 
-## Step 1 — Detect what is already here
+Stop after the shared workflow unless additional setup was explicitly selected.
+The following options are independent. Report their effects and remaining gaps
+alongside the shared workflow's findings.
 
-Inspect applicable project instructions, nested overrides, links and existing
-build, decision and feature documentation. Follow existing ownership. Preserve
-`AGENTS.md` and `CLAUDE.md` as distinct files when present; never replace one
-with a symlink. Resolve link targets before editing. If the target is external,
-shared or unclear, ask before writing through it. Do not copy one host's
-permissions or configuration into another.
-
-## Step 2 — Profile the project
-
-Use **First contact with an existing product** in `vvkit:exploring-a-codebase`.
-Follow the selected product path before inferring setup needs. Check manifests,
-CI and project commands for the relevant target. Inspect branch, commit and
-code generation conventions only where they influence the requested setup.
-
-## Step 3 — Confirm the profile
-
-Identify the existing entry points for building, feature knowledge and project
-rules. Ask only about unresolved constraints. Default to merging missing,
-verified guidance. If nothing is missing, report that rather than rewriting.
-A stack match is not permission to install plugins, create scripts, add hooks,
-change ignore rules or introduce directories. Offer these separately if useful.
-
-## Step 4 — Optional stack setup
+## Optional stack setup
 
 Each stack is its own plugin, with its pack data in `plugins/<stack>/pack.json`. List them and
-pre-check each whose `detect` globs match. Confirm with the user.
+identify each whose `detect` globs match. Require explicit selection before installation.
 
-Stack plugins are installed per project, so only the confirmed stacks get one. In step 7, install
+Stack plugins are installed per project, so only the confirmed stacks get one. Install
 each at project scope:
 
 ```bash
@@ -76,24 +58,7 @@ Leave installing to the user: `brew bundle` from the `Brewfile`, after `brew tru
 tool nobody picked is not mentioned in the `Brewfile` at all. The skills still say to install it
 when it would help.
 
-## Step 5 — Verify before asserting
-
-Use `vvkit:exploring-a-codebase` to distinguish current facts from intended
-policy. Check wiring and target membership. An import can reveal a violation,
-not disprove a ban. Verify commands when safe and permitted; label unrun
-commands as unverified. Report contradictions rather than rewriting requirements.
-
-## Step 6 — Merge guidance
-
-Keep project rules and approval requirements. Add only missing entry points,
-non-obvious constraints and links to the existing feature and decision homes.
-Use `AGENTS.md` as the shared entry. Start new guidance from `templates/AGENTS.md`.
-Link required project skills and documents by task. If a Claude entry is needed,
-point it to the shared entry without overwriting existing rules. Omit unused
-sections, placeholders, unresolved paths and references to unavailable skills.
-Do not create a parallel knowledge store. For minimal setup go to step 9.
-
-## Step 7 — Optional layout
+## Optional layout
 
 Use only selected entries. Reuse existing locations instead of duplicating them.
 
@@ -111,14 +76,14 @@ Show the destination paths in each selected pack's `templates` mapping in
 **A copied `.mcp.json` is inert until someone approves it.** Claude Code prompts once per project for
 project-scoped MCP servers, and until that is answered the file is present and no tool from it loads.
 The repo looks correctly configured either way, so confirm with `/mcp` rather than by reading the
-file, and say in step 9 that approval is still outstanding if it is.
+file, and say in the report that approval is still outstanding if it is.
 
 **Never overwrite an existing config.** If one is present, show the diff and ask.
 
 **Source files copied from a pack still need target membership.** `TestSupport/` is Swift source: SPM
 picks it up from the directory, but an Xcode project does not — the files exist on disk and compile
 into nothing until they are added to the test target. Do not add them by editing the `.xcodeproj`;
-say plainly in step 9 that the files were copied and which target they must join. Verify membership
+say plainly in the report that the files were copied and which target they must join. Verify membership
 by asking the build system, never by their folder — see `vvkit:exploring-a-codebase`.
 
 **Hooks are registered by the plugins, not wired here.** `session-context` and a stack's lint hook are
@@ -132,22 +97,20 @@ pack sets `KIT_SOURCE_GLOB` to `*.go`, which narrows the test gate to Go sources
 counts every changed file except `*.md` and `*.txt`.
 `KIT_TEST_COMMAND` is only needed to override `scripts/test.sh` with something else.
 
-## Step 7b — Generate the scripts
+## Optional scripts
 
 Prefer working project commands. Only if requested, use `/vvkit:scripts`.
 Explain that adding an executable test script activates the Stop reminder.
 
-## Step 8 — Optional ignore rules
+## Optional ignore rules
 
 Merge only needed patterns from `templates/gitignore.fragment`. Preserve
 tracked content and shared skills. Check effective ignore rules before placing
 private notes. Do not silently change existing repository ignore policy.
 
-## Step 9 — Report
+## Additional setup report
 
-- Product purpose, selected target and one verified route from entry to effect.
 - Files written, skipped, and backed up.
-- Every claim that failed verification in step 5, and what was written instead.
 - Any hook dropped for a missing prerequisite.
 - Any pack source copied but not yet compiled — `TestSupport/` on an Xcode project — naming the
   target it has to join. Copied and unreferenced looks identical to installed.

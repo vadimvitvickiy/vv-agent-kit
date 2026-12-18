@@ -1,5 +1,6 @@
 # Using vvkit
 
+For project adoption or guidance reconciliation, use `vvkit:adopting-projects`.
 For a requested implementation or resumed change, start with `vvkit:developing-changes`.
 For a standalone question, design, investigation or review, go directly to the
 matching discipline and stop at the requested result. Use the Skill tool to load

@@ -1,4 +1,8 @@
 {
+  "adopting-projects": {
+    "source": "workflows/adopt.md",
+    "description": "Use when asked to assess a project's engineering practices, onboard a repository or reconcile its shared guidance."
+  },
   "capturing-decisions": {
     "source": "disciplines/knowledge.md",
     "description": "Use when a feature’s behavior or edge cases change, or a decision, correction or rationale would be lost after the session."

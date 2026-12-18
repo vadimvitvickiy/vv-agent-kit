@@ -36,6 +36,7 @@ delegation, external actions or integration. Return evidence and limits to the c
 
 | Requested result | First question and stopping point |
 |---|---|
+| Assess project practices, onboard or reconcile guidance | Follow project adoption (`vvkit:adopting-projects`). A report alone never permits edits. |
 | Implement or resume | Follow the change workflow at the first unanswered decision. Stop at verified work or a specific gap. |
 | Explain a product | Explore (`vvkit:exploring-a-codebase`) one path from entry to effect. Return the explanation and its limits. |
 | Diagnose only | Investigate (`vvkit:debugging-systematically`) the first divergence. Return the supported cause or missing observation, not a patch. |
@@ -101,12 +102,16 @@ Do not change models to solve either. Drop scaffolding once uncertainty clears.
   If behavior is wrong, investigate (`vvkit:debugging-systematically`). Return to
   implementation for a local defect, design for an invalid boundary, or the
   requirement for conflicting intent. Replay the original failure after repair.
+- Before review, check the diff against the applicable rules. For each affected
+  feature, create or reconcile its document (`vvkit:capturing-decisions`) in
+  the same change. If a boundary, tool or procedure changed, follow the
+  affected project guidance (`vvkit:writing-project-instructions`) links and
+  repair stale facts within scope. Repeated exceptions warrant an owner
+  decision, not a silent policy change. Do not repeat project onboarding.
 - Request independent review (`vvkit:reviewing-code`) after substantial work
   and before default-branch merges. If unavailable, report it pending. Self-review
   is not independent. Integration requires separate authorization.
-- Check the diff against the applicable rules. For each affected feature,
-  create or reconcile its document (`vvkit:capturing-decisions`) in the same
-  change. Link the record in the handoff or report why it could not be updated.
+- Link affected records in the handoff or report why they could not be updated.
   Do not claim completion with unresolved violations. Report observations and
   remaining uncertainty. Stop at the requested result.
 

@@ -111,9 +111,9 @@ Before writing a convention into a document others will trust:
 | Claim | Check |
 |-|-|
 | A dependency rule is respected | Find the policy, then check imports and manifest for violations |
-| A component has shape X | Compare against the project's scaffold, or the newest examples |
+| A component has shape X | Trace active wiring and compare representative callers within the claimed scope |
 | A marker or prefix convention holds | Grep for it; count occurrences |
-| A command builds or tests the project | Run it |
+| A command builds or tests the project | Run only if safe and permitted; otherwise label it unverified |
 | A target contains a directory | Ask the build system. **Never infer target membership from folder layout** |
 
 A claim that fails its check gets reported, not written.

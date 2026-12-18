@@ -13,6 +13,11 @@ are optional adapters. Projects own their requirements, tooling and permissions.
 **No installation:** point a reader at [START.md](START.md) in this checkout.
 No automatic discovery is assumed.
 
+For an existing repository, use [project adoption](framework/workflows/adopt.md)
+(`/vvkit:onboard` or `$vvkit-onboard`). Ask to **investigate** for a read-only
+proposal, **adopt** to fill approved gaps, or **reconcile** to correct guidance
+that has drifted. See [adoption decisions and examples](docs/project-adoption.md).
+
 [The methodology](framework/methodology.md) defines what to decide, which
 constraints travel with the work and where to stop. [The change workflow](framework/workflows/change.md)
 connects features, bugs, refactors, performance and resume to the relevant
@@ -98,12 +103,13 @@ offers them, adding the ones picked to the project's `Brewfile`:
 
 ## What you get
 
-Skills load on their own when the situation matches. You never have to name one.
+Native hosts may discover skills automatically. Direct Markdown use needs no host discovery.
 
 **Neutral — apply in any repository, in any language:**
 
 | Skill | Fires when |
 |-|-|
+| `adopting-projects` | Investigating project practices, establishing guidance or reconciling drift |
 | `developing-changes` | Starting or resuming implementation of a feature, fix, refactor or performance change |
 | `designing-changes` | A change is asked for and the approach is not agreed yet, or the request is open-ended |
 | `planning-changes` | An agreed design needs a plan, or a written plan is being carried out or resumed |
@@ -201,7 +207,7 @@ refuses to repeat.
 | `writing-comments` | `swift-style` |
 | `verifying-changes` | `xcode-builds` |
 | `reviewing-code` | `swift-reviewer` (agent) |
-| `developing-changes`, `designing-changes`, `planning-changes`, `delegating-work`, `exploring-a-codebase`, `capturing-decisions`, `debugging-systematically`, `injecting-dependencies`, `reflecting-on-changes`, `resolving-conflicts`, `committing-changes`, `writing-project-instructions`, `writing-skills` | — |
+| `adopting-projects`, `developing-changes`, `designing-changes`, `planning-changes`, `delegating-work`, `exploring-a-codebase`, `capturing-decisions`, `debugging-systematically`, `injecting-dependencies`, `reflecting-on-changes`, `resolving-conflicts`, `committing-changes`, `writing-project-instructions`, `writing-skills` | — |
 
 Each Swift skill declares its neutral counterpart as `REQUIRED BACKGROUND` and does **not** restate
 it. Restating is how one ruleset ends up in three files that then drift apart — the validator checks

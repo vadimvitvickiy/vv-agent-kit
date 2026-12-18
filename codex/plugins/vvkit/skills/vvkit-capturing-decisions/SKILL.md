@@ -37,9 +37,14 @@ Use project artifacts, not conversation history, for facts the next engineer nee
 - Compare the diff with the note. For an intentional change update the rule,
   record the date, reason and prior decision, and update checks together. For
   a fix preserve the rule. For a refactor repair moved references, not history.
-- Example: “A retry is the same send. A second deliberate send is a new intent,
-  even with identical text.” Link the lost-reply and repeat-send checks. Keep
-  the retired payload-matching rule only as history explaining the distinction.
+- For a feature spanning modules, keep one behavioral authority. Link to it
+  from each affected area; do not make competing copies. When moving a feature,
+  update incoming links. When splitting it, assign each rule to one successor
+  and preserve links to shared rationale. For retirement, remove active claims
+  and mark historical decisions superseded rather than silently deleting them.
+- On first touch without a specification, recover approved intent from the
+  request and decisions. Label observations and unresolved behavior separately.
+  A defect or workaround is not a requirement by default.
 - A fresh reader should be able to predict the edge case, find its check and
   tell which rule applies now. Omit file inventories and commit-by-commit logs.
 
