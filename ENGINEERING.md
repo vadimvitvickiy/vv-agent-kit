@@ -8,6 +8,13 @@ The [workflow design](docs/engineering-workflow.md) connects these principles.
 Use the [implementation sequence](docs/research/09-synthesis.md#implementation-order)
 for priorities. Research cases are examples, not mandatory release prerequisites.
 
+## Current priority: finish the kit
+
+Focus on engineering judgment, coherent handoffs and portability. Use focused
+repository checks for changes. Defer product replays, benchmark campaigns and
+sample applications. Once the kit itself is ready, ask the user to define a
+separate UI and API project and feature brief before starting that evaluation.
+
 ## Design for an existing product
 
 Work autonomously by default. Inspect the affected feature, its tests and

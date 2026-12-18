@@ -36,8 +36,8 @@ not a benchmark or a runner migration. Each increment gets a focused check.
 | 5. Validate and repair | Route failed observations back to investigation or design. | Compare planned and actual outcomes. Keep functional, performance and recovery claims separate. No extra load test for a local fix. |
 | 6. Correct supporting tools | Address Swift skipped counts and reminder semantics as separate fixes. | Check real summary formats and legacy runner behavior. Preserve opt-in and fail-open hook behavior. Until fixed, inspect actual outcomes, not total counts or hook silence. |
 
-Use [paired evaluation](08-agent-evaluation.md) selectively when the value of a
-change is uncertain. Avoid a separate testing campaign. Keep edits reviewable,
+Keep [paired product evaluation](08-agent-evaluation.md) deferred per the
+[charter](../../ENGINEERING.md#current-priority-finish-the-kit). Keep edits reviewable,
 follow the [development loop](../../CLAUDE.md#development-loop) and obtain
 independent review before integration. No runtime, scheduler or benchmark
 infrastructure is required.

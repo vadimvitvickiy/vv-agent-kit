@@ -56,8 +56,8 @@ On anything large, locate the section before reading it whole.
   whitespace, `-C` follows code moved between files.
 - **Bisect names the commit that exposed a defect, not always the one that introduced it** —
   `$vvkit-debugging-systematically`.
-- A commit message explaining a constraint beats the note that paraphrased it: it is dated and
-  attached to the change that made it true.
+- Read the original decision and later changes. A commit explains the context
+  at that revision, not necessarily the rule in force today.
 
 ## When a map or doc contradicts the code
 
@@ -73,6 +73,16 @@ Identify what the claim describes before deciding which evidence to trust.
 For example, correct a retired cache path, not the requirement that accounts
 remain isolated. If intent is genuinely unsettled, show the competing outcomes
 before changing policy. For read-only work report discrepancies without edits.
+
+## When technical guidance conflicts
+
+Check which target, version and configuration the guidance covers. Compare
+its local instructions, build settings and a working sibling. Verify the disputed
+point at that boundary, not by counting examples elsewhere. A compiler can
+show that a convention cannot work here, not that a policy may be ignored.
+Follow the applicable rule and flag the mismatch. If binding instructions
+cannot both be satisfied, pause the affected decision and ask. Never treat a
+technical workaround as approval to bypass a restriction.
 
 ## Verify before you assert
 

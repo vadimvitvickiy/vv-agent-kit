@@ -36,9 +36,9 @@ permit implementation. Answer at the requested scope and stop.
    duplicating policy? For a boundary decision use **Extend or refactor?** in
    `vvkit:designing-changes`. Verify any prerequisite before adding the feature.
 3. Choose an observation that would distinguish success from a plausible
-   mistake. Decide how to distinguish likely causes of failure. For dependent
-   changes without a plan, carry this into
-   `vvkit:planning-changes`. With a plan, implement the next unfinished task.
+   mistake. Check uncertain prerequisites early and decide how to distinguish
+   likely causes of failure. For dependent changes without a plan, carry this
+   into `vvkit:planning-changes`. Otherwise continue the next unfinished task.
    For a local fix, go directly from the reproduction to the correction.
 
 ## Implement, check and respond to evidence
@@ -54,5 +54,6 @@ permit implementation. Answer at the requested scope and stop.
 - Use `vvkit:reviewing-code` to request independent review after substantial
   work and before default-branch merges. If unavailable, report it pending;
   self-review is not independent. Review does not authorize integration.
-- Reconcile the owning feature note with `vvkit:capturing-decisions`. Report what changed, what was observed and what remains
-  uncertain. Stop at the requested deliverable.
+- Reconcile the owning feature note with `vvkit:capturing-decisions`. Report
+  what changed, what was observed and what remains uncertain. Stop at the
+  requested deliverable.

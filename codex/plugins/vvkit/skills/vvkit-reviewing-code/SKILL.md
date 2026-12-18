@@ -35,7 +35,9 @@ fail, including after an interruption or a delayed completion? If a prerequisite
 refactor was needed, check the old behavior independently of the new feature.
 Look for the same policy now enforced in two places, or a new dependency a
 consumer cannot use. Challenge extra layers with no current variation, too.
-Name a concrete consequence; a principle or pattern name is not a finding.
+Trace two outcomes that look alike after conversion. If a caller must react
+differently, show where the distinction disappears and which action becomes
+wrong. Do not require a richer type without a caller that needs it.
 
 ## Severity is consequence, not confidence
 

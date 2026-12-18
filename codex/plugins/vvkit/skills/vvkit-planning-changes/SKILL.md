@@ -5,9 +5,8 @@ description: "Use when an agreed design needs turning into an implementation pla
 
 # Planning changes
 
-**A plan is the design turned into steps someone with no context can execute.** A fresh subagent, a
-later session, or you after a compaction sees the plan and nothing else; whatever it leaves implicit
-gets reinvented, differently.
+**Plan around changes a reviewer can accept independently.** Explain what
+another engineer needs to continue without reconstructing the conversation.
 
 ## Codex runtime
 
@@ -35,51 +34,40 @@ a symptom, identify the signal that distinguishes them. Include any missing
 instrumentation and a controlled failure in the implementation task itself —
 `$vvkit-writing-logs`. Plan how to verify the result even if the logs look right.
 
-## Map the files before the tasks
+## Check feasibility where uncertain
 
-- List each file created or changed and its one responsibility. This is where the decomposition is
-  decided; tasks follow from it.
-- Reuse design findings. Check missing ownership facts inline or use
-  `$vvkit-architecture-surveyor` if an independent survey is useful and authorized.
-- Files that change together stay together. Follow the existing layout. Split a file the plan already
-  touches if it has grown unwieldy; leave untouched files alone.
+If the plan relies on an unfamiliar target, dependency, runtime or permission,
+check that prerequisite before making it the only route to verification. Use
+existing project tools. Do not turn routine work into an environment audit.
 
-## Size tasks by what a reviewer could reject
+If blocked, distinguish what can still be established from what needs the
+missing environment. An isolated component check can establish a decision
+rule, not real integration. Continue independent work within scope. Do not
+build a substitute application, change infrastructure or relax a required gate
+just to obtain a result. Report the missing check and what would unblock it.
 
-- A task is the smallest unit with its own test cycle that a reviewer could reject while approving its
-  neighbor. Fold setup and scaffolding into the task that needs them.
-- Each task names:
-  - **Files** — exact paths to create, modify and test.
-  - **Interfaces** — what it consumes and produces, with exact names and types. An implementer sees
-    only its own task.
-  - **Steps**, test-first, each with the command and its `Expected:` output.
-- **Repetitive work across many sites:** one task does a unit by hand, the next builds the script that
-  matches it for the rest.
+## Organize by responsibility
 
-## Carry the constraints verbatim
+- Start with the requested result, the decisions already made and constraints
+  that affect the work. Link to authoritative rules; quote exact limits when
+  needed. Reuse earlier exploration instead of repeating it.
+- Identify the owner of each change and its affected callers. Order tasks by
+  dependency, not by file or test suite. Keep setup with the behavior it enables.
+  For a prerequisite refactor, preserve the old contract before adding the new one.
+- Specify shared interfaces precisely where tasks meet. Include what each side
+  must distinguish on failure. Leave private mechanics to the implementer unless
+  the project or a concrete constraint requires a particular approach.
+- Give each task a clear stopping condition. Name the relevant observation,
+  not a transcript of commands. For a bug start with the failing example.
+  For an architectural decision explain which caller or constraint rules out
+  the alternative. Use the project's required checks and test-first practices.
 
-- Open with the goal in one sentence, the approach in two or three, the design's path, and the
-  project-wide constraints — version floors, naming rules, platform requirements — copied exactly. A
-  paraphrased constraint is a second constraint.
-- Add a **review focus**: inputs and failure modes the design implies but no task's tests exercise. A
-  design's silence on an input is not permission to break on it. For each, add the test to the task
-  that owns the code.
+## Review the handoff
 
-## No placeholders
-
-Each is a defect, because the executor fills it with a guess:
-
-- "TBD", "TODO", "similar to Task 3" — tasks get read out of order.
-- "Add error handling", "handle edge cases" — which errors, which inputs?
-- "Write tests for the above" with no test in the step.
-- A name or type used in one task and defined in none.
-
-## Review it against the design
-
-- Every requirement points to a task that implements it.
-- Every name and signature is spelled the same where produced and consumed — `clearLayers()` in Task 3
-  and `clearAllLayers()` in Task 7 is a bug found here for free.
-- For a prerequisite refactor, check preserved behavior before adding the new one.
+Can a fresh reader locate the owners, follow the order, see which requirement
+is satisfied by each change and identify any unresolved decision? Compare
+producer and consumer expectations. Resolve mismatches or flag the specific
+choice that blocks dependent work. Do not invent file names or expected output.
 
 ## Carrying it out
 
@@ -87,11 +75,3 @@ Only when implementation is requested and required approvals are in place,
 read `references/executing-a-plan.md` and continue at **Implement, check and
 respond to evidence** in `$vvkit-developing-changes` for the first unfinished
 task. Work inline by default. Use `$vvkit-delegating-work` for authorized handoffs.
-
-## Before handing the plan over
-
-- [ ] The intended behavior, constraints and any required approvals are explicit
-- [ ] Every task has files, interfaces, and test-first steps with expected output
-- [ ] Constraints are copied, not paraphrased
-- [ ] The review focus lists what no test covers yet, or says nothing is missing
-- [ ] No placeholder survives, and every name matches across tasks

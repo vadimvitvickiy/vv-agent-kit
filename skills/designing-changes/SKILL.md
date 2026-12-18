@@ -71,6 +71,12 @@ a new storage layer nor a new fetch. Prefer the smaller change in both cases.
 
 - **Data shape first.** Get the types and their states right before the logic; make illegal states
   unrepresentable rather than checked for.
+- **Preserve distinctions callers act on.** Before collapsing outcomes into a
+  missing value, count or flag, ask whether two causes require different actions.
+  An empty result can mean “nothing matched” or “source unavailable”. If one
+  clears the screen and the other preserves cached data, carry that distinction
+  to the decision owner. If both lead to the same action, keep the simpler type.
+  Map technical errors to stable meanings; keep raw diagnostics out of the contract.
 - **Parse at the boundary, trust inside.** Validate outside data once, where it enters; keep business
   logic in pure functions behind that boundary.
 - **Subtract before you add.** Look for complexity the change lets you remove first.

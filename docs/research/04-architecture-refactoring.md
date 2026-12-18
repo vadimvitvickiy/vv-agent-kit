@@ -49,3 +49,18 @@ and [existing dependency guidance](../../skills/injecting-dependencies/SKILL.md)
 for construction. A review should name the caller harmed by a proposed shortcut
 or the unused variation introduced by a needless abstraction. Reject objections
 based only on pattern names or type counts.
+
+## Follow-up: information lost at a boundary
+
+Two causes can produce the same empty collection. If one means “no matches”
+and the other means “refresh failed”, the UI cannot decide whether to discard
+cached data from a count alone. Identify the first consumer whose actions differ
+and preserve the distinction until there. If none exists, extra states can be
+unnecessary complexity.
+
+[Go's error wrapping guidance](https://go.dev/blog/go1.13-errors) explains why
+exposing an underlying error commits the producer to a dependency. [RFC 9457,
+§3.1.4](https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1.4) advises HTTP
+consumers against parsing human-readable detail for machine decisions. Together
+they support stable domain outcomes rather than forwarding arbitrary exceptions
+or reconstructing intent from display text. Neither mandates a particular type.

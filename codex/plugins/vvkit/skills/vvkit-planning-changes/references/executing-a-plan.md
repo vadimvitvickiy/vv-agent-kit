@@ -32,14 +32,14 @@ revision, outcome, open questions and next action. Reconcile this with the
 working tree and history before continuing. If inputs changed, recheck affected
 results. Inspect uncertain writes before repeating them.
 
-**Scan for conflicts between tasks.** For each task that consumes what an earlier one produces,
-compare the two Interfaces blocks and record what you found. Resolve technical mismatches against the intended
-behavior. Clarify contradictory requirements before dependent tasks.
+**Check dependencies.** Compare what the previous task actually produced
+with what the next caller expects. Clarify contradictory requirements before
+dependent edits.
 
 ## The task loop
 
-1. **Read the task's own text**, every time — including tasks you remember. What you remember is a
-   summary; the task has the exact values, signatures and test cases.
+1. **Recover the decision.** Check the relevant task, constraints and any
+   changes to its assumptions. Stop at the requested deliverable.
 2. **Implement the next behavior.** Follow `$vvkit-writing-tests` for changes
    and regressions. Preserve existing checks during refactoring. Address planned
    diagnostic gaps with `$vvkit-writing-logs` while the code is in view.
@@ -76,7 +76,7 @@ implementing fixes outside the review path. `$vvkit-delegating-work` covers the 
   something to change — more context, a more capable model, a smaller task, or a ruling on the
   plan — never the same spawn again.
 - **Review every task**, against both the design and the code's quality, from the task's diff file
-  and the constraints block copied verbatim. Never tell a reviewer what not to flag; a finding you
+  and the applicable constraints. Never tell a reviewer what not to flag; a finding you
   expect to be wrong is adjudicated after it is raised, not suppressed before.
 - **Bound corrections.** Recheck the relevant finding after a fix. If retries
   yield no new evidence, investigate the assumption or report the blocker.
