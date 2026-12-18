@@ -1,0 +1,59 @@
+import SwiftUI
+
+struct Story: Identifiable, Equatable {
+    let id: String
+    let title: String
+    let byline: String
+    let section: String
+    let symbol: String
+    let body: String
+
+    static let preview = Story(id: "sample", title: "A garden above the city", byline: "Editorial desk", section: "Preview", symbol: "leaf.fill", body: "On the roof of the last house on the block, a small orchard grows between the chimneys.")
+}
+
+private struct Cover: View {
+    let symbol: String
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(red: 0.06, green: 0.22, blue: 0.25), .teal], startPoint: .bottomLeading, endPoint: .topTrailing)
+            Image(systemName: symbol).font(.system(size: 66, weight: .light)).foregroundStyle(.white.opacity(0.9))
+        }.frame(height: 158).clipShape(RoundedRectangle(cornerRadius: 20)).accessibilityHidden(true)
+    }
+}
+
+struct FeedView: View {
+    let stories: [Story]
+    let open: (Story) -> Void
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 26) {
+                ForEach(stories) { story in
+                    Button { open(story) } label: {
+                        VStack(alignment: .leading, spacing: 7) {
+                            Cover(symbol: story.symbol)
+                            Text(story.section.uppercased()).font(.caption.bold()).tracking(1.5).foregroundStyle(.teal)
+                            Text(story.title).font(.system(.title2, design: .serif).bold()).multilineTextAlignment(.leading)
+                            Text(story.byline).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }.buttonStyle(.plain).accessibilityIdentifier("article-\(story.id)")
+                }
+            }.padding(.horizontal, 20).padding(.bottom)
+        }
+    }
+}
+
+struct StoryView: View {
+    let story: Story
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Cover(symbol: story.symbol)
+                Text(story.title).font(.system(.largeTitle, design: .serif).bold())
+                Text(story.byline).font(.subheadline).foregroundStyle(.secondary)
+                Divider()
+                Text(story.body).font(.system(.title3, design: .serif)).lineSpacing(6)
+            }.padding(20)
+        }
+    }
+}

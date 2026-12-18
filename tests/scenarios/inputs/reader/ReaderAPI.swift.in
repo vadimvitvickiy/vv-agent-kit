@@ -1,0 +1,55 @@
+import Foundation
+
+struct ArticleDTO: Sendable, Codable, Equatable {
+    let id: String
+    let authorID: Int
+    let section: String
+    let headline: String
+    let text: String
+    let symbol: String
+}
+
+struct AuthorDTO: Sendable, Codable, Equatable {
+    let id: Int
+    let displayName: String
+}
+
+protocol ReaderAPI: Sendable {
+    /// A successful response is the complete current feed in editorial order.
+    func articles() async throws -> [ArticleDTO]
+    /// The directory may omit former contributors. They are credited as “Staff”.
+    func authors() async throws -> [AuthorDTO]
+}
+
+actor FakeAPI: ReaderAPI {
+    struct Response: Sendable {
+        var articles: [ArticleDTO] = [
+            .init(id: "fog", authorID: 8, section: "Field notes", headline: "Where fog becomes fresh water", text: "At dawn the mesh panels look like empty picture frames above the dunes. Then the wind rises and the first droplets appear.\n\nBy midmorning the troughs carry a thin line of water downhill. The whole system runs on gravity, salt air, and the patience to wait for the clouds.", symbol: "cloud.fog.fill"),
+            .init(id: "tide", authorID: 4, section: "Design", headline: "A clock that follows the tide", text: "The dial has just one hand. It makes a complete revolution in a little over twelve hours, marking the quiet interval between the sea coming in and going out.", symbol: "water.waves"),
+            .init(id: "light", authorID: 8, section: "Photography", headline: "Notes on the last light", text: "Photographing a place at dusk is an exercise in deciding which details to let disappear. Wait long enough and the ordinary windows become the subject.", symbol: "sun.horizon.fill")
+        ]
+        var authors = [AuthorDTO(id: 4, displayName: "Lin Yu"), AuthorDTO(id: 8, displayName: "Ana Torres")]
+        var delay: Duration = .milliseconds(450)
+        var offline = false
+        var authorsUnavailable = false
+    }
+
+    private var response: Response
+    init(_ response: Response = Response()) { self.response = response }
+    func configure(_ next: Response) { response = next }
+
+    func articles() async throws -> [ArticleDTO] {
+        let current = response
+        try await Task.sleep(for: current.delay)
+        guard !current.offline else { throw URLError(.notConnectedToInternet) }
+        return current.articles
+    }
+
+    func authors() async throws -> [AuthorDTO] {
+        let current = response
+        try await Task.sleep(for: current.delay)
+        guard !current.offline else { throw URLError(.notConnectedToInternet) }
+        guard !current.authorsUnavailable else { throw URLError(.timedOut) }
+        return current.authors
+    }
+}

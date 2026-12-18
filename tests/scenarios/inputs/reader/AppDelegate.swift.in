@@ -1,0 +1,35 @@
+import UIKit
+import SwiftUI
+
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: nil, sessionRole: session.role)
+        config.delegateClass = SceneDelegate.self
+        return config
+    }
+}
+
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let navigation = UINavigationController()
+        let feed = FeedView(stories: [.preview]) { [weak navigation] story in
+            let detail = UIHostingController(rootView: StoryView(story: story))
+            detail.title = story.section
+            detail.navigationItem.largeTitleDisplayMode = .never
+            navigation?.pushViewController(detail, animated: true)
+        }
+        let home = UIHostingController(rootView: feed)
+        home.title = "Fieldnotes"
+        navigation.navigationBar.prefersLargeTitles = true
+        navigation.viewControllers = [home]
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = navigation
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+}

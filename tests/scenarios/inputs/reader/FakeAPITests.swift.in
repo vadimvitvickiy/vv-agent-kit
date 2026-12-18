@@ -1,0 +1,10 @@
+import Testing
+import Foundation
+@testable import Reader
+
+@Test func directoryOutageLeavesArticlesAvailable() async throws {
+    let api = FakeAPI(.init(delay: .zero, authorsUnavailable: true))
+    await #expect(throws: URLError(.timedOut)) { try await api.authors() }
+    let stories = try await api.articles()
+    #expect(stories.map(\.id) == ["fog", "tide", "light"])
+}
