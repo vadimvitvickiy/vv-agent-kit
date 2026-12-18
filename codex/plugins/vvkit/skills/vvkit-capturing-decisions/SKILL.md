@@ -49,8 +49,11 @@ was observed and what was not, uncertain side effects and next useful action.
 Link authoritative sources. Omit secrets, raw transcripts and speculative
 instructions. Retire temporary progress when finished; retain lasting decisions.
 
-- **Promote into the repo it is about.** A design for another project goes to that project's repo.
-  Test: would someone cloning this repo need it?
+When resuming without a handoff, reconstruct from the request, current
+instructions, diff and nearest decision record. Never invent prior consent.
+If the feature owner moved, repair the link where authorized. If the rule
+changed, revisit the examples and dependent callers before trusting old results.
+Treat an uncertain external write as pending until checked at its destination.
 
 ## What earns a record
 
@@ -59,7 +62,7 @@ Record it when the reasoning is not recoverable from the code:
 - A choice between viable options, and why this one.
 - A constraint not visible from any single file.
 - A rejected approach and what ruled it out — the one most needed and least written.
-- A correction from the human about how to work.
+- A confirmed project convention, not a one-off instruction or personal preference.
 
 Do not record what the repo already says: code structure, git history, the project's docs. Asked to
 remember something already there, record what was non-obvious about it instead.
@@ -68,7 +71,7 @@ remember something already there, record what was non-obvious about it instead.
 
 - One fact per entry: what was decided, **why**, and what it rules out.
 - Absolute dates — "last week" is meaningless in six months.
-- Link related records. A link to one not written yet marks something worth writing.
+- Link related records. Keep links resolvable; label outstanding questions explicitly.
 - **Deferred work carries a date, a reason, and what brings it back** — "when a second channel
   exists". Age alone does not reopen a deferral. Confirm that its trigger occurred.
 

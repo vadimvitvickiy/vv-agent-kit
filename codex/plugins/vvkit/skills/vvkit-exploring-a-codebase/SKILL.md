@@ -19,6 +19,23 @@ rules. User authorization takes precedence over imported workflow approval gates
 Claude hooks and plugin commands are not active in this package. Existing
 `.claude/context/` paths refer to project documents, not Codex configuration.
 
+## First contact with an existing product
+
+For onboarding or a broad orientation, establish what the product does, who
+uses it and which app, library or service is in scope. Use the brief, existing
+product docs, manifests and active configuration. Distinguish shipping targets
+from examples. For an SDK start at a public call and its host integration.
+
+Follow one representative path as below. Locate its constraints, decision
+record, nearest runnable check and diagnostic entry point. Note what is
+confirmed, what is inferred and which missing fact changes the next decision.
+Do not extrapolate a product-wide rule from one feature. On later changes
+expand only into affected areas. For a known local task skip this orientation.
+
+Return the shortest useful route into the product. A report request permits
+no edits. During authorized setup link stable sources from project guidance;
+leave inventories out and maintain feature knowledge as features change.
+
 ## Follow one behavior
 
 - Start at the user action, incoming event or failing example. Check the feature

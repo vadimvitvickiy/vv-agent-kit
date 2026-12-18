@@ -17,18 +17,10 @@ permissions or configuration into another.
 
 ## Step 2 — Profile the project
 
-By filesystem probe, not by asking:
-
-| Signal | Look for |
-|-|-|
-| Language and stack | Manifest files, dominant file extensions |
-| Build system | `Makefile`, `package.json` scripts, `*.xcodeproj`, `Package.swift`, `build.gradle` |
-| Test framework | Test targets, test directories, test dependencies |
-| Lint config | `.swiftlint.yml`, `.eslintrc*`, `ruff.toml`, etc. |
-| CI | `.github/workflows/`, `bitrise.yml`, `.gitlab-ci.yml` |
-| Branches | `git branch -a`, and which branch HEAD tracks |
-| Commit style | `git log --oneline -30` — tense, prefixes, ticket references |
-| Generated files | `.gitignore` entries, `*.generated.*`, codegen configs |
+Use **First contact with an existing product** in `vvkit:exploring-a-codebase`.
+Follow the selected product path before inferring setup needs. Check manifests,
+CI and project commands for the relevant target. Inspect branch, commit and
+code generation conventions only where they influence the requested setup.
 
 ## Step 3 — Confirm the profile
 
@@ -151,6 +143,7 @@ private notes. Do not silently change existing repository ignore policy.
 
 ## Step 9 — Report
 
+- Product purpose, selected target and one verified route from entry to effect.
 - Files written, skipped, and backed up.
 - Every claim that failed verification in step 5, and what was written instead.
 - Any hook dropped for a missing prerequisite.
