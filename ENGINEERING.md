@@ -68,12 +68,56 @@ For example, a lost acknowledgement may cause two requests. Counting requests
 does not establish whether the user was charged twice. Check the committed
 charges for each operation against the intended count.
 
+## Validate the running system
+
+Plan validation with the feature, before implementation. Identify what could
+fail, what a user would observe and how to measure it. Record durable behavior
+and performance expectations in the feature note. Choose checks by impact;
+a local change need not trigger a load test. Keep mandatory project gates.
+
+- **Behavior:** Exercise the intended outcome, boundaries and failure paths.
+  Verify the resulting state, not just a success response.
+- **End to end:** For critical journeys or changed integrations, drive the
+  running product through its real entry point. Check user-visible results and
+  downstream effects, including recovery. Name any simulated dependencies.
+- **Performance:** Compare repeated measurements against the baseline under
+  comparable builds, hardware, data and workload. Use relevant measures such
+  as frame time, peak memory or tail latency. Set budgets from product needs
+  or existing targets. Without a target, report the comparison, not a pass.
+- **Load:** When concurrency or capacity matters, define traffic mix, rate,
+  duration and stop conditions. Exercise expected demand, a bounded peak and
+  recovery. Check correctness alongside throughput, latency percentiles,
+  errors, resource saturation and backlog drainage. Use an isolated, authorized
+  environment. Never generate production load without explicit approval.
+
+### Make failures diagnosable
+
+Use metrics to spot changes, traces to follow work across asynchronous and
+service boundaries, and structured logs to explain decisions and failures.
+Use existing instrumentation first. Correlate retries to the same logical
+operation while distinguishing attempts. Keep secrets and personal data out
+of telemetry and unique IDs out of metric labels.
+
+Exercise a success and a controlled failure. Can a fresh investigator locate
+where behavior diverged, distinguish a slow dependency from a retry loop and
+confirm recovery? If not, add the smallest missing diagnostic and repeat.
+Cross-check the explanation against observed state; a log saying “saved”
+does not prove a durable write.
+
+For example, reconnect many queued clients after a simulated outage. Drop
+some acknowledgements after commit. Verify one commit per operation, measure
+how long the queue takes to drain, and follow a delayed retry through its
+trace and logs. A correct final count can still hide unacceptable delays.
+
+Report the revision, environment, workload, observations, baseline or target,
+and remaining gaps. Distinguish a local reproduction from observed production
+behavior. After an authorized rollout, compare live signals against expectations
+where access permits. Missing evidence is not a pass.
+
 ## Scope
 
 - Keep ordinary fixes small. For a bug, reproduce it, fix it and check the
   regression. Add design work only where a consequential choice needs it.
-- Use actual failures, tests and safe application diagnostics to investigate
-  unexpected behavior. Report what was observed and what remains uncertain.
 - Preserve enduring decisions in the project's own documentation and tests.
   Keep reusable engineering guidance in one shared skill per discipline.
 - Keep the existing review safeguards. Self-review is not independent review.
