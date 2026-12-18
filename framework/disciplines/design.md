@@ -80,6 +80,35 @@ existing owner that already makes that decision. If no precedent fits, explain
 the boundary in terms of the current requirement, not a preferred pattern.
 Do not introduce a layer that only forwards calls to complete a diagram.
 
+## When there is no reliable precedent
+
+A small codebase may show how to render a result but say nothing about who
+should produce it. For the first cross-boundary change, establish the missing
+contracts **before implementation**. Use the existing design note or a short
+inline decision, not a mandatory template or approval round.
+
+1. Trace one normal operation and one partial failure. For each independently
+   changing fact name its identity, lifetime, authoritative source, permitted
+   writer and what happens on failure or a late result. Do not lose information
+   another decision needs or replace unrelated state as one snapshot.
+2. Assign owners for external translation, persistence, coordination, business
+   rules and presentation where applicable. Keep source-specific details out
+   of consumers. Do not make a UI component coordinate unrelated sources or
+   a storage implementation interpret remote responses merely because it
+   holds the result. Combine responsibilities only when they change together;
+   explain why. These are decisions, not required classes.
+3. Challenge the proposed boundaries with one realistic variation. For a
+   replaceable dependency, describe how a second implementation could satisfy
+   the consumer contract, including failures and timing. If substitution
+   requires rewriting the consumer or duplicating policy, revise the boundary
+   now. Do not implement hypothetical alternatives.
+
+Before removing or narrowing an existing seam, check its callers, requirements,
+checks and relevant history. One implementation is not proof the contract is
+unused. Preserve required substitution and explain where it moves. If intent
+is missing, prefer a compatible change; ask only when the choice affects the
+product or authority and cannot be resolved from evidence.
+
 ## Shape the design
 
 - **Data shape first.** Get the types and their states right before the logic; make illegal states

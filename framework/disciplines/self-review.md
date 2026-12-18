@@ -16,6 +16,15 @@ found. Read it once more as a reader, not its author. This does not replace an i
 - For a read-only request report findings. If ownership is unclear, flag the
   ambiguity instead of editing someone else's work.
 
+## Check ownership before polishing
+
+For a boundary change, trace the implemented path against the [design](design.md).
+Name the consumer protected from change and check its actual dependencies.
+Look for a removed substitution point, a lost identity, or policy moved into
+an adapter that would have to be copied into its replacement. Check who can
+write each fact when results arrive out of order. Correct concrete regressions
+before simplifying; a green suite does not establish architectural compatibility.
+
 ## What to look for, in order
 
 1. **Subtraction.** Could the change remove something instead of adding? A requirement bolted onto
