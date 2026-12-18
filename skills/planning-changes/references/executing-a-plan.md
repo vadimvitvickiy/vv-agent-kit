@@ -26,11 +26,13 @@ committed. Never start on the default branch without the human's consent.
 checks. Distinguish existing failures from new regressions. If a failure blocks
 reliable verification, report the gap rather than claiming success.
 
-**Resume from evidence.** For work spanning sessions, keep progress in the
-project's existing plan or a private note beside it. Record the last checked
-revision, outcome, open questions and next action. Reconcile this with the
-working tree and history before continuing. If inputs changed, recheck affected
-results. Inspect uncertain writes before repeating them.
+**Resume from evidence.** Use `vvkit:capturing-decisions` for a handoff.
+Compare the current request and approval scope with the handoff. Inspect the
+branch, actual edits and relevant inputs. Keep unaffected decisions; recheck
+outcomes whose assumptions changed. If a write, publication or migration might
+already have happened, inspect its destination before retrying. When the result
+is unknown and repeating it could cause harm, stop and ask. A progress note
+cannot authorize a new action or override current project instructions.
 
 **Check dependencies.** Compare what the previous task actually produced
 with what the next caller expects. Clarify contradictory requirements before

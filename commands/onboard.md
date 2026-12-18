@@ -1,22 +1,19 @@
 ---
-description: Scaffold the kit's .claude/ and .agents/ layout into a project, verifying every asserted convention against the code first.
+description: Set up project guidance around an existing repository, with optional tooling and layout.
 ---
 
-Set up this project to work with the kit.
-
-Nine steps, in order. Do not skip step 5 — it is the reason this command exists rather than a
-generic scaffolder.
+Use `vvkit:writing-project-instructions`. Start with the smallest useful
+change. For a report only, stop before writes. For ordinary setup follow
+steps 1–3, 5–6 and 9. Steps 4, 7 and 8 require explicit selection.
 
 ## Step 1 — Detect what is already here
 
-Look for `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`.
-
-If `CLAUDE.md` exists, ask: **overwrite** or **merge**. On overwrite, back up to `CLAUDE.prev.md`
-first. On merge, keep every project-specific fact already written and add only the missing sections.
-
-If `AGENTS.md` exists as a real file, plan to replace it with a symlink to `CLAUDE.md` — but carry
-its content into `CLAUDE.md` first. Read it fully and account for every section. Losing a
-hand-written convention silently is the worst outcome of this command.
+Inspect applicable project instructions, nested overrides, links and existing
+build, decision and feature documentation. Follow existing ownership. Preserve
+`AGENTS.md` and `CLAUDE.md` as distinct files when present; never replace one
+with a symlink. Resolve link targets before editing. If the target is external,
+shared or unclear, ask before writing through it. Do not copy one host's
+permissions or configuration into another.
 
 ## Step 2 — Profile the project
 
@@ -35,9 +32,13 @@ By filesystem probe, not by asking:
 
 ## Step 3 — Confirm the profile
 
-Present what you found and ask about only what you could not determine. Batch the questions.
+Identify the existing entry points for building, feature knowledge and project
+rules. Ask only about unresolved constraints. Default to merging missing,
+verified guidance. If nothing is missing, report that rather than rewriting.
+A stack match is not permission to install plugins, create scripts, add hooks,
+change ignore rules or introduce directories. Offer these separately if useful.
 
-## Step 4 — Select packs
+## Step 4 — Optional stack setup
 
 Each stack is its own plugin, with its pack data in `plugins/<stack>/pack.json`. List them and
 pre-check each whose `detect` globs match. Confirm with the user.
@@ -85,43 +86,22 @@ when it would help.
 
 ## Step 5 — Verify before asserting
 
-**Every convention about to be written into `CLAUDE.md` is first checked against the code. A claim
-that fails verification is reported to the user, never written.**
+Use `vvkit:exploring-a-codebase` to distinguish current facts from intended
+policy. Check wiring and target membership. An import can reveal a violation,
+not disprove a ban. Verify commands when safe and permitted; label unrun
+commands as unverified. Report contradictions rather than rewriting requirements.
 
-| About to assert | Verify by | Fails when |
-|-|-|-|
-| A library or framework is banned | Grep for its import across the source extensions | Any file imports it |
-| A library or framework is required | The same grep | No file imports it |
-| A module or component has shape X | Compare against the project's own scaffold — editor templates, generators — and the three most recently added examples | The scaffold produces different files |
-| A marker or prefix convention is in force | Grep for the marker; count occurrences | Zero occurrences |
-| A naming convention holds | Glob the pattern; count conforming against total | Conformance is not near-total |
-| A command builds or tests the project | Run it | Non-zero exit |
-| A file is generated | Confirm the generator config names it as an output | Nothing generates it |
+## Step 6 — Merge guidance
 
-Report failures as a table — the claim, what was actually found, and the suggested correction — then
-ask which to adopt.
+Keep project rules and approval requirements. Add only missing entry points,
+non-obvious constraints and links to the existing feature and decision homes.
+For new files use `templates/CLAUDE.md` as a starting point. Omit unused
+sections, placeholders, unresolved paths and references to unavailable skills.
+Do not create a parallel knowledge store. For minimal setup go to step 9.
 
-**Never silently write an unverified claim.** A false line in an always-loaded file is worse than a
-missing one: it is trusted and acted on without checking, and it is read every session by something
-that cannot tell it is wrong.
+## Step 7 — Optional layout
 
-This is not hypothetical. The project this command was written for asserted that a framework was
-banned while 44 files imported it, described a component shape its own editor template contradicted,
-and documented a string-marker convention with zero occurrences in 406 files. Each was one grep away.
-
-## Step 6 — Write `CLAUDE.md`
-
-From `templates/CLAUDE.md`, substituting every placeholder. **No placeholder token may survive into
-the output.** Fill the "Known debt" section with anything step 5 turned up that the user chose not to fix
-now.
-
-Replace `AGENTS.md` with a symlink:
-
-```bash
-rm AGENTS.md && ln -s CLAUDE.md AGENTS.md
-```
-
-## Step 7 — Write the layout
+Use only selected entries. Reuse existing locations instead of duplicating them.
 
 ```
 .claude/settings.json          from templates/settings.json, plus the stack plugins from step 4
@@ -131,8 +111,8 @@ rm AGENTS.md && ln -s CLAUDE.md AGENTS.md
 .agents/{plans,state,scratch}/ empty
 ```
 
-Then walk each selected pack's `templates` mapping in `pack.json` and copy every entry — the mapping
-is the source of truth, not this list, because a pack can add entries without this file changing.
+Show the destination paths in each selected pack's `templates` mapping in
+`pack.json`. Copy only approved files, never through an unexpected symlink.
 
 **A copied `.mcp.json` is inert until someone approves it.** Claude Code prompts once per project for
 project-scoped MCP servers, and until that is answered the file is present and no tool from it loads.
@@ -153,22 +133,21 @@ turn, so it stays inert until the project opts in — through an executable `scr
 an explicit `KIT_TEST_COMMAND`. Legacy runners may need the passing-run marker
 described in `/vvkit:scripts`.
 
-Copy each selected pack's `env` from `pack.json` into the `env` of `.claude/settings.json` — the Go
+Merge only approved, non-conflicting entries from the selected pack's `env` from `pack.json` into the `env` of `.claude/settings.json` — the Go
 pack sets `KIT_SOURCE_GLOB` to `*.go`, which narrows the test gate to Go sources. Unset, the gate
 counts every changed file except `*.md` and `*.txt`.
 `KIT_TEST_COMMAND` is only needed to override `scripts/test.sh` with something else.
 
 ## Step 7b — Generate the scripts
 
-Run `/vvkit:scripts` to write `scripts/{build,test,lint}.sh` and verify each by running it.
+Prefer working project commands. Only if requested, use `/vvkit:scripts`.
+Explain that adding an executable test script activates the Stop reminder.
 
-This is what gives the project a stable interface and what activates the test gate. Skip it only if
-the project already has working build and test scripts — in which case record those in `CLAUDE.md`
-instead, and say so.
+## Step 8 — Optional ignore rules
 
-## Step 8 — Update `.gitignore`
-
-Append `templates/gitignore.fragment` unless `.agents/` is already ignored.
+Merge only needed patterns from `templates/gitignore.fragment`. Preserve
+tracked content and shared skills. Check effective ignore rules before placing
+private notes. Do not silently change existing repository ignore policy.
 
 ## Step 9 — Report
 
@@ -179,4 +158,4 @@ Append `templates/gitignore.fragment` unless `.agents/` is already ignored.
   target it has to join. Copied and unreferenced looks identical to installed.
 - Any MCP server written to `.mcp.json` and not yet approved. Unapproved and absent look identical
   from the repo.
-- What to do next: run `/vvkit:explore` to generate the code map.
+- Where to start the next change, and what remains unverified. Skip empty report sections.

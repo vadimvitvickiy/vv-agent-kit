@@ -35,6 +35,8 @@ Claude hooks and plugin commands are not active in this package. Existing
   and repeat the same measurement after the change, checking correctness too.
 - **Resume:** check the request, actual edits and last relevant result. Continue
   at the first unanswered question. Reconcile uncertain effects before retrying.
+  For an interrupted plan, use the resume guidance in `$vvkit-planning-changes`.
+  For a handoff, separate progress from intent with `$vvkit-capturing-decisions`.
 
 Explanation, investigation, design, plan and review requests alone do not
 permit implementation. Answer at the requested scope and stop.

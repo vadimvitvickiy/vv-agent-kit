@@ -36,17 +36,19 @@ Claude hooks and plugin commands are not active in this package. Existing
 - A fresh reader should be able to predict the edge case, find its check and
   tell which rule applies now. Omit file inventories and commit-by-commit logs.
 
-## Other records
+## Keep progress separate from intent
 
-| What | Goes to |
-|-|-|
-| A decision and its reasoning | The project's decision record — `docs/adr/`, `docs/decisions/`, a `decisions.md`. After `$vvkit-onboard`, `.claude/context/decisions.md` |
-| A validated design | Where the project keeps designs. After onboarding, `.claude/context/specs/` |
-| A correction about how to work | Durable memory, when the harness has one |
-| A plan in flight, scratch, tool state | The session's scratch area — `.agents/` after onboarding — and stays there |
+Use the existing project decision or design home for durable reasoning.
+Ask before imposing a new directory. A personal preference belongs in
+permitted user settings, not the team's product specification.
 
-- No decision home in the project: ask before creating one. A new directory is a convention imposed
-  on everyone who clones the repo.
+Only for interrupted work or a handoff, update the existing plan or an
+approved private location. If none exists, give a short handoff in the reply.
+Keep the goal and constraints, last checked revision plus pending edits, what
+was observed and what was not, uncertain side effects and next useful action.
+Link authoritative sources. Omit secrets, raw transcripts and speculative
+instructions. Retire temporary progress when finished; retain lasting decisions.
+
 - **Promote into the repo it is about.** A design for another project goes to that project's repo.
   Test: would someone cloning this repo need it?
 
@@ -68,7 +70,7 @@ remember something already there, record what was non-obvious about it instead.
 - Absolute dates — "last week" is meaningless in six months.
 - Link related records. A link to one not written yet marks something worth writing.
 - **Deferred work carries a date, a reason, and what brings it back** — "when a second channel
-  exists". An old deferral whose trigger never came has expired: delete it or schedule it.
+  exists". Age alone does not reopen a deferral. Confirm that its trigger occurred.
 
 ## Recalled records are stale by default
 

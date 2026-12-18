@@ -66,7 +66,7 @@ claude plugin details vvkit-swift
 That records `vvkit-swift` — and `vvkit`, its dependency — as `true` under `enabledPlugins` in the
 project's `.claude/settings.json`, which is committed, so teammates get the same stack. A repo without it —
 a backend service — never sees the Swift skills, agents or hooks, and pays no listing space for
-them. `/vvkit:onboard` installs every stack it detects.
+them. `/vvkit:onboard` offers matching stacks; install only the ones you select.
 
 ### Companion plugins
 
@@ -149,7 +149,7 @@ configuration and hooks:
 
 | Component | Does |
 |-|-|
-| `/vvkit:onboard` | Scaffolds the `.claude/` and `.agents/` layout into a project, verifying every convention it writes against the actual code first |
+| `/vvkit:onboard` | Merges missing guidance; preserves host instructions and offers layout and tools separately |
 | `/vvkit:review` | Resolves the diff, routes it to the reviewer for the detected language, reports by severity |
 | `/vvkit:scripts` | Writes `build.sh`, `test.sh`, `lint.sh` and `map.sh` into a project and verifies them by running them |
 | `/vvkit:explore` | Regenerates the code map and reconciles it against the hand-written architecture notes |
