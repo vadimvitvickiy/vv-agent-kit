@@ -59,7 +59,7 @@ Every spawn carries four things; missing one is the usual cause of a useless res
 4. **An output contract** — exact shape and a length cap. A `file:line` or verbatim output behind every
    claim, verified facts apart from inferences.
 
-Use the available history mode; fresh-context agents need all required context in their prompt.
+Check what context is inherited. Give a fresh reader the necessary facts, not the preferred answer.
 
 ## Accepting a result
 
@@ -69,9 +69,9 @@ it read them.
 - **Read the cited `file:line` yourself** for every claim a decision rests on.
 - **Re-derive counts and outcomes from the machine** — `git diff --stat` for "changed N places", a
   re-run or `$vvkit-test-runner`'s exit code for "tests pass".
-- **High-risk conclusions need a second opinion that never saw the first** — deletion, security,
-  production config, anything the user will act on. Two independent agents, or one briefed to refute;
-  accept what both agree on or the refuter failed to break.
+- Challenge consequential conclusions with independent evidence, not a vote.
+  Preserve required approvals. If an independent reviewer is needed but not
+  available or authorized, leave review pending rather than self-certifying.
 
 ## Common mistakes
 
@@ -82,8 +82,8 @@ it read them.
 | Accepting a subagent's "done" | It reports what it intended |
 | Delegating just because multiple files changed | The same decision may need one context |
 | Omitting the output contract | Unstructured results defeat the isolation |
-| Nesting subagents | Check session support and authorization before nesting agents |
-| Re-reading a result that timed out | It can double-count or truncate. Raise the timeout instead |
+| Nesting subagents | Keep ownership with the caller; never assume nested launch permissions |
+| Re-reading a result that timed out | It can double-count or truncate. Reconcile any side effects before retrying |
 | Reporting a background agent's result before it lands | You do not know what it found until the notification arrives |
 
 Frontmatter fields, tool restrictions, memory, isolation and anti-patterns:

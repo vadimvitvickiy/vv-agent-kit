@@ -31,6 +31,18 @@ changes it. A stand-alone review or investigation ends with its findings.
 Explanation, investigation, design, plan and review requests alone do not
 permit implementation. Answer at the requested scope and stop.
 
+## Scale the help, not the standard
+
+- Known owner and one observable correction: work inline. A change across
+  many files may still be one mechanical decision.
+- Competing contracts or dependent changes: make the boundary and order
+  explicit. One line changing data retention can warrant product clarification.
+- If a contributor misses a constraint, supply a counterexample and narrow
+  the next decision. If the source is missing, retrieve it. If access is
+  missing, report the limit. Changing models will not repair either gap.
+- Drop extra scaffolding once the uncertainty clears. The same outcome,
+  authority limits and independent review requirements apply throughout.
+
 ## Decide before editing
 
 1. Investigate technical unknowns yourself. If materially different product

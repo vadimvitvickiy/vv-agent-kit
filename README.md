@@ -115,7 +115,7 @@ Skills load on their own when the situation matches. You never have to name one.
 | `debugging-systematically` | A test fails or behavior does not match expectation — before any fix is proposed |
 | `reviewing-code` | Reading a diff for defects, asking for a review, or receiving one on your own change |
 | `delegating-work` | An authorized handoff is being considered, prepared or checked |
-| `choosing-subagent-models` | Any subagent is about to be launched — which of `haiku`, `sonnet`, `opus` its job needs |
+| `choosing-subagent-models` | An authorized handoff needs a capability or model choice within host limits |
 | `exploring-a-codebase` | Starting in an unfamiliar repo, or a map or architecture note looks stale |
 | `writing-comments` | A diff adds explanatory prose alongside code |
 | `writing-logs` | Planning and checking runtime diagnostics, logs, traces or metrics |

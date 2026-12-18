@@ -21,20 +21,14 @@ skill against a compiler; the care taken writing it is the only guard.
 **Does this text stay true in another repo?** A target or scheme name, a script path, a module
 layout, a ticket prefix, a branch rule, a CI job name — each means you are writing a template.
 
-## The cost model
+## The cost of discovery
 
-- Only `name` and `description` are preloaded — in every session, in every repo. The body is free
-  until invoked.
-- The listing has a budget (~1% of context). **On overflow, descriptions are dropped from the least
-  invoked skills first**, and a skill with no description stops triggering. A marginal skill taxes the
-  ones that earn their place. Ship fewer, better.
-- The body enters once and **stays for the session, unread again.** Write standing instructions, not
-  a one-shot procedure.
-- After compaction only the first ~5,000 tokens of each recent skill are re-attached. **Load-bearing
-  rule near the top.**
-- **Every rule competes with every other.** In IFScale (Jaroslawicz et al., 2025, 20 models) the best
-  reached 68% at 500 instructions, biased toward the first. Merge rules that say the same thing; when
-  one goes in, look for one to take out.
+- A description competes with other triggers. Route by the decision and
+  requested deliverable. Extend an existing owner before adding a new skill.
+- Put the essential rule first. Do not assume that a host preloads the body,
+  retains it after compaction, or applies a particular listing limit.
+- Leave detail in linked references. When calling another discipline, name
+  the evidence it returns and where work resumes. Avoid mandatory load cycles.
 
 ## Body style
 

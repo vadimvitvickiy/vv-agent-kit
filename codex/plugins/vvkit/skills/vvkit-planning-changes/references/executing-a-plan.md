@@ -68,16 +68,16 @@ within authorized scope without asking for confirmation between routine tasks.
 If authorized to use a fresh implementer for each task, coordinate rather than
 implementing fixes outside the review path. `$vvkit-delegating-work` covers the spawn prompt; on top of it:
 
-- **Hand over files, not pastes.** Write each task's text and each review's diff to a file and pass
-  the path. Anything pasted into a spawn prompt, or printed back, stays in the coordinator's context.
+- Share accessible source locations and relevant revisions. For a brief task
+  pass the decision directly. Do not require scratch files for every handoff.
 - **Batch small same-shape tasks** — the same one-line change across several files — into one spawn,
   reviewed as one diff.
-- **Choose each model by role, and set it explicitly** — `$vvkit-choosing-subagent-models`.
+- **Respect the host’s model controls** — `$vvkit-choosing-subagent-models`.
 - **Require a status from the implementer**: done, done with concerns, needs context, or blocked.
   Read concerns before review. Give missing context and re-spawn. A blocked implementer needs
   something to change — more context, a more capable model, a smaller task, or a ruling on the
   plan — never the same spawn again.
-- **Review every task**, against both the design and the code's quality, from the task's diff file
+- **Review every task**, against both the design and the code's quality, from the actual change
   and the applicable constraints. Never tell a reviewer what not to flag; a finding you
   expect to be wrong is adjudicated after it is raised, not suppressed before.
 - **Bound corrections.** Recheck the relevant finding after a fix. If retries

@@ -13,7 +13,7 @@ body; this file is the field list and the rule list.
 | `disable-model-invocation` | no | `true` makes the skill reachable only as `/name`. Correct for anything with side effects; wrong for anything meant to fire on its own. |
 | `context` | no | `fork` runs the skill in a subagent with its own context window. |
 | `agent` | no | With `context: fork`, names the agent type to run it in. |
-| `model` | no | Overrides the model for this skill. |
+| `model` | Choose an available default for the authorized role. Check inheritance and overrides with `vvkit:choosing-subagent-models`. |
 
 A malformed YAML block does not fail loudly. Claude Code loads the body with empty metadata, so
 `/name` still works while the skill has no description to match against and never auto-triggers.
