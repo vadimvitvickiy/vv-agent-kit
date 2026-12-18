@@ -103,3 +103,8 @@ Verified — a new skill was absent from `claude plugin details` until the versi
 
 `vvkit:committing-changes` — subject shape, body contents, PR title and description. Not restated
 here; a rule in two places is a rule that drifts.
+
+## Engineering workflow modernization
+
+Use [the engineering plan](ENGINEERING.md) for scope and acceptance criteria.
+Earlier experiments and task lists are historical, not instructions to resume.
