@@ -5,9 +5,10 @@ description: "Use when creating or editing an AGENTS.md or legacy CLAUDE.md, whe
 
 # Writing project instructions
 
-**AGENTS.md is loaded as project guidance; a skill's body costs nothing until it fires.**
-Past a couple of hundred lines adherence drops, and the rule that mattered competes with forty that
-did not apply.
+**Reserve standing guidance for what matters before the first action.** Hosts
+load different files at different times. Keep local constraints at their narrowest
+reliable scope. Name the trigger and path for optional material. Verify that a
+fresh reader can resolve the link without the author's private context.
 
 ## Codex runtime
 

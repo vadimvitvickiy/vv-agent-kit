@@ -111,7 +111,7 @@ Skills load on their own when the situation matches. You never have to name one.
 | `writing-tests` | Behavior changes, a bug is fixed, or a test needs judging on whether it earns its place |
 | `pruning-tests` | A test suite is audited for low-value tests, or tests are deleted, merged or rewritten |
 | `verifying-changes` | Checking behavior, performance or recovery and before claiming success |
-| `reflecting-on-changes` | Code was just written or changed — a self-review loop over the unstaged diff, capped at three passes |
+| `reflecting-on-changes` | Self-review of the actual task changes, including staged and new files |
 | `debugging-systematically` | A test fails or behavior does not match expectation — before any fix is proposed |
 | `reviewing-code` | Reading a diff for defects, asking for a review, or receiving one on your own change |
 | `delegating-work` | An authorized handoff is being considered, prepared or checked |

@@ -5,8 +5,7 @@ show that the result meets the user's intent. Start with one agent using the
 project's normal tools. Independent review remains a separate responsibility.
 
 The [workflow design](docs/engineering-workflow.md) connects these principles.
-Use the [implementation sequence](docs/research/09-synthesis.md#implementation-order)
-for priorities. Research cases are examples, not mandatory release prerequisites.
+Use the [framework completion plan](docs/framework-completion.md) for priorities. Research cases are examples, not mandatory release prerequisites.
 
 ## Current priority: finish the kit
 

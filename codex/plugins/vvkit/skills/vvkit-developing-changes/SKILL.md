@@ -8,7 +8,10 @@ description: "Use when implementing or resuming a feature, behavior change, bug 
 **Carry one thread through the work: what must change, what must stay true,
 how to tell, and what you observed.** Keep it inline for a small fix. Use the
 existing plan for longer work. Follow only the links needed for the current
-decision; return with the answer, not another round of planning.
+decision. The request sets the scope. A specialist answers a question; it
+does not start a second workflow. Carry the answer and any remaining
+uncertainty back to the caller. Revisit an earlier decision only if new evidence
+changes it. A stand-alone review or investigation ends with its findings.
 
 ## Codex runtime
 

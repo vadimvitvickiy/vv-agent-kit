@@ -1,6 +1,6 @@
 ---
 name: reflecting-on-changes
-description: Use when code has just been written or modified and the work is about to be reported as done — the self-review pass over your own unstaged changes.
+description: Use when preparing to report your own changes as complete or after revising them in response to feedback.
 ---
 
 # Reflecting on changes
@@ -9,17 +9,17 @@ description: Use when code has just been written or modified and the work is abo
 found. Read it once more as a reader, not its author. This does not replace an independent review —
 `vvkit:reviewing-code`.
 
-## Scope: the unstaged diff
+## Review the requested change, not the staging area
 
-```bash
-git diff --name-only
-git diff
-```
-
-- Staged changes are out of scope — staging is the human's mark that they looked. So is every line
-  the change did not touch.
-- Nothing unstaged, or only docs and config: say there is nothing to reflect on, and stop.
-- **Read each changed file whole.** A hunk cannot show that its new helper exists forty lines up.
+- Compare with the starting revision and initial working tree. In Git check
+  status, staged and unstaged diffs, new files and any commits made for the
+  task. Staging is neither approval nor proof of authorship. Do not disturb
+  unrelated edits or change the index to simplify review.
+- Read each affected hunk with its enclosing contract and relevant callers.
+  Expand to the full file when needed to judge ownership or side effects.
+  For guidance and configuration, check consumers and any generated copies.
+- For a read-only request report findings. If ownership is unclear, flag the
+  ambiguity instead of editing someone else's work.
 
 ## What to look for, in order
 
@@ -41,7 +41,7 @@ Leave alone what is only taste, and what the project does consistently another w
 
 ## Fix, then look again
 
-- Fix in place. Noting an improvement and leaving the code hands the reader work you already did.
+- Within authorized edits, fix concrete issues in your own changes.
 - **Report instead of fixing** anything that changes behavior or lies outside your lines — those are
   the human's decisions.
 - Re-run the loop over what the fixes changed; a fix is new code.
@@ -53,7 +53,7 @@ Leave alone what is only taste, and what the project does consistently another w
 
 ## Before reporting done
 
-- [ ] Every changed file was read whole, after the last edit
-- [ ] The last pass found nothing, or the cap was reached and said so
-- [ ] Nothing staged and nothing outside the diff was touched
-- [ ] Tests were re-run after the last pass that changed code
+- [ ] The actual task diff, including new files, was inspected after edits
+- [ ] Remaining concerns and limits on coverage are explicit
+- [ ] Other contributors' changes and staging choices are intact
+- [ ] Applicable checks cover the final change

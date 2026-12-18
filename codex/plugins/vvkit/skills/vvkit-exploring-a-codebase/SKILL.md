@@ -41,7 +41,18 @@ Claude hooks and plugin commands are not active in this package. Existing
 | You already know the file | Read it. Do not search first |
 | How the codebase already solves this kind of problem | Inspect siblings and ownership; use `$vvkit-architecture-surveyor` for an authorized survey |
 
-On anything large, locate the section before reading it whole.
+## Keep context tied to a decision
+
+Start with applicable instructions and the question that would change the next
+edit. Locate a symbol or section first. Read its surrounding contract and one
+real caller before expanding to siblings. Follow references selectively, not
+all links in a feature note. Preserve exact constraints and exceptions.
+
+For extensive output use local search or an available trusted index to locate
+evidence. Verify decisive excerpts in the active checkout. Keep a short finding,
+source location, relevant revision and open doubt rather than the raw dump.
+Reopen the source after a relevant edit, target change or contradiction. Stop
+when more reading would not change the decision. No indexing service is required.
 
 ## History answers "why is this here"
 
