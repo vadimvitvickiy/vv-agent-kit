@@ -21,6 +21,8 @@ scenarios and workload comparisons are proposed, not completed.
 7. [Running-system validation and repair](07-runtime-validation.md)
 8. [Agent effectiveness and cost](08-agent-evaluation.md)
 
+Follow-up proposal: [Behavioral contracts and independent specialists](10-behavioral-contracts-and-specialists.md).
+
 ## Implementation order
 
 The [workflow design](../engineering-workflow.md) takes priority over the
