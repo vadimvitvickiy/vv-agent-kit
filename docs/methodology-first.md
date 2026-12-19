@@ -12,3 +12,6 @@ particular tool, directory structure or execution model.
 
 Keep the route readable from a checkout. Test reachability and inspect what a
 fresh reader can actually decide. Do not maintain a second copy of policy.
+
+[Standing delivery](../integrations/README.md) supplies the same methodology
+from a local package. It does not own engineering rules or edit projects.

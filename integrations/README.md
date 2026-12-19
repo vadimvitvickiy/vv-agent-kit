@@ -1,0 +1,111 @@
+# Standing instructions
+
+Use this optional layer for automatic delivery. It is not a skill catalog.
+The two plugins attach the [methodology](../framework/methodology.md) on each
+`UserPromptSubmit` event. Follow-ups get it again. The workflow, disciplines
+and [stack resources](../stacks/README.md) stay on disk until needed. The
+[manual entry](../START.md) works without an integration.
+
+## Build one local distribution
+
+From a clean, trusted Git checkout with a trusted Python 3.9+ on macOS or Linux, pick
+one command. Use a new directory outside the checkout. The exporter copies
+tracked working files under `framework/`, `stacks/`, `templates/`, the entry,
+license and delivery files. It does not configure any client or touch projects.
+Keep the output at a stable path. The source checkout itself is not a marketplace.
+
+```sh
+python3 integrations/package.py codex "$HOME/vvkit-local/codex"
+python3 integrations/package.py claude "$HOME/vvkit-local/claude"
+python3 integrations/package.py standalone "$HOME/vvkit-local/standing"
+```
+
+Install **one** route per client. Check for earlier versions of vvkit first;
+do not stack competing instructions. Review the installed hook and its
+[local reader](context.py) before enabling it. Export on the installation machine. The plugin pins the exporter's absolute
+Python path and uses isolated mode without site imports. Use a stable interpreter
+outside project directories. Review the interpreter, hook and bundle location;
+re-export if the interpreter moves. The reader consumes no prompt input, loads
+only packaged guidance and makes no network requests. Normal client processing of the resulting context still applies.
+
+### Codex
+
+```sh
+codex plugin marketplace add "$HOME/vvkit-local/codex"
+codex plugin add vvkit-engineering@vvkit-engineering
+codex plugin list --marketplace vvkit-engineering --json
+```
+
+In an interactive session inspect `/hooks` and review the exact plugin
+`UserPromptSubmit` handler. An installed and enabled plugin can still have an
+untrusted or disabled hook. Approve only after inspection; do not generate or
+copy trust records. Open a new session. Check again after updates. See
+[hook trust and plugin support](https://developers.openai.com/codex/hooks/).
+
+### Claude Code
+
+```sh
+claude plugin validate "$HOME/vvkit-local/claude"
+claude plugin marketplace add "$HOME/vvkit-local/claude"
+claude plugin install vvkit-engineering@vvkit-engineering --scope user
+```
+
+Check plugin enablement and `/hooks` in a fresh session. Respect workspace
+trust and managed restrictions. See [prompt hook semantics](https://code.claude.com/docs/en/hooks#userpromptsubmit).
+Validate live delivery separately from manifest validation.
+
+### Freehand or another standing-instruction reader
+
+```sh
+python3 -I "$HOME/vvkit-local/standing/context.py" --standing
+```
+
+Review the output, then merge it into the client's existing user instructions
+with permission. For Freehand this is `AGENTS.md` under `FREEHAND_HOME`
+(default `~/.freehand`). Preserve other rules; never redirect over an existing
+file. Do not commit machine paths in project instructions. Freehand loads this
+at session start, **not** per prompt. Refresh the block after moving or updating
+the bundle, then start a new session. A client with no standing mechanism
+requires an explicit reference to `START.md`.
+
+## Check activation from a project
+
+1. Check the installed version, enabled state, trusted handler and interpreter.
+   Check that the selected client's sandbox can read the installed files.
+2. In a trusted scratch project with ordinary project rules, request an
+   explanation without naming the kit. Follow with a read-only review request.
+   For a prompt hook, check **two distinct deliveries** of `vvkit — standing
+   instructions` and the final delivery section of the methodology in the
+   client's context inspector or local events, if available. Do not publish
+   transcripts. A hook preview alone cannot prove live delivery.
+3. Check behavior separately. Did the reader use the relevant procedure,
+   respect the project rules and stop at the requested result? Missing evidence
+   is unverified. A tool call or a correct answer alone doesn't prove delivery.
+
+The hook is synchronous and does not block work on a missing document. If
+inactive, truncated or unavailable, use the manual entry until corrected.
+Only user submissions for which the client fires the event are covered, not
+background tasks, arbitrary delegated sessions or every internal model call.
+No integration guarantees that an assistant follows the supplied guidance.
+
+## Update and remove
+
+Export to a new directory. Record the current scope and enabled state.
+Replacing a marketplace **does not update a cached plugin**. Remove the old
+`vvkit-engineering@vvkit-engineering` installation with `codex plugin remove`
+or `claude plugin uninstall` in the original scope. Remove only its local
+marketplace (`codex plugin marketplace remove vvkit-engineering` or
+`claude plugin marketplace remove vvkit-engineering`). Repeat installation
+from the new path, preserving scope and enablement. Review the new hook.
+
+Compare the version in the new bundle's `VERSION` with the installed plugin
+list and the delivered `vvkit — standing instructions v…` header. Locate the
+installed root from the hook source. Compare `diff -r NEW_BUNDLE/vvkit-engineering
+INSTALLED_ROOT` and check executable permissions; investigate differences.
+Confirm the delivered text after the header matches the new `framework/methodology.md`
+through its final line. Repeat activation checks in a fresh session. Treat stale
+or missing evidence as unverified, not a successful upgrade.
+
+For removal disable the plugin and remove its marketplace
+(or only the merged block). Start a new session; previous conversations may
+retain supplied text. Never remove unrelated project or user settings.

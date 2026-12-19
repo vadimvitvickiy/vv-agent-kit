@@ -13,6 +13,12 @@ configuration or generation step is required.
 - **Verify the result.** Test against independent expectations, investigate
   failures and retain meaningful decisions in the owning feature document.
 
+## Automatic use
+
+For [standing instructions](integrations/README.md), build an optional local
+plugin or a user-instruction bundle. This supplies the same methodology without
+requiring an explicit invocation. No project configuration is installed.
+
 ## Where guidance lives
 
 | Scope | Authority |

@@ -9,6 +9,10 @@ Read [START](START.md) as a user first. Change the narrowest owner:
   authority over dependency direction, approvals and available tools.
 - `templates/`: optional, adaptable project examples. Do not prescribe a
   particular product structure or copy private project facts into examples.
+- `integrations/`: optional delivery only. Keep engineering rules in the
+  framework. For shipped content changes update `VERSION` in
+  `integrations/package.py` and run `python3 tests/standing-instructions.py`.
+  Do not commit generated packages or trust settings.
 - `docs/`: supporting evidence and design history, not runtime instructions.
 
 ## Checks
