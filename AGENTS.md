@@ -1,7 +1,9 @@
 # Working on vvkit
 
 Read [the engineering principles](ENGINEERING.md) and [contribution rules](CONTRIBUTING.md).
-Use [the methodology](framework/methodology.md) for implementation work.
+Before acting on every request and follow-up, including read-only work, apply
+[this checkout's vvkit methodology](framework/methodology.md) and follow the
+applicable procedure. Reuse current guidance already in context.
 Edit the authoritative Markdown and scripts directly. Keep project-specific
 rules in the owning project. Never publish private trial inputs or results.
 

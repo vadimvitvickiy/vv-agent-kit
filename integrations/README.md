@@ -68,6 +68,26 @@ at session start, **not** per prompt. Refresh the block after moving or updating
 the bundle, then start a new session. A client with no standing mechanism
 requires an explicit reference to `START.md`.
 
+## Project fallback
+
+With project approval, merge the [every-request rule](../templates/AGENTS.md#every-request)
+into the existing shared entry. It reuses delivered instructions; it is not
+another hook. For example, if the team keeps a trusted standalone export
+`vvkit` beside `product`, the path from `product/AGENTS.md` is
+`../vvkit/framework/methodology.md`. Check access from the client's sandbox.
+If no shared location exists, replace the fallback link with “If the methodology
+is missing, stop and ask for the trusted vvkit location.” Do not commit a
+personal path or leave template placeholders. Clients that load neither the
+project entry nor standing instructions need the manual entry on each task.
+
+Test in a fresh, isolated profile **without** a plugin or user instructions.
+Start in a nested project directory. Ask for an explanation then a review,
+without naming vvkit. Check for actual reads of the linked methodology,
+exploration and review procedures, and for respect of a local constraint.
+Repeat with a missing link in a scratch copy: the reader should report the
+gap, not search for an alternative or continue. This tests instruction use,
+not per-prompt injection. Recheck after moving the kit or changing clients.
+
 ## Terminal launcher
 
 With standing instructions active, send `vvkit init` directly **in chat**.

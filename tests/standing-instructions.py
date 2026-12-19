@@ -1,12 +1,14 @@
 """Exercise the installed commands away from both the kit and a target project."""
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.parse import quote, unquote
 import venv
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,6 +86,20 @@ class StandingInstructions(unittest.TestCase):
                         self.assertIn('instructions v' + (plugin / 'VERSION').read_text().strip(), text)
 
                     if client == 'standalone':
+                        # Materialize the shared entry beside a relocated kit. Check
+                        # the document chain, not whether a client follows it.
+                        template = (plugin / 'templates/AGENTS.md').read_text()
+                        rule = template.split('## Every request\n')[1].split('\n## ')[0]
+                        method = plugin / 'framework/methodology.md'
+                        entry = rule.replace('{{RELATIVE_VVKIT_METHODOLOGY_PATH}}',
+                                             quote(os.path.relpath(method, rules.parent)))
+                        self.assertNotIn('{{', entry)
+                        links = re.findall(r'\]\(([^\s)]+)\)', entry)
+                        self.assertEqual([(rules.parent / unquote(url)).resolve() for url in links], [method])
+                        for task in ('exploration', 'review'):
+                            procedure = f'disciplines/{task}.md'
+                            self.assertIn(f']({procedure})', method.read_text())
+                            self.assertTrue((method.parent / procedure).is_file())
                         text = subprocess.check_output([sys.executable, '-I', plugin / 'context.py', '--standing'],
                                                        cwd=project, text=True)
                         check_entry(text)

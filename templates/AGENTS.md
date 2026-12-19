@@ -2,6 +2,17 @@
 
 {{PROJECT_PURPOSE_AND_SCOPE}}
 
+## Every request
+
+Apply vvkit before acting on every request, follow-up or resumed task,
+including read-only work. Use the current methodology if already supplied.
+Otherwise first locate the repository root (`git rev-parse --show-toplevel`).
+From **that root**, read [vvkit methodology]({{RELATIVE_VVKIT_METHODOLOGY_PATH}}).
+Resolve further links from the files containing them.
+Follow the applicable procedure from that kit. Keep project rules binding.
+If required guidance is missing, stop and ask for the trusted location.
+Do not search for or substitute another copy.
+
 ## Required rules
 
 {{APPROVED_CONSTRAINTS_AND_PERMISSIONS}}

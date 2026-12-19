@@ -15,6 +15,31 @@ for how to perform the work, a document for what must hold and why. Distinguish
 required reading from optional examples. Verify links from the owning file;
 if a required source is missing, report the gap before depending on it.
 
+## Make vvkit standing guidance
+
+Propose an unconditional rule near the top of the shared project entry, not
+an optional skill or a link under implementation only. Adapt the **Every
+request** section of the [project template](../../templates/AGENTS.md):
+
+- Apply vvkit before acting on each request, follow-up or resumed task,
+  including explanations, planning, reviews and small corrections. Reuse the
+  current methodology in context; follow the relevant procedure from the same
+  kit. Project constraints and approval gates still apply.
+- When available, give a verified portable path from the entry to a trusted
+  kit's `framework/methodology.md` for readers without automatic delivery.
+  The template assumes a Git root entry. Adapt the root lookup and relative
+  path to the actual project and entry. Verify both from a nested directory;
+  never search for a similarly named copy. If the layout isn't shared, require standing
+  delivery and ask for the trusted kit location if absent. Never leave a
+  placeholder, assume a personal path, copy the methodology or install a kit
+  silently. If neither route works, report the gap before dependent work.
+- Check that the client actually reads the entry, including from nested scopes.
+  Test an ordinary request and a different follow-up without naming vvkit.
+  Look for delivery or a real read **and** use of the relevant procedure and
+  local constraints. Test the fallback separately with delivery off. Use an
+  authorized isolated session or give the owner the check and mark it untested.
+  A file, enabled plugin or agent's assertion alone is not evidence of use.
+
 ## Make the project contract discoverable
 
 Link the approved rules for each relevant scope and explain where to find or

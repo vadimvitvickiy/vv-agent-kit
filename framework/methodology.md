@@ -34,7 +34,7 @@ delegation, external actions or integration. Return evidence and limits to the c
 
 ## Choose the deliverable
 
-For each new request or follow-up, use the matching route before acting.
+For every request, follow-up or resumed task, use the matching route before acting.
 Read just the relevant procedure; reuse it while its scope and revision remain
 current. For platform decisions consult the applicable stack guide when
 available. A simple answer should stay simple.

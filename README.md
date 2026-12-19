@@ -36,9 +36,12 @@ in the same change. A separate cleanup command is not required for that.
 
 ## Automatic use
 
-For [standing instructions](integrations/README.md), build an optional local
-plugin or a user-instruction bundle. This supplies the same methodology without
-requiring an explicit invocation. No project configuration is installed.
+Use [standing instructions](integrations/README.md) to supply vvkit on each
+supported prompt. `vvkit init` and `vvkit reconcile` also propose an
+[every-request rule](framework/disciplines/project-guidance.md#make-vvkit-standing-guidance)
+in the shared project entry. A client reading `AGENTS.md` can follow that rule
+without a plugin if it can read the team's trusted kit. Verify both delivery
+and actual use; neither skill discovery nor an installed plugin proves either.
 
 ## Where guidance lives
 

@@ -26,6 +26,10 @@ proposal **before writing or installing anything**:
   them. If sufficient, show the existing route instead of proposing churn.
   Project-wide decisions belong in onboarding; feature details can grow on
   first touch. Do not postpone the architecture until the first feature.
+- **Every request.** Check [standing use](../disciplines/project-guidance.md#make-vvkit-standing-guidance).
+  Propose the shared entry rule and a viable delivery or fallback route if
+  missing. Separate approval of the rule from changes to client settings.
+  Report verified coverage separately from documentation readiness.
 - **Stacks and tools.** Consult the bundled `stacks/README.md` and matching
   onboarding guides. Compare scripts, CI, manifests and local tool availability
   per component. Distinguish declared, installed, configured and actually
@@ -62,6 +66,8 @@ otherwise begin at the shared entry and follow the important task routes.
 Name the scope checked and what remains unexamined. Do not run this broad
 review during routine feature work.
 
+- When checking the entry, include [standing use](../disciplines/project-guidance.md#make-vvkit-standing-guidance)
+  and whether scoped overrides or moved kit paths break it.
 - Trace current instructions, scoped overrides, architecture and feature
   records to their owners. Look for contradictions, stale procedures, broken
   links, missing decisions, obsolete examples, duplicates and gaps in scope.
@@ -141,7 +147,9 @@ root, not a similarly named file in the project. Do not infer consent to install
 3. [Verify readiness](../disciplines/project-guidance.md#verify-readiness)
    from the resulting project entry, not the proposal. Check links from their
    owners and verify commands only when safe and permitted. For targeted
-   reconciliation, recheck only the affected decisions and routes.
+   reconciliation, recheck only the affected decisions and routes. For a new
+   or repaired standing rule, check [actual use](../disciplines/project-guidance.md#make-vvkit-standing-guidance)
+   or explicitly report which clients and routes remain unverified.
 4. Inspect the diff for duplicated rules, changed authority, overwritten local
    guidance or unrelated setup. With unchanged evidence a second pass should
    produce no edits. Report what changed, where to start, pending decisions and
