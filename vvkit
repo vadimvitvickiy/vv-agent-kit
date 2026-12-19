@@ -1,0 +1,52 @@
+#!/usr/bin/env -S python3 -I -S
+"""Start the portable onboarding conversation in the caller's working directory."""
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, usage='vvkit init [--print | -- CLIENT [ARGS...]]')
+    parser.add_argument('action', choices=['init'])
+    parser.add_argument('--print', action='store_true', dest='preview', help='print the request without launching a client')
+    args = sys.argv[1:]
+    command = []
+    if '--' in args:
+        split = args.index('--')
+        command, args = args[split + 1:], args[:split]
+        if not command:
+            parser.error('expected a client after --')
+    options = parser.parse_args(args)
+    root = Path(__file__).resolve().parent
+    for name in ('START.md', 'framework/methodology.md', 'framework/workflows/adopt.md', 'stacks/README.md'):
+        if not (root / name).is_file():
+            parser.error(f'missing {name}; keep the bundle together and link the launcher instead of copying it')
+    prompt = (f'vvkit init — onboard the project in the current working directory. '
+              f'Use the kit at {json.dumps(str(root), ensure_ascii=False)}. Read START.md there, '
+              'then follow the vvkit init route in framework/workflows/adopt.md. '
+              'Present the read-only assessment and setup choices before making any changes.')
+    if options.preview:
+        if command:
+            parser.error('choose --print or -- CLIENT, not both')
+        print(prompt)
+        return
+    if not command:
+        client = os.environ.get('VVKIT_CLIENT')
+        if not client and sys.stdin.isatty():
+            client = input('Trusted client executable accepting a prompt (blank to print the request): ').strip()
+            if not client:
+                print(prompt)
+                return
+        if not client:
+            parser.error('set VVKIT_CLIENT, supply -- CLIENT or use --print')
+        command = [client]
+    try:
+        os.execvp(command[0], [*command, prompt])
+    except OSError as error:
+        parser.error(str(error))
+
+
+if __name__ == '__main__':
+    main()

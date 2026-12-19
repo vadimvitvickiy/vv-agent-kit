@@ -4,6 +4,16 @@ Start with [the method](../START.md) and [the adoption workflow](../framework/wo
 The product owns its policy. Adoption helps a team find, decide and maintain
 that policy. It is not a request to rework the application.
 
+## First use
+
+`vvkit init` selects [full onboarding](../framework/workflows/adopt.md#vvkit-init).
+Start in the product or component you want to configure. The first response
+should let you choose a useful subset, for example: “Keep our existing build
+commands. Repair the stale architecture link and add the proposed local lint
+configuration. No package installation, editor changes or hooks.” Only the
+selected changes are in scope. Ask for the entry point, safe first check and
+any prerequisites still missing. Repeat initialization to check for drift.
+
 ## Pick the result you need
 
 **Investigate:** “Inspect the order service. Show how a cancellation reaches the

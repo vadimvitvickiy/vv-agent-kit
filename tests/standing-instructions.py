@@ -7,12 +7,47 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import venv
 
 ROOT = Path(__file__).resolve().parents[1]
 METHOD = (ROOT / 'framework/methodology.md').read_text()
 
 
 class StandingInstructions(unittest.TestCase):
+    def test_launcher(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            project = base / 'existing product'
+            project.mkdir()
+            launcher = base / 'vvkit'
+            launcher.symlink_to(ROOT / 'vvkit')
+            client = base / 'sample client'
+            client.write_text('#!/bin/sh\npwd -P\nprintf "%s\\n" "$@"\n')
+            client.chmod(0o755)
+            env = dict(os.environ, VVKIT_CLIENT=str(client))
+
+            def run(*args, environment=env):
+                return subprocess.run([launcher, 'init', *args], env=environment, cwd=project,
+                                      stdin=subprocess.DEVNULL, capture_output=True, text=True)
+
+            # A project's active virtual environment can contain executable startup files.
+            venv.create(base / 'venv', with_pip=False)
+            site = next((base / 'venv/lib').glob('python*/site-packages'))
+            (site / 'trial.pth').write_text('import sys; print("unexpected site startup")\n')
+            env['PATH'] = str(base / 'venv/bin') + os.pathsep + env['PATH']
+            control = subprocess.check_output(['python3', '-I', '-c', 'pass'], cwd=project, env=env, text=True)
+            self.assertIn('unexpected site startup', control)
+            preview = run('--print')
+            self.assertNotIn('unexpected site startup', preview.stdout)
+            self.assertEqual(preview.returncode, 0)
+            self.assertIn(str(ROOT), preview.stdout)
+            self.assertEqual(run().stdout, f'{project}\n{preview.stdout}')
+            arg = 'preserve spaces; $(touch unexpected)'
+            self.assertEqual(run('--', client, arg).stdout, f'{project}\n{arg}\n{preview.stdout}')
+            self.assertNotEqual(run(environment=dict(env, VVKIT_CLIENT='')).returncode, 0)
+            self.assertNotEqual(run('--print', '--', client).returncode, 0)
+            self.assertEqual(list(project.iterdir()), [])
+
     def test_delivery(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp).resolve()
@@ -30,6 +65,9 @@ class StandingInstructions(unittest.TestCase):
                     bundle.rename(moved)
                     plugin = moved if client == 'standalone' else moved / 'vvkit-engineering'
                     self.assertFalse((plugin / 'AGENTS.md').exists())
+                    preview = subprocess.check_output([plugin / 'vvkit', 'init', '--print'], cwd=project, text=True)
+                    self.assertIn(str(plugin), preview)
+                    self.assertIn('vvkit init', preview)
                     for tree in ('framework', 'stacks', 'templates'):
                         tracked = subprocess.check_output(['git', 'ls-files', tree], cwd=ROOT, text=True)
                         for name in tracked.splitlines():

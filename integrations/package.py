@@ -9,7 +9,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = 'vvkit-engineering'
-VERSION = '1.0.1'
+VERSION = '1.1.1'
 
 
 def write(path, data):
@@ -20,7 +20,7 @@ def write(path, data):
 def export(client, dest):
     # Never sweep in private trials, local settings or contributor instructions.
     files = subprocess.check_output([
-        'git', 'ls-files', '-z', '--', 'framework', 'stacks', 'templates', 'START.md', 'LICENSE',
+        'git', 'ls-files', '-z', '--', 'framework', 'stacks', 'templates', 'START.md', 'LICENSE', 'vvkit',
     ], cwd=ROOT).decode().split('\0')
     dest.mkdir(parents=True, exist_ok=False)
     plugin = dest if client == 'standalone' else dest / NAME

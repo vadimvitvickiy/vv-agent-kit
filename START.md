@@ -6,7 +6,8 @@ local instructions and the linked rules for this task. Choose the
 requested deliverable there. Follow relative links only for the current
 decision. Use ordinary Markdown links. No setup is required.
 
-For a project assessment, onboarding or guidance reconciliation, use
+For `vvkit init`, follow [full onboarding](framework/workflows/adopt.md#vvkit-init) in the target project.
+For a project assessment or guidance reconciliation, use
 [project adoption](framework/workflows/adopt.md), not the feature change loop.
 
 Do not import this repository's contributor rules into a target project.

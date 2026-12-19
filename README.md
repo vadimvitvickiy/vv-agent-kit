@@ -13,6 +13,20 @@ configuration or generation step is required.
 - **Verify the result.** Test against independent expectations, investigate
   failures and retain meaningful decisions in the owning feature document.
 
+## Initialize a project
+
+In the project, send **`vvkit init`** in a session with [standing instructions](integrations/README.md).
+Or use the [terminal launcher](integrations/README.md#terminal-launcher) from the project directory:
+
+```sh
+vvkit init
+```
+
+First receive an assessment of existing architecture, rules, feature knowledge,
+stack, tools and verification gaps. Choose what to keep, repair or install.
+No automatic scaffold, package install or replacement of local instructions.
+[What initialization covers](framework/workflows/adopt.md#vvkit-init).
+
 ## Automatic use
 
 For [standing instructions](integrations/README.md), build an optional local

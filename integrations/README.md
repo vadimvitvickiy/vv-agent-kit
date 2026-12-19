@@ -68,6 +68,35 @@ at session start, **not** per prompt. Refresh the block after moving or updating
 the bundle, then start a new session. A client with no standing mechanism
 requires an explicit reference to `START.md`.
 
+## Terminal launcher
+
+With standing instructions active, send `vvkit init` directly **in chat**.
+No terminal command is needed. A plugin installation does not edit your PATH.
+For a shell command, put the checkout or a standalone export on PATH, or
+symlink its `vvkit` executable into a personal bin directory. For example,
+after the standalone export above, in your own shell:
+
+```sh
+export PATH="$HOME/vvkit-local/standing:$PATH"
+export VVKIT_CLIENT="/absolute/path/to/your-client"
+cd /path/to/project
+vvkit init
+```
+
+Use a trusted Python 3 and a client that accepts the initial request as its last
+argument. `VVKIT_CLIENT` is one executable, not a shell command. Without it,
+the launcher asks for a client interactively. `vvkit init -- CLIENT ARG...`
+overrides it with an explicit argument list. For example, `vvkit init -- codex`
+starts the interactive client in the current project. Its own trust, data
+handling, sandbox and approval settings apply. The launcher does not enforce a
+sandbox. For a strict read-only assessment select the client's read-only mode.
+
+`vvkit init --print` prints a portable request for a client that can read the
+same filesystem. It never launches a client. Keep the bundle together and use
+a trusted path outside the target project. When using a plugin and launcher
+together, keep them on the same release. For manual use without a launcher,
+open the [entry](../START.md) and ask for `vvkit init`.
+
 ## Check activation from a project
 
 1. Check the installed version, enabled state, trusted handler and interpreter.
