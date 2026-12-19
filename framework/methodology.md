@@ -59,6 +59,6 @@ with its result. A standalone request instead ends at its own deliverable.
 
 - When asked to establish or revise standing instructions, use [project guidance](disciplines/project-guidance.md).
   Keep current product rules and rationale in [feature knowledge](disciplines/knowledge.md).
-- For explicit integration work, use [delivery](disciplines/delivery.md). If
-  histories conflict, [reconcile intent](disciplines/conflicts.md) before
-  checking the integrated result. Delivery does not follow automatically from review.
+- For commits, pull requests, merges or rebases, use [delivery](disciplines/delivery.md).
+  [Check both sides](disciplines/conflicts.md) even when Git reports no conflicts.
+  Review never authorizes delivery.

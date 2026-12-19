@@ -46,7 +46,7 @@ for read-only surveys and reconcile their findings across owners.
 
 ## Prove the prune
 
-Copy into the work for every batch that deletes, merges or rewrites tests:
+For each pruning batch or substantial replacement of coverage:
 
 ```
 - [ ] Mutant per removed claim: the bug each removed test claimed to catch, applied as a one-line

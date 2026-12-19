@@ -43,12 +43,11 @@ proposal **before writing or installing anything**:
   values. Say which feature document governs the example or propose how to
   close that gap on first touch. Name missing evidence, not just present tools.
 - **Offer choices.** Recommend the smallest useful setup, not every available
-  option. Separate blockers from optional improvements. Offer to install
-  missing stack tools individually, distinguishing project files from machine
-  installs or configuration. Give the destination, dependencies, effects and a way to
-  check each change. Include guidance-only and no-change choices. If nothing
-  is missing, explain why no installation is needed. Group only unresolved
-  decisions and ask which options to apply. Stop here until the user selects.
+  option. Separate blockers from optional improvements. Group optional tools
+  by capability; let the owner select individual tools. Before approval, give
+  destinations, dependencies, effects and checks for the selected options.
+  Separate project files from machine installs or configuration. Include
+  guidance-only and no-change choices. Stop until the owner selects.
 
 On selection, recheck scope, revision and collisions. Treat only selected
 items as authorized, subject to project approvals. Use **Adopt** or **Reconcile**

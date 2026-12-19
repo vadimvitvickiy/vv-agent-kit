@@ -64,20 +64,41 @@ Really both `feat` and `fix` means really two commits.
 - **Keep it reviewable.** Past ~400 changed lines reviewers find fewer defects per line. Split it, or
   say why not and point at the parts that deserve attention.
 
-## Integrating a finished branch
+## Choose the outcome first
 
-Integration is the human's decision. Before a default-branch merge, require
-independent review of the actual change including conflict fixes per
-[review](review.md). If absent, stop. A test waiver never waives review.
-Pin both tips and the candidate tree. Verify the exact candidate from clean
-inputs. Immediately before integration, confirm both tips are unchanged and
-both worktrees clean. Stop on movement or dirty state; refresh affected
-checks and review before proceeding. Confirm the integrated tree matches the
-verified tree before cleanup. Without integration authorization, present options:
+Confirm the requested action and its base before preparing a candidate. If
+undecided, offer to keep the branch, prepare a pull request or integrate it.
+Stop for the choice. Drafting a PR does not authorize pushing, opening a
+browser or submitting it. Keep unrelated work intact.
 
-1. **Run the full suite on the tree about to be integrated.** Red: report and stop.
-2. **Confirm the base branch** from the plan, the conversation or the upstream — or ask.
-3. **Offer the options:** merge locally, push and open a PR, or keep the branch. Wait.
+For **every merge or rebase**, pin both tips and [compare both histories](conflicts.md)
+**before** combining them. Afterward check moved responsibilities, old names,
+changed defaults and affected callers even if Git reported no conflicts.
+[Verify the resulting tree](verification.md), not just the input branch.
+
+## Rebase a branch
+
+- Require a clean worktree on the intended branch and no operation in progress.
+  Never stash implicitly. Distinguish a local target from a remote one. Fetch
+  only the requested remote when permitted; do not silently substitute its tip
+  for a local base. Record the original branch tip and resolved target.
+- If commits were published, explain the rewrite and confirm authority before
+  proceeding. A rebase does not authorize a push or force update.
+- Replay onto the pinned target. Resolve only understood conflicts. If intent
+  is unclear, stop; use `git rebase --abort` to restore the starting state only
+  for your own operation when no intervening work would be lost. Never abort
+  someone else's rebase. Report the target, replayed or dropped commits,
+  adaptations, verification results and any recovery still needed.
+
+## Integrate a finished branch
+
+Before a default-branch merge, require [independent review](review.md) of
+both tips' actual integration result including conflict fixes. A test waiver
+never waives review. Verify the pinned candidate tree from clean inputs with
+the project suite. Stop on failure. Immediately before integration confirm
+both tips are unchanged and both worktrees clean. On movement or dirty state,
+stop and refresh affected checks and review before proceeding. Confirm the
+integrated tree matches the verified tree before cleanup.
 
 - A local merge is verified by the suite on the merged result before anything is deleted; on failure
   the branch and worktree stay. A PR keeps its worktree for review fixes.

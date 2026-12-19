@@ -13,6 +13,10 @@ configuration or generation step is required.
 - **Verify the result.** Test against independent expectations, investigate
   failures and retain meaningful decisions in the owning feature document.
 
+**Upgrading from vv-agent-kit?** This is a breaking change. Read the
+[capability comparison and migration checklist](docs/migration.md) before
+removing old plugins, especially if you rely on database or test hooks.
+
 ## Initialize a project
 
 In the project, send **`vvkit init`** in a session with [standing instructions](integrations/README.md).

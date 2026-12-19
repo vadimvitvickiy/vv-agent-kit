@@ -8,7 +8,9 @@ What you bring is that you do not share the author's assumptions.
 - **Review is read-only.** A reference to another discipline imports its
   criteria, not permission to edit, stash or execute its author workflow.
   Judge the available evidence and state what remains unverified.
-- **Scope is the diff.** Read whatever context you need; report only on touched lines. Pre-existing
+- **Respect the requested target.** For an explicit audit of existing code,
+  evaluate the named scope against its contract even without a diff. For a
+  change review, read context as needed but report only on touched lines. Pre-existing
   problems bury this change's findings. **Exception:** the diff makes an existing defect reachable —
   a dead path now called, an input no longer validated upstream.
 - Compare the diff with applicable project rules and [feature knowledge](knowledge.md).
@@ -23,7 +25,13 @@ What you bring is that you do not share the author's assumptions.
   missing updates and broken discovery caused by the change even when no
   documentation appears in the diff. For cleanup, check for lost rules,
   changed scope and competing authorities. Review is still read-only.
-- An empty diff: say so and stop. Reviewing the whole repo instead is a task nobody asked for.
+- For an empty change diff, say so and stop. Do not widen the scope.
+- Apply relevant stack checks for each affected language, including
+  [Swift review](../../stacks/swift/review.md) for Swift changes.
+- For a commit-series review, inspect the combined result, then individual
+  commits for hidden reversions, misleading messages or broken intermediate
+  states. Cite commit IDs and distinguish history issues from defects still
+  present at the requested endpoint. State any unreviewed portion.
 
 ## Challenge a changed boundary
 

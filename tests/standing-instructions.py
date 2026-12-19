@@ -158,7 +158,15 @@ class StandingInstructions(unittest.TestCase):
             rows = json.loads(cli('list', '--json'))
         self.assertTrue(any(r.get('pluginId', r.get('id')) == key and r.get('enabled')
                             and r.get('version') == manifest['version'] for r in rows), rows)
-        print(f'{client}: installed and enabled (not a live delivery check)')
+        if client == 'codex':
+            cli('remove', key)
+            rows = json.loads(cli('list', '--marketplace', manifest['name'], '--json'))['installed']
+        else:
+            cli('uninstall', key, '--scope', 'user')
+            rows = json.loads(cli('list', '--json'))
+        self.assertFalse(any(r.get('pluginId', r.get('id')) == key for r in rows), rows)
+        cli('marketplace', 'remove', manifest['name'])
+        print(f'{client}: installed, enabled and removed (not a live delivery check)')
 
 
 if __name__ == '__main__':

@@ -49,14 +49,14 @@ Git compares text. A new call to a renamed function, a subclass of a moved type,
 directory — none conflict, all break. In a scratch repo, a new file calling a renamed function passed
 both merge and rebase without a conflict and failed on import.
 
-- For every old name on your list: `git grep -n '<old name>'`. Every hit outside comments and
-  changelogs is code to update, whichever side wrote it.
+- For every old name on your list: `git grep -n -F -- '<old name>'`. Trace hits to
+  distinguish stale callers from compatibility names and unrelated uses.
 - Then build and test the integrated tree — [verification](verification.md). The grep finds renames only,
   not a changed default, a reordered argument, a call that now happens twice.
 
 | Operation | The fix lands in |
 |-|-|
-| Merge | The merge commit itself — merge with `--no-commit`, so the merge commit builds |
+| Merge | The merge commit itself — inspect the candidate before integration; `--no-commit` alone cannot stop a fast-forward |
 | Rebase | The branch commit it belongs to: `git commit --fixup <commit>`, then `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>` |
 
 - Leave no broken commit for a later `bisect`. `git rebase --exec '<build command>' <base>` stops at

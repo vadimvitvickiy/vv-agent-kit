@@ -129,7 +129,9 @@ untested: the test or check that covers it. For a bug fix: kept, folded or disca
 ## Elsewhere
 
 - Framework APIs and assertion shapes: the platform guide — for Swift, the Swift testing guide.
-- Deleting, merging or rewriting tests on purpose: [test maintenance](test-maintenance.md).
+- For pruning, consolidation or substantial replacement of coverage, use
+  [test maintenance](test-maintenance.md). For routine assertion changes,
+  check that the updated test still detects the relevant failure.
 
 ## Sources and attribution
 
