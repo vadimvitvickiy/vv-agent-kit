@@ -16,6 +16,11 @@ delegation, external actions or integration. Return evidence and limits to the c
   when another design seems preferable. A convention or existing violation
   is not permission to override a rule. If requirements conflict, identify
   the conflict and obtain an authorized decision before dependent work.
+- **Maintain the project contract.** With every authorized change, check and
+  [update affected rules and documents](disciplines/project-guidance.md#maintain-the-contract-with-the-change)
+  before review. Keep accurate records intact. Report missing authority or
+  required updates instead of silently leaving drift. Never turn a deviation
+  into policy. Read-only work reports gaps without editing.
 - **Respect the request.** Investigate
   technical unknowns yourself. Ask only when the unresolved choice changes a
   product outcome, authority or safety. A design is not permission to implement.
@@ -36,8 +41,9 @@ available. A simple answer should stay simple.
 
 | Requested result | First question and stopping point |
 |---|---|
-| `vvkit init` or full onboarding | Start [project initialization](workflows/adopt.md#vvkit-init) here, not a shell command. Assess the project and offer setup choices before edits. |
-| Assess project practices or reconcile guidance | Follow [project adoption](workflows/adopt.md). A report alone never permits edits. |
+| `vvkit init` or full onboarding | Start [project initialization](workflows/adopt.md#vvkit-init) here, not a shell command. Assess the documented engineering contract first; propose missing decisions and documentation before optional tools or edits. |
+| `vvkit reconcile` or guidance cleanup | Follow [guidance repair](workflows/adopt.md#vvkit-reconcile) here. Inspect first; no unapproved edits. |
+| Assess project practices | Follow [project adoption](workflows/adopt.md). A report alone never permits edits. |
 | Implement or resume | Follow the [change workflow](workflows/change.md) at the first unanswered decision. Stop at verified work or a specific gap. |
 | Explain a product | [Explore](disciplines/exploration.md) one path from entry to effect. Return the explanation and its limits. |
 | Diagnose only | [Investigate](disciplines/diagnosis.md) the first divergence. Return the supported cause or missing observation, not a patch. |

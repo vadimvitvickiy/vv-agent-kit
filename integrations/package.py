@@ -9,7 +9,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = 'vvkit-engineering'
-VERSION = '1.1.1'
+VERSION = '1.2.0'
 
 
 def write(path, data):

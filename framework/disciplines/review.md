@@ -14,6 +14,15 @@ What you bring is that you do not share the author's assumptions.
 - Compare the diff with applicable project rules and [feature knowledge](knowledge.md).
   Report a violated constraint or missing required documentation against the
   change that creates the gap. Do not substitute personal design preferences.
+- For affected boundaries, independently follow the project entry to the
+  approved decision. Trace actual calls, data ownership and dependency edges
+  against it. Check exception scope and whether changed decisions were recorded.
+  Cite the violated rule and changed line even if tests pass. Report an
+  unresolved boundary as uncertainty, not a violation of an invented rule.
+- Follow the affected instructions as a new contributor. Flag stale examples,
+  missing updates and broken discovery caused by the change even when no
+  documentation appears in the diff. For cleanup, check for lost rules,
+  changed scope and competing authorities. Review is still read-only.
 - An empty diff: say so and stop. Reviewing the whole repo instead is a task nobody asked for.
 
 ## Challenge a changed boundary

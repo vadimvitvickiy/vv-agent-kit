@@ -68,6 +68,9 @@ class StandingInstructions(unittest.TestCase):
                     preview = subprocess.check_output([plugin / 'vvkit', 'init', '--print'], cwd=project, text=True)
                     self.assertIn(str(plugin), preview)
                     self.assertIn('vvkit init', preview)
+                    repair = subprocess.check_output([plugin / 'vvkit', 'reconcile', '--print'], cwd=project, text=True)
+                    self.assertIn('vvkit reconcile', repair)
+                    self.assertNotIn('vvkit init', repair)
                     for tree in ('framework', 'stacks', 'templates'):
                         tracked = subprocess.check_output(['git', 'ls-files', tree], cwd=ROOT, text=True)
                         for name in tracked.splitlines():

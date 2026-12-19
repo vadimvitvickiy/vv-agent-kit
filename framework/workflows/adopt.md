@@ -11,14 +11,21 @@ using the sections below. Include the stack assessment and offers even when
 no tools were explicitly requested. Return one concise, evidence-backed setup
 proposal **before writing or installing anything**:
 
-- **Project and existing rules.** Identify the active revision, products and
-  build entry points. Inspect root and scoped instructions, linked architecture,
-  decisions, feature records, contribution rules and enforced checks. Resolve
-  symlinks. Read the actual rules, not just filenames or headings. Report
-  concrete architectural constraints with their source paths, distinguishing
-  approved policy from patterns in the code. Show how a real operation and a
-  contrasting path respect or challenge them. For an
-  empty or ambiguous target ask only for the missing scope; never invent rules.
+- **Lead with the project engineering contract.** Read the actual scoped rules,
+  decisions and architecture, not just headings. Follow the [investigation](../references/project-investigation.md)
+  and [contract assessment](../disciplines/project-guidance.md#establish-the-engineering-contract).
+  Resolve entry links and preserve scoped rules. Contrast actual operations
+  with the approved constraints, citing the sources. For existing guidance
+  include the [repair assessment](#vvkit-reconcile) where relevant.
+  State whether the existing documentation is sufficient for new work, partial
+  or absent, and why. For an empty or ambiguous target clarify only missing scope.
+- **Propose the documentation explicitly.** Where incomplete, make creating
+  or reconciling the project entry and architectural guidance the primary
+  setup option. Name the files or sections and decisions each will cover.
+  Ask which proposed rules the owner approves and separately whether to write
+  them. If sufficient, show the existing route instead of proposing churn.
+  Project-wide decisions belong in onboarding; feature details can grow on
+  first touch. Do not postpone the architecture until the first feature.
 - **Stacks and tools.** Consult the bundled `stacks/README.md` and matching
   onboarding guides. Compare scripts, CI, manifests and local tool availability
   per component. Distinguish declared, installed, configured and actually
@@ -46,6 +53,34 @@ changes, network installs, hooks and permissions separate from file changes.
 If interrupted, inspect actual state before retrying. Complete the route check
 below, reporting what was applied, declined, pending or unverified. Rerunning
 `vvkit init` reassesses the current project; it is not a reset or upgrade.
+
+## vvkit reconcile
+
+For an existing project, `vvkit reconcile` starts a **read-only guidance
+review**, not another installation. Use the affected area when specified;
+otherwise begin at the shared entry and follow the important task routes.
+Name the scope checked and what remains unexamined. Do not run this broad
+review during routine feature work.
+
+- Trace current instructions, scoped overrides, architecture and feature
+  records to their owners. Look for contradictions, stale procedures, broken
+  links, missing decisions, obsolete examples, duplicates and gaps in scope.
+  Verify claims against active manifests, scripts, checks, decisions and
+  real callers. A file's age alone is not evidence that it is wrong.
+- Show the consequence and evidence for each material finding, the precise
+  source to fix and a proposed repair. Separate factual corrections and
+  organization from changes of policy. Do not resolve conflicting authorities
+  by popularity. Ask the owner only where authority or intent is unclear.
+- Offer the smallest useful repair set and stop until authorized. Respect
+  read-only requests. If explicitly asked to fix a defined scope, proceed
+  within that authority and existing approval rules. Keep setup and unrelated
+  changes out. Leave clean projects unchanged.
+- Apply [maintenance](../disciplines/project-guidance.md#maintain-the-contract-with-the-change)
+  to selected items. Consolidate only after checking who reads each copy,
+  scope, required visibility and incoming links. Preserve history, approvals,
+  exceptions, nested rules and working discovery paths. Never replace a
+  local decision with framework defaults or bulk rewrite by template.
+  Verify the repaired routes below and report unresolved items separately.
 
 ## Choose the authorized outcome
 
@@ -96,16 +131,17 @@ root, not a similarly named file in the project. Do not infer consent to install
 
 ## Establish and check the route
 
-1. Use [project guidance](../disciplines/project-guidance.md) to merge the
-   smallest useful change in `AGENTS.md` or the existing authoritative entry.
-   Link scoped rules and procedures by task. Do not fork another source of truth.
+1. For authorized onboarding, establish the [engineering contract](../disciplines/project-guidance.md#establish-the-engineering-contract)
+   in project-owned documentation accessible from `AGENTS.md` or the existing
+   authoritative entry. If edits are declined, preserve current files. Report
+   only demonstrated gaps; a sufficient existing contract needs no rewrite.
+   Do not substitute scripts for the contract or duplicate existing authority.
 2. Establish where [feature knowledge](../disciplines/knowledge.md) lives and
    how to maintain it on first touch. Reuse existing records. No bulk backfill.
-3. From the project entry, follow one real task to its applicable constraint,
-   feature intent, working procedure and way to check the result. Resolve links
-   relative to their owner. Verify commands only when safe and permitted;
-   label missing or unverified pieces. A missing mandatory source is a gap,
-   not permission to improvise. Check that the route works without private notes.
+3. [Verify readiness](../disciplines/project-guidance.md#verify-readiness)
+   from the resulting project entry, not the proposal. Check links from their
+   owners and verify commands only when safe and permitted. For targeted
+   reconciliation, recheck only the affected decisions and routes.
 4. Inspect the diff for duplicated rules, changed authority, overwritten local
    guidance or unrelated setup. With unchanged evidence a second pass should
    produce no edits. Report what changed, where to start, pending decisions and

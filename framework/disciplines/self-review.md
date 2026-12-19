@@ -12,14 +12,15 @@ found. Read it once more as a reader, not its author. This does not replace an i
   unrelated edits or change the index to simplify review.
 - Read each affected hunk with its enclosing contract and relevant callers.
   Expand to the full file when needed to judge ownership or side effects.
-  For guidance and configuration, check consumers and any generated copies.
+  Check the [impact on project guidance](project-guidance.md#maintain-the-contract-with-the-change),
+  including consumers and generated copies, even for code-only diffs.
 - For a read-only request report findings. If ownership is unclear, flag the
   ambiguity instead of editing someone else's work.
 
 ## Check the implemented design
 
 For changed boundaries, compare the actual dependencies and behavior with the
-[design](design.md). Check that responsibilities remain coherent and that
+[design](design.md) and the project’s documented architecture. Check that responsibilities remain coherent and that
 unaffected consumers retain their guarantees. Explain or correct discrepancies;
 passing tests alone do not establish this.
 

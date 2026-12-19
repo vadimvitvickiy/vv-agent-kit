@@ -22,10 +22,17 @@ Or use the [terminal launcher](integrations/README.md#terminal-launcher) from th
 vvkit init
 ```
 
-First receive an assessment of existing architecture, rules, feature knowledge,
-stack, tools and verification gaps. Choose what to keep, repair or install.
-No automatic scaffold, package install or replacement of local instructions.
-[What initialization covers](framework/workflows/adopt.md#vvkit-init).
+The [first assessment](framework/workflows/adopt.md#vvkit-init) proposes how to
+document the project's engineering decisions. Confirm or defer the proposed
+rules and choose what to write. Stack tools are optional. No automatic
+scaffold, package install or replacement of existing guidance.
+
+## Keep an existing project current
+
+Use **`vvkit reconcile`** in chat or the terminal to [audit existing guidance](framework/workflows/adopt.md#vvkit-reconcile)
+without repeating setup. Review the evidence and choose which repairs to apply.
+Ordinary development already includes [maintaining affected rules and documents](framework/disciplines/project-guidance.md#maintain-the-contract-with-the-change)
+in the same change. A separate cleanup command is not required for that.
 
 ## Automatic use
 

@@ -14,6 +14,38 @@ configuration. No package installation, editor changes or hooks.” Only the
 selected changes are in scope. Ask for the entry point, safe first check and
 any prerequisites still missing. Repeat initialization to check for drift.
 
+## Recover an architecture without inventing policy
+
+Use [arc42 building blocks](https://docs.arc42.org/section-5/) for ownership
+and dependencies, [runtime scenarios](https://docs.arc42.org/section-6/) for
+actual calls and failure paths, and [crosscutting concepts](https://docs.arc42.org/section-8/)
+for decisions that must be consistent across features. These views answer
+different questions. A permitted dependency does not establish who should
+coordinate a write. A test double shows a substitution point, not permission
+to change the production lifetime. Compare both with intent and exceptions.
+
+[Architecture decisions](https://docs.arc42.org/section-9/) and
+[Nygard's decision records](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
+support recording consequential choices with context and consequences, and
+retaining superseded decisions. Keep rules at their existing authority, not
+in a second handbook. Use the [outline](../templates/context/architecture.md)
+only for real gaps; the [readiness check](../framework/disciplines/project-guidance.md#verify-readiness)
+is whether another contributor can make a conforming change without the chat.
+
+## Maintaining existing guidance
+
+A changed build target can invalidate the setup instructions, a scoped test
+procedure and a troubleshooting example. Repair those with the target change.
+A new dependency in a prohibited direction is different: fix the violation
+or request an exception. Do not edit the architecture to bless it. Neither
+case requires a project-wide rewrite.
+
+For broader cleanup, `vvkit reconcile` audits existing routes without starting
+tool installation. Compare the candidate repair with real consumers. Moving a
+local instruction to the root, for example, might accidentally apply a rule to
+other products. Preserve scope or leave the duplicated text until both readers
+can reach the replacement. Recheck affected links and examples after changes.
+
 ## Pick the result you need
 
 **Investigate:** “Inspect the order service. Show how a cancellation reaches the

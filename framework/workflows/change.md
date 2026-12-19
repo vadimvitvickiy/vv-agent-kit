@@ -3,7 +3,10 @@
 Before deciding how to change a feature, locate its project rules and current
 [feature document](../disciplines/knowledge.md). Treat binding requirements as
 acceptance criteria. Carry them through handoffs, including when a later
-request does not repeat them.
+request does not repeat them. Follow the project's linked architecture for
+this scope before choosing an implementation. Identify which responsibilities,
+dependency directions and exceptions constrain the change. A neighboring
+implementation is not permission to violate them.
 
 ## Enter where the uncertainty is
 
@@ -36,6 +39,9 @@ Do not change models to solve either. Drop scaffolding once uncertainty clears.
 
 ## Implement, check and respond to evidence
 
+- Implement within those boundaries. If an approved architectural decision
+  changes, update its [project authority](../disciplines/project-guidance.md)
+  and rationale with the change. Never relax a rule just to fit the patch.
 - Develop behavior with [behavioral tests](../disciplines/testing.md). Close
   [diagnostic gaps](../disciplines/observability.md) alongside the feature so a
   failure can be explained. Observe the actual effect independently of logs.
@@ -48,10 +54,10 @@ Do not change models to solve either. Drop scaffolding once uncertainty clears.
   requirement for conflicting intent. Replay the original failure after repair.
 - Before review, check the diff against the applicable rules. For each affected
   feature, [create or reconcile its document](../disciplines/knowledge.md) in
-  the same change. If a boundary, tool or procedure changed, follow the
-  affected [project guidance](../disciplines/project-guidance.md) links and
-  repair stale facts within scope. Repeated exceptions warrant an owner
-  decision, not a silent policy change. Do not repeat project onboarding.
+  the same change. [Maintain the project contract](../disciplines/project-guidance.md#maintain-the-contract-with-the-change):
+  check affected rules, procedures, examples and incoming links even when
+  the starting diff is code only. Verify the corrected route. Report any
+  blocked update; do not repeat onboarding or rewrite unrelated guidance.
 - Request [independent review](../disciplines/review.md) after substantial work
   and before default-branch merges. If unavailable, report it pending. Self-review
   is not independent. Integration requires separate authorization.

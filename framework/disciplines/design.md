@@ -42,7 +42,12 @@ user and project approval requirements.
 
 Trace the requested behavior through its consumers. Use project decisions and
 comparable work to distinguish required contracts from incidental structure.
-Where no precedent fits, derive the boundaries from the behavior and constraints.
+For an affected boundary, compare the proposed ownership and calls with the
+approved direction for **new** work. Respect the scope of legacy exceptions.
+Where no precedent fits, derive a local design from behavior and constraints.
+If the choice would set contested project policy or require an exception,
+show the alternatives and obtain a decision before dependent work. Do not
+turn a local solution into a project rule or rerun onboarding for a routine fix.
 
 Apply SOLID as questions about the proposed change:
 

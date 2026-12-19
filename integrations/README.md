@@ -71,7 +71,8 @@ requires an explicit reference to `START.md`.
 ## Terminal launcher
 
 With standing instructions active, send `vvkit init` directly **in chat**.
-No terminal command is needed. A plugin installation does not edit your PATH.
+Use `vvkit reconcile` to assess existing guidance and propose targeted repairs.
+Neither requires a terminal command. A plugin installation does not edit your PATH.
 For a shell command, put the checkout or a standalone export on PATH, or
 symlink its `vvkit` executable into a personal bin directory. For example,
 after the standalone export above, in your own shell:
@@ -91,7 +92,8 @@ starts the interactive client in the current project. Its own trust, data
 handling, sandbox and approval settings apply. The launcher does not enforce a
 sandbox. For a strict read-only assessment select the client's read-only mode.
 
-`vvkit init --print` prints a portable request for a client that can read the
+Both commands accept the same client options. `vvkit init --print` or
+`vvkit reconcile --print` prints a request for a client that can read the
 same filesystem. It never launches a client. Keep the bundle together and use
 a trusted path outside the target project. When using a plugin and launcher
 together, keep them on the same release. For manual use without a launcher,

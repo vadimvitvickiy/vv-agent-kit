@@ -1,35 +1,33 @@
-# Architecture constraints
+# How to extend {{PROJECT_OR_COMPONENT}}
 
-Only what cannot be derived by reading the code. No directory tree, no file counts, no
-per-directory descriptions — `ls` and `grep` cover those, and a hand-maintained
-copy goes stale and then misleads.
+Keep only consequential decisions for this scope. Link existing authority
+instead of duplicating it. Remove prompts and unused sections before adoption.
 
-Delete any section below that does not apply. An empty section is better than an invented one.
+## Approved direction for new work
 
-## Layering rule
+For {{KIND_OF_CHANGE}}, {{OWNER}} is responsible for {{DECISION}} because
+{{REASON}}. It may depend on {{ALLOWED_CAPABILITY}}, not {{PROHIBITED_EDGE}}.
+Verify with {{CHECK}}. See [decision or example]({{RELATIVE_PATH}}).
 
-{{LAYERING_RULE}}
+## A representative change
 
-State which components may depend on which, and what breaks if the order is inverted. The graph
-itself is in the manifest; the *rule* is not.
+Show where an input becomes a decision, which owner changes state, and what
+callers observe on success and failure. Identify the source of truth, where
+collaborators are supplied, lifetimes and concurrency constraints when relevant.
+Name the observation that would distinguish an incorrect implementation.
 
-## Frozen names
+## Compatibility and operational constraints
 
-Identifiers that cannot be renamed without breaking existing installs, stored data, or published
-contracts — and what breaks.
+Which contracts, persisted identifiers, generated artifacts or external
+consumers must be protected? Explain the consequence of breaking them and
+link the actual generation, verification and diagnostic procedures.
 
-## Name mismatches that will trip you
+## Exceptions and evolution
 
-| You look for | It is actually |
-|-|-|
+What existing example must not be copied? Distinguish approved exceptions
+and their limits from known debt. Say when to adapt a legacy boundary, what
+must remain compatible and who can approve a departure.
 
-## Generated — never hand-edit
+## Open decisions, not rules
 
-| Path | Produced by | Tracked |
-|-|-|-|
-
-Note any deliberate exception, such as a generated file that *is* committed.
-
-## Known drift — do not copy
-
-Places where the code diverges from the documented pattern, so nobody copies the wrong example.
+Which choice remains unsettled, who can resolve it and what depends on it?

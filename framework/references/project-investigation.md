@@ -33,3 +33,24 @@ boundaries. Check whether they need different guarantees before recommending
 one route. If a documented restriction rules one out, report the discrepancy;
 do not call it a permitted exception or rewrite the restriction. If no rule
 settles it, present the alternatives and their consequences to the owner.
+
+## Recover decisions a new contributor cannot safely infer
+
+For initial adoption, compare the architecture people describe, the graph the
+build enforces and the path that actually runs. Use a plausible next change to
+find omissions. Investigate the questions that affect this product; they are
+not required layers, files or a questionnaire for its owner.
+
+| Decision | Evidence to compare |
+|---|---|
+| Where can a new capability live? | Public entry points, dependency edges and deployment boundaries versus actual imports and callers. Identify forbidden shortcuts and compatibility obligations. |
+| How does a feature fit together? | Follow input, decisions, state changes and output through an existing feature. Which responsibilities are shared, which are local and which example is safe to extend? |
+| Who owns the data? | Follow a read and a write to their sources of truth. Check transformations, competing writers, persistence, synchronization and migration guarantees where relevant. |
+| How are collaborators supplied? | Compare production composition, lifetimes and substitutes in tests. Which dependencies can be shared or replaced, and at which boundary? |
+| What happens outside the happy path? | Check concurrency, cancellation, failure propagation, observability and recovery against a real failure path or test. Identify consequential gaps. |
+| Which direction should new work follow? | Compare conflicting implementations with accepted decisions, history and enforcement. Distinguish an intentional exception from debt or an unresolved choice. |
+
+Look for a counterexample to each consequential inference. When an answer
+varies by subsystem, narrow the rule. Where evidence runs out, state what is
+unknown rather than imposing a familiar architecture. Turn findings into the
+[project contract proposal](../disciplines/project-guidance.md#establish-the-engineering-contract).
