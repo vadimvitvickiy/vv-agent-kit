@@ -119,14 +119,14 @@ def manage(client, action, apply):
         if skill.parent.is_symlink() or skill.parent.parent.is_symlink():
             raise ValueError('refusing symlinked skill directory')
         prior = read(skill)
-        expected = recovery(Path(old[0]['root']) / 'framework/methodology.md') if old else None
+        expected_skill = recovery(Path(old[0]['root']) / 'framework/methodology.md') if old else None
         # Record only the intended skill transition. After a process interruption
         # the entry determines the last committed version. Never overwrite an
         # unrelated change, even if a pending transition exists.
         receipt = home / '.vvkit-skill-pending'
         pending = read(receipt)
-        transition = digest(json.dumps([expected, prior]))
-        if prior != expected and pending != transition:
+        transition = digest(json.dumps([expected_skill, prior]))
+        if prior != expected_skill and pending != transition:
             raise ValueError('recovery skill missing, changed or already owned; reconcile manually')
         if pending is not None:
             if len(pending) != 64 or any(c not in '0123456789abcdef' for c in pending):
@@ -197,9 +197,9 @@ def manage(client, action, apply):
         print('  Preview only; pass --apply to write')
         return
     if client == 'freehand':
-        if prior != expected and prior != new_skill:
+        if prior != expected_skill and prior != new_skill:
             raise ValueError('retry the interrupted action with its original kit version first')
-        marker = digest(json.dumps([expected, new_skill]))
+        marker = digest(json.dumps([expected_skill, new_skill]))
         replace(receipt, pending, marker)
         replace(skill, prior, new_skill)
     replace(entry, original, new)

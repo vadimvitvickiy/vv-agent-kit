@@ -152,6 +152,8 @@ class StandingInstructions(unittest.TestCase):
                 self.assertEqual(entry.read_bytes(), installed)
                 run('update', True, kit=bundle)
                 self.assertIn(str(bundle), run('status'))
+                run('update', True)  # reuse the previously exported checkout snapshot
+                self.assertEqual(entry.read_bytes(), installed)
                 updated = entry.read_bytes()
                 entry.write_bytes(updated.replace(b'Apply vvkit', b'Edited block'))
                 run('uninstall', True, ok=False)
