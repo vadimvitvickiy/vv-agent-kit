@@ -29,12 +29,12 @@ user and project approval requirements.
 
 ## Say the premises out loud
 
-- A premise is what was already true and nobody said. Nothing checks it, so rounds of careful design
-  on a wrong one deliver the wrong thing more convincingly each time.
-- Ask **what would have to be true for this to be the right approach?** — who needs it, what the
-  problem costs today, what it is assumed to be free of. Write the answers in the note.
-- Measure a premise that is cheap to measure. Compensation code for an unmeasured problem is the
-  typical casualty.
+- For each material guarantee, trace its owner and other callers. Name a
+  plausible way the proposed change could break it, even on a successful return.
+- Ask **what must be true for this approach to work?** Verify technical facts
+  directly. For unresolved assumptions, state which decision depends on each,
+  what would go wrong and how to check it. Keep consequential assumptions
+  with the affected decision, not among approved guarantees.
 - **Recheck assumptions as evidence changes.** Re-read them when fixes keep landing on new variants of one
   problem, or when work goes unusually smoothly.
 

@@ -22,7 +22,9 @@ found. Read it once more as a reader, not its author. This does not replace an i
 For changed boundaries, compare the actual dependencies and behavior with the
 [design](design.md) and the project’s documented architecture. Check that responsibilities remain coherent and that
 unaffected consumers retain their guarantees. Explain or correct discrepancies;
-passing tests alone do not establish this.
+passing tests alone do not establish this. [Compare guarantees before and after](review.md#check-the-guarantee-not-just-the-pass),
+including changes to the checks themselves. Do not justify a weaker check
+with the implementation it is meant to challenge.
 
 ## What to look for, in order
 

@@ -13,10 +13,8 @@ Use project artifacts, not conversation history, for facts the next engineer nee
 - Read before editing. Update changed requirements, reasons and references
   alongside the code. Leave accurate records unchanged. For read-only work
   or missing write authority, report gaps without writing.
-- Define the terms, current rule and meaningful edge cases in product language.
-  Preserve the reasons behind constraints future changes must respect.
-  Link the checks that demonstrate them. Separate known defects and unanswered
-  questions from guarantees. Do not invent history for undocumented behavior.
+- Keep a [behavioral contract](#behavioral-contract) in product language.
+  Preserve why constraints matter. Do not invent history for undocumented behavior.
 - Compare the diff with the note. For an intentional change update the rule,
   record the date, reason and prior decision, and update checks together. For
   a fix preserve the rule. For a refactor repair moved references, not history.
@@ -30,6 +28,24 @@ Use project artifacts, not conversation history, for facts the next engineer nee
   A defect or workaround is not a requirement by default.
 - A fresh reader should be able to predict the edge case, find its check and
   tell which rule applies now. Omit file inventories and commit-by-commit logs.
+
+## Behavioral contract
+
+Describe the approved rule and its source. Define terms whose interpretation
+changes the outcome. For each consequential distinction, give a starting
+condition, action and observable result. Identify the invariant
+that must survive retries, failures or refactoring and link the check that
+would catch its loss. Reuse existing headings; a sentence may suffice.
+No separate registry or IDs unless the project requires them.
+
+For example, suppose an approved search rule says the latest query wins.
+Start two searches and complete the older one last. The newer results must
+remain visible. Link the out-of-order response test. This rule alone does
+not say what to display if the newer request fails.
+
+Separate approved exceptions from legacy deviations, defects, assumptions and
+open choices. Keep cross-feature guarantees at their project authority and
+link them here. Keep individual run results in the handoff, not in policy.
 
 ## Keep progress separate from intent
 

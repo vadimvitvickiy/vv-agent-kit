@@ -37,7 +37,11 @@ proposal **before writing or installing anything**:
   during assessment. For unsupported stacks use existing project practices.
   If the catalog isn't available, say so and don't guess its contents.
 - **Readiness for the first change.** Identify where requirements and durable
-  decisions belong, how to build, test and diagnose a change, safe test data
+  decisions belong. On one representative path, trace an approved rule to
+  its [observable expectation](../disciplines/knowledge.md#behavioral-contract),
+  responsible boundary and check, or name the missing link. Keep shared
+  invariants at their project authority; do not backfill feature records.
+  Identify how to build, test and diagnose a change, safe test data
   and environments, generated files, review and delivery permissions. Check
   local prerequisites and private output paths without reading credential
   values. Say which feature document governs the example or propose how to

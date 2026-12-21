@@ -33,6 +33,20 @@ What you bring is that you do not share the author's assumptions.
   states. Cite commit IDs and distinguish history issues from defects still
   present at the requested endpoint. State any unreviewed portion.
 
+## Check the guarantee, not just the pass
+
+Derive the expected outcome from the governing source independently of the
+implementation and the author's conclusion. Compare before and after: did a
+promise disappear, an assertion weaken, a fixture narrow, a caller or signal
+drop out, a gate stop running or a new assumption exclude a supported case?
+Check the authority and scope of any change to the guarantee. An approved
+change with matching checks is not a regression.
+
+Ask what wrong outcome could still produce the supplied result. For example,
+checking that results are nonempty no longer verifies which query won.
+Cite the lost protection without claiming stale results actually appeared. [Qualify the evidence](verification.md#qualify-the-evidence)
+for each disputed claim. Approval cannot supply a missing observation.
+
 ## Challenge a changed boundary
 
 Trace a real caller through the new path. Which existing promise could now

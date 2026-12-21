@@ -27,9 +27,10 @@ implementation is not permission to violate them.
 2. **Does the design support the change?** For changes spanning responsibilities,
    use [design](../disciplines/design.md) to establish ownership and required
    contracts before editing. Decide whether to extend or refactor first.
-3. **Which observation rules out a plausible wrong result?** Check uncertain
-   prerequisites early. Identify failure modes that would look alike and how
-   to distinguish them. For dependent changes [plan](../disciplines/planning.md)
+3. **Which observation rules out a plausible wrong result?** Derive it from
+   the [behavioral contract](../disciplines/knowledge.md#behavioral-contract),
+   not the proposed solution. Check uncertain prerequisites early. Identify
+   failure modes that would look alike and how to distinguish them. For dependent changes [plan](../disciplines/planning.md)
    around those decisions. Otherwise move directly to the correction.
 
 Scale structure to uncertainty, not file count. A broad rename may be mechanical;
@@ -61,6 +62,8 @@ Do not change models to solve either. Drop scaffolding once uncertainty clears.
 - Request [independent review](../disciplines/review.md) after substantial work
   and before default-branch merges. If unavailable, report it pending. Self-review
   is not independent. Integration requires separate authorization.
-- Link affected records in the handoff or report why they could not be updated.
+- [Qualify each consequential claim](../disciplines/verification.md#qualify-the-evidence)
+  against current observations. Link affected records in the handoff or report
+  why they could not be updated.
   Do not claim completion with unresolved violations. Report observations and
   remaining uncertainty. Stop at the requested result.

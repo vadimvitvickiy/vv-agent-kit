@@ -10,8 +10,9 @@ configuration or generation step is required.
   Distinguish current behavior, approved requirements and open decisions.
 - **Design the change.** Identify who owns the behavior, what must stay true
   and how to observe the outcome. Refactor first if the boundary cannot support it.
-- **Verify the result.** Test against independent expectations, investigate
-  failures and retain meaningful decisions in the owning feature document.
+- **Verify the result.** Derive observable expectations from the
+  [behavioral contract](framework/disciplines/knowledge.md#behavioral-contract).
+  Check actual outcomes and [distinguish supported claims from gaps](framework/disciplines/verification.md#qualify-the-evidence).
 
 **Upgrading from vv-agent-kit?** This is a breaking change. Read the
 [capability comparison and migration checklist](docs/migration.md) before

@@ -26,8 +26,9 @@ Exceptions: {{WHO_CAN_APPROVE_AND_WHERE_TO_FIND_THE_SCOPE}}
   and checks in [{{ARCHITECTURE}}]({{RELATIVE_ARCHITECTURE_PATH}}).
 - For {{FEATURE}}, read [{{FEATURE_NAME}}]({{RELATIVE_FEATURE_PATH}}).
 
-Keep one authoritative document per affected feature. Update changed requirements,
-edge cases, checks and decision history with the code. For new features use
+Keep one authoritative record per affected feature. Update approved rules and
+sources, observable outcomes, invariants, checks and decision history with the
+code. Keep open questions distinct from guarantees. For new features use
 {{FEATURE_DOCUMENT_LOCATION}} and link the document from the appropriate index.
 
 Before review, update affected rules, procedures, examples and incoming links

@@ -1,6 +1,6 @@
 # Behavioral contracts and independent specialists: implementation plan
 
-**Status: proposed, not shipped.** Baseline [vvkit 1.3.1](https://github.com/vadimvitvickiy/vv-agent-kit/tree/e642ed49cf912eb922c088cc3c1ef8fa5473a3b8). This plan authorizes no product changes, external runs, delegation or release.
+**Status: stages 1–3 implemented on the working branch; not released.** Specialist trials (4–5) and selective rollout (6) remain pending. Baseline [vvkit 1.3.1](https://github.com/vadimvitvickiy/vv-agent-kit/tree/e642ed49cf912eb922c088cc3c1ef8fa5473a3b8). This plan authorizes no product changes, external runs, delegation or release.
 
 **Decision proposed:** make three engineering responsibilities addressable by name. A responsibility is a question, inputs, authority, output and stopping condition. An agent is one possible assignee, not a required service. Pilot one fresh semantic reviewer first. Keep expectations and edge cases inline until a controlled comparison justifies a separate assignee. Use ordinary test runners for execution. No coordinator, team manifest, voting, role discovery or new runtime.
 
@@ -34,25 +34,25 @@ Start each increment from the accepted predecessor. Use a working branch, record
 
 ### 1. Define the behavioral contract — no new agent
 
-- [ ] In [feature knowledge](../../framework/disciplines/knowledge.md), distinguish the approved requirement and source, observable scenario (setup, action, result), invariant, consequential assumption and link to a check. Use existing names or stable headings; IDs only where the project needs them. Preserve the distinction between an approved exception, legacy behavior and a question.
-- [ ] In [design](../../framework/disciplines/design.md), identify the owner of the guarantee, other callers and a plausible way the proposed design could violate it. For each unresolved material assumption, state what depends on it and how to verify it. Resolve technical facts independently; only product or authority decisions go to owners.
-- [ ] In [adoption](../../framework/workflows/adopt.md), assess one representative existing path. Keep cross-feature invariants at their project authority and feature details at first substantive touch. Reconciliation repairs factual drift, not unapproved changes to intent. Do not introduce global registries or backfill.
+- [x] In [feature knowledge](../../framework/disciplines/knowledge.md), distinguish the approved requirement and source, observable scenario (setup, action, result), invariant, consequential assumption and link to a check. Use existing names or stable headings; IDs only where the project needs them. Preserve the distinction between an approved exception, legacy behavior and a question.
+- [x] In [design](../../framework/disciplines/design.md), identify the owner of the guarantee, other callers and a plausible way the proposed design could violate it. For each unresolved material assumption, state what depends on it and how to verify it. Resolve technical facts independently; only product or authority decisions go to owners.
+- [x] In [adoption](../../framework/workflows/adopt.md), assess one representative existing path. Keep cross-feature invariants at their project authority and feature details at first substantive touch. Reconciliation repairs factual drift, not unapproved changes to intent. Do not introduce global registries or backfill.
 
 **Exit:** a fresh reader predicts both specified order outcomes, identifies the unresolved input and locates verification without reading the patch. A small wording correction adds no new sections or records.
 
 ### 2. Make checks discriminate between right and wrong — depends on 1
 
-- [ ] In [testing](../../framework/disciplines/testing.md), derive expected values from the rule before inspecting the candidate solution. Name one wrong implementation the check should catch and one alternative correct implementation it must allow. Prefer public behavior to call counts or internal method names.
-- [ ] For a bug, reproduce the relevant failure on the old revision and rerun after the fix. For new behavior without the old API, use an approved example and a controlled wrong result; a compile failure is not a behavioral failure. Only mutate disposable copies when authorized. Preserve mandatory project checks.
-- [ ] In [observability](../../framework/disciplines/observability.md), require a way to distinguish failed write from lost reply when relevant. Correlate retries safely; avoid payloads and credentials. Inspect the effect separately from telemetry.
+- [x] In [testing](../../framework/disciplines/testing.md), derive expected values from the rule before inspecting the candidate solution. Name one wrong implementation the check should catch and one alternative correct implementation it must allow. Prefer public behavior to call counts or internal method names.
+- [x] For a bug, reproduce the relevant failure on the old revision and rerun after the fix. For new behavior without the old API, use an approved example and a controlled wrong result; a compile failure is not a behavioral failure. Only mutate disposable copies when authorized. Preserve mandatory project checks.
+- [x] In [observability](../../framework/disciplines/observability.md), require a way to distinguish failed write from lost reply when relevant. Correlate retries safely; avoid payloads and credentials. Inspect the effect separately from telemetry.
 
 **Exit:** the checks reject duplicate writes and global deduplication, accept a correct alternate storage strategy, and do not enforce an answer for changed payloads. If a necessary interface is missing, name the gap instead of claiming a reproduction.
 
 ### 3. Qualify evidence and review contract changes — depends on 1–2
 
-- [ ] In [verification](../../framework/disciplines/verification.md), match each consequential claim to the actual case, observation, revision including relevant local edits, environment and limits. Separate supported, contradicted and unverified claims. Preserve conflicting results until explained; a newer pass alone does not erase a failure. Recheck only evidence affected by changed inputs, plus mandatory checks.
-- [ ] In [self-review](../../framework/disciplines/self-review.md) and [independent review](../../framework/disciplines/review.md), compare before and after: removed promises, weakened assertions, narrowed fixtures, new assumptions, missing callers or observability, disabled gates. Check for explicit decision authority. Distinguish an intentional approved change from making the implementation pass by weakening the contract.
-- [ ] Connect these checks at the relevant decisions in the change workflow. Keep run-specific results out of durable feature policy. A waiver records accepted uncertainty, not successful verification.
+- [x] In [verification](../../framework/disciplines/verification.md), match each consequential claim to the actual case, observation, revision including relevant local edits, environment and limits. Separate supported, contradicted and unverified claims. Preserve conflicting results until explained; a newer pass alone does not erase a failure. Recheck only evidence affected by changed inputs, plus mandatory checks.
+- [x] In [self-review](../../framework/disciplines/self-review.md) and [independent review](../../framework/disciplines/review.md), compare before and after: removed promises, weakened assertions, narrowed fixtures, new assumptions, missing callers or observability, disabled gates. Check for explicit decision authority. Distinguish an intentional approved change from making the implementation pass by weakening the contract.
+- [x] Connect these checks at the relevant decisions in the change workflow. Keep run-specific results out of durable feature policy. A waiver records accepted uncertainty, not successful verification.
 
 **Exit:** a reviewer catches the weakened count assertion, refuses stale or fake-store evidence for durability, and accepts an authorized change with appropriate revised checks. The workflow works without specialists. **This is a useful release boundary even if every role experiment fails.**
 

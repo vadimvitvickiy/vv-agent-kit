@@ -19,11 +19,12 @@ A pure transformation usually needs a focused test, not a new event stream.
 - Use metrics for rates, latency distributions, errors and saturation. Bound
   labels to known categories; never put unique identifiers in metric labels.
 
-For example, a queued send may still be pending after a timeout. A server
-commit followed by a client timeout points to a lost reply. A received reply
-followed by a local persistence error points to a failed queue update. Check
-both the committed records and the reopened queue. A missing span may reflect
-sampling, not an absent write.
+For a timeout, distinguish a failed write from a committed write whose reply
+was lost. In an authorized isolated check, exercise both failures. Correlate
+attempts without recording payloads or credentials. Inspect the durable
+records and reopened queue independently before and after retry. A missing
+span may reflect sampling, not an absent write. If the commit cannot be
+observed, report an unknown outcome rather than assuming a retry is safe.
 
 ## Keep signals useful and safe
 

@@ -29,14 +29,28 @@ For performance or capacity claims read [runtime checks](../references/runtime-c
 A correct result can be too slow. A fast error can lower average latency.
 Do not require load tests for unrelated work.
 
-## Report honestly
+## Qualify the evidence
 
-- Separate what passed, what failed (including pre-existing failures) and
-  what was not exercised. Name the build, environment and scope that matter.
-  A local demonstration is not a production observation.
-- If actual and expected outcomes differ, use [diagnosis](diagnosis.md).
-  Report the mismatch. Only with repair authority correct the cause and replay
-  the original scenario plus affected paths. When blocked, name the missing evidence.
+For each consequential claim, match the expected effect to the actual case
+and observation. Identify the relevant revision including local edits,
+environment and limits. Keep this in the result, not a new project record.
+
+- **Supported:** the observation demonstrates the stated effect under the
+  claimed conditions. A fake store can establish caller behavior, not durability.
+- **Contradicted:** a relevant observation violates the rule. Show the
+  counterexample, distinguishing pre-existing failures from regressions.
+- **Unverified:** evidence is missing, indirect, stale or insufficient. Name
+  the missing check. A waiver accepts uncertainty; it does not verify a claim.
+
+Preserve conflicting results until explained. A later pass alone does not
+cancel a failure. Reassess reused evidence when requirements, code, tests,
+data, dependencies or configuration change. Repeat affected checks and all
+mandatory gates; keep unrelated valid results.
+
+If actual and expected outcomes differ, use [diagnosis](diagnosis.md).
+Report the mismatch. Only with repair authority correct the cause and replay
+the original scenario plus affected paths. A local demonstration is not a
+production observation.
 
 ## Read the result, not the log
 

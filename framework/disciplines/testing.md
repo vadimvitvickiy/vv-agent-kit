@@ -1,9 +1,8 @@
 # Writing tests
 
 **A behavior change ships with a test that fails when the change is undone — and with no test that
-cannot name the bug it catches.** Both halves bind. Green proves nothing broke, not that the new code
-runs. Volume is the opposite failure: dozens of tests restating the code, each making the next
-refactor dearer.
+cannot name the bug it catches.** A passing suite establishes only what its
+assertions exercised. Tests that restate the code make refactoring harder.
 
 **Read-only review:** apply the criteria to the diff and existing evidence.
 Report any gap. The following execution and editing steps are for authorized
@@ -11,13 +10,18 @@ implementation only, never instructions to mutate a review target.
 
 ## Before writing a test
 
-Answer all three, or do not write it:
+Derive the expected observation from the approved rule, examples or defect
+report before inspecting a proposed solution when possible. If the patch is
+already visible, reconstruct the expectation independently. An unspecified
+outcome is a question, not a new assertion. Answer all three:
 
 1. **Which bug does it catch?** A plausible one-line mistake a refactor or wrong fix could introduce —
    not "someone deletes the function". A bug, not a decision.
 2. **What ships broken if it is deleted?** If another test or the compiler would fail, it is redundant.
-3. **Does it survive a refactor that keeps behavior?** Breaking when internals move and the result
-   does not means it pins the implementation.
+3. **What other correct implementation must pass?** For example, a search
+   can cancel older requests or ignore stale results. Check the displayed
+   results after out-of-order completion, not whether cancellation was called,
+   unless cancellation itself is required.
 
 ## How many
 
@@ -40,12 +44,16 @@ Answer all three, or do not write it:
 
 - **Test first** whenever you can; watch it fail for the expected reason — the behavior missing, not a
   typo or import error. A test written after passes on its first run, which proves nothing.
-- If the fix already exists, keep the same regression test and inputs. In a
+- For a bug, reproduce the relevant failure before the fix and replay the
+  same case afterward. If the fix already exists, keep the same inputs. In a
   disposable copy compare the actual unfixed implementation with the fix,
   isolating only the implementation change. Confirm the test runs and fails
   for the reported reason before it passes. A build error is not reproduction.
   Never stash or reset the user's tree or index for this. Without safe
   isolation, report the missing comparison rather than claiming reproduction.
+- For new behavior without an old API, use an approved example and challenge
+  the check with a controlled wrong result. A missing symbol is not a failing
+  behavior. Deliberate mutations belong only in authorized disposable copies.
 
 ## Unit or component
 
@@ -112,14 +120,16 @@ Every test clears all ten.
 7. It stays green across three consecutive runs.
 8. **No sleep or bumped timeout over a race.** Wait for the condition, or propose an injected clock or
    scheduler. A timing test states why its interval is what it is.
-9. **No weakened assertion, deleted test or known-issue mark to get green** — unless you explain why
-   the failure is not a bug.
+9. **Never weaken an assertion, delete a test or mark a known issue to get green.**
+   For a mistaken check, cite the controlling rule and preserve valid coverage.
+   Changing the rule itself requires authority.
 10. **No production hook** that exists only for the test.
 
 Before finishing, mutate the code in your head — a wrong constant, the other branch, a missing side
 effect, an empty return, no check for empty, zero, nil, unauthorized or malformed input. A realistic
-mutation no test fails marks unprotected behavior. Where the project has mutation or coverage tools,
-run them instead.
+mutation no test fails marks unprotected behavior. Use available mutation
+or coverage tools within authorization; coverage alone cannot show that an
+assertion detects the defect.
 
 ## Report
 
