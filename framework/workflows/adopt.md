@@ -111,7 +111,9 @@ Confirm the target revision and build entry before drawing conclusions from
 files on disk. Keep evidence from other revisions separate.
 
 Use [exploration](../disciplines/exploration.md) to distinguish current facts
-from approved intent. For adoption or an unfamiliar architecture, follow the
+from approved intent. If authorities conflict, use the [requirements
+investigation](../roles/requirements-investigator.md) inline or as a separately
+authorized handoff. For adoption or an unfamiliar architecture, follow the
 [product investigation](../references/project-investigation.md). For a local
 repair check only affected claims and consumers.
 

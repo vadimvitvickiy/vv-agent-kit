@@ -22,6 +22,7 @@ ends with results and gaps. Never claim to have run a command you did not run.
 Return to the planned scenario and expected effect. For a critical journey or
 changed integration, drive the running product through its real entry point.
 Check what the user sees and what survives downstream, including recovery.
+For a separately authorized journey check, use the [runtime evaluator](../roles/runtime-evaluator.md).
 Name simulated dependencies. A log saying “saved” does not prove a durable
 write. After a retry, inspect identities and counts, not only the response.
 

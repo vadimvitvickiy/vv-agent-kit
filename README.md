@@ -56,6 +56,20 @@ for independent judgment or to isolate a broad investigation. Check returned
 evidence before relying on it. No agent runtime is required; self-review does
 not replace required independent review.
 
+### Assign one question
+
+Choose **one** [role brief](framework/disciplines/delegation.md#choose-one-bounded-question).
+For example, give a separate authorized reader the kit location and this task:
+
+> Use the requirements investigator brief. On the specified revision, which
+> behavior after a lost reply is approved, and which is inferred? Read only
+> the project rules, relevant decisions, callers and checks. No execution or
+> delegation. Return sources, uncertainty and the smallest owner decision in
+> at most 200 words.
+
+Replace the question, revision and permissions for the actual task. The briefs
+are ordinary Markdown, not registered commands or automatic agent launches.
+
 ## Where guidance lives
 
 | Scope | Authority |

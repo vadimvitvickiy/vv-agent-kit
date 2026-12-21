@@ -52,8 +52,8 @@ available. A simple answer should stay simple.
 | Review only | [Review](disciplines/review.md) the exact requested scope without editing. Return findings and coverage limits. |
 | Assess an outcome | [Verify](disciplines/verification.md) against the requirement. Separate observations from assumptions. |
 
-When a specialty is called during implementation, return to the open decision
-with its result. A standalone request instead ends at its own deliverable.
+For a named role, follow its [assignment](disciplines/delegation.md#choose-one-bounded-question).
+Return the result to the open decision or stop at the standalone deliverable.
 
 ## Project guidance and delivery
 

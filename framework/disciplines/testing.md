@@ -14,8 +14,10 @@ Derive the expected observation from the approved rule, examples or defect
 report before inspecting a proposed solution when possible. If the patch is
 already visible, reconstruct the expectation independently. An unspecified
 outcome is a question, not a new assertion. If knowing the proposed fix would
-bias a consequential expectation, an authorized [separate reader](delegation.md#choose-one-bounded-question)
-can derive cases from the contract first. Answer all three:
+bias a consequential expectation, an authorized [test author](../roles/contract-test-author.md)
+can derive cases first. To challenge a narrow happy path instead, ask for a
+[reachable counterexample](../roles/edge-case-analyst.md). Either question can
+be handled inline. Answer all three:
 
 1. **Which bug does it catch?** A plausible one-line mistake a refactor or wrong fix could introduce —
    not "someone deletes the function". A bug, not a decision.

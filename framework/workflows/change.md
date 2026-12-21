@@ -21,7 +21,7 @@ implementation is not permission to violate them.
 ## Decide before editing
 
 1. **Would two reasonable choices produce different user-visible results?**
-   Look for the owning requirement. If unresolved, [clarify the distinguishing example](../disciplines/design.md) and pause only dependent work. Otherwise
+   Look for the owning requirement. For disputed legacy behavior, [trace the decision](../roles/requirements-investigator.md). If unresolved, [clarify the distinguishing example](../disciplines/design.md) and pause only dependent work. Otherwise
    proceed within authorization. Work inline unless [delegation](../disciplines/delegation.md)
    is permitted and useful.
 2. **Does the design support the change?** For changes spanning responsibilities,

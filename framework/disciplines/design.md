@@ -28,6 +28,11 @@ user and project approval requirements.
 - Example: after a timeout, does pressing Send again retry the pending operation
   or create a new one? Ask only if the product has not already settled it.
 
+For a version-sensitive unknown use [technical research](../roles/researcher.md).
+For a consequential ownership change use the [design challenge](../roles/design-challenger.md)
+to test the proposal against a simpler alternative. Work inline unless a
+separate handoff is authorized and worthwhile.
+
 ## Say the premises out loud
 
 - For each material guarantee, trace its owner and other callers. Name a

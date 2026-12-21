@@ -142,7 +142,9 @@ Convention after, and only where established — [comments](comments.md) for ove
 
 ## Asking for a review
 
-Request one after substantial work, and always before merging to the default branch. Give the
+Request one after substantial work, and always before merging to the default branch.
+Use the [independent reviewer brief](../roles/reviewer.md) for a handoff, including
+its data integrity checks when persistence is affected. Give the
 reviewer what it cannot infer, and none of your reasoning:
 
 - **What was built** and **what it should do** — the plan, design or ticket.

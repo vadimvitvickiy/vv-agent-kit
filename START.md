@@ -11,6 +11,9 @@ For `vvkit reconcile`, [review and repair existing guidance](framework/workflows
 For a project assessment, use
 [project adoption](framework/workflows/adopt.md), not the feature change loop.
 
+For a named role, use the [assignment index](framework/disciplines/delegation.md#choose-one-bounded-question)
+and read only the matching brief. A role request alone does not launch a worker.
+
 Do not import this repository's contributor rules into a target project.
 Use its available tools. If a capability is missing, choose an authorized
 equivalent or report the gap. A role is guidance, not permission.

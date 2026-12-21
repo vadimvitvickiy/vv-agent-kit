@@ -79,8 +79,26 @@ class StandingInstructions(unittest.TestCase):
                             self.assertEqual((plugin / name).stat().st_mode & 0o111,
                                              (ROOT / name).stat().st_mode & 0o111, name)
                             self.assertEqual((plugin / name).read_bytes(), (ROOT / name).read_bytes(), name)
+                    framework = plugin / 'framework'
+                    index = framework / 'disciplines/delegation.md'
+                    roles = {p.stem: p for p in (framework / 'roles').glob('*.md')}
+                    expected = {'architecture-investigator', 'requirements-investigator',
+                                'contract-test-author', 'edge-case-analyst', 'design-challenger',
+                                'researcher', 'runtime-evaluator', 'reviewer'}
+                    self.assertEqual(set(roles), expected)
+                    self.assertIn('](disciplines/delegation.md#choose-one-bounded-question)', METHOD)
+                    for role in roles.values():
+                        self.assertIn(f'](../roles/{role.name})', index.read_text())
+                        self.assertIn('](../disciplines/delegation.md#handoff-brief)', role.read_text())
+
                     def check_entry(text):
                         self.assertIn(METHOD, text)
+                        for role in roles.values():
+                            heading, body = role.read_text().split('\n', 1)
+                            self.assertNotIn(heading + '\n', text)
+                            # Catch injected briefs even if a client strips the title or reflows lines.
+                            question = body.split('**Question:** ', 1)[1].split('?', 1)[0]
+                            self.assertNotIn(' '.join(question.split()), ' '.join(text.split()))
                         self.assertIn(str(plugin / 'framework'), text)
                         self.assertIn(str(plugin / 'stacks/README.md'), text)
                         self.assertIn('instructions v' + (plugin / 'VERSION').read_text().strip(), text)

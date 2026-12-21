@@ -109,6 +109,21 @@ Run a small controlled screen, not a benchmark service. Obtain trial permission 
 - [ ] For shipped changes bump the integration version, run `./scripts/validate.sh` and `python3 tests/standing-instructions.py`, plus affected runner checks per [Contributing](../../CONTRIBUTING.md). Verify the export and inspect the diff. Obtain independent review of the exact candidate; integration and release require authorization.
 - [ ] If a specialist adds friction or duplicates review, remove its trigger and brief. Preserve the behavioral rules and successful checks. Defer automation until a repeated mechanical gap has a defined input, failure condition and owner.
 
+## Portable assignments
+
+The later request for reusable [assignment briefs](../../framework/disciplines/delegation.md#choose-one-bounded-question)
+supersedes the proposed file layout in stage 6. These are on-demand questions
+under `framework/roles/`, usable inline or in an authorized handoff, not a
+recommendation to dispatch a specialist. The comparison criteria above still
+apply to claims about separate agents. Route checks test selection, constraints
+and usable output; they cannot establish superiority over an ordinary reader.
+
+The boundaries draw on [requirements traceability](https://swehb.nasa.gov/display/SWEHBVD/SWE-052+-+Bidirectional+Traceability),
+[source provenance](https://www.w3.org/TR/prov-overview/),
+[rejected design alternatives](https://docs.arc42.org/section-9/) and
+[user-visible verification](https://playwright.dev/docs/best-practices).
+They do not require a traceability matrix, particular runner or external access.
+
 ## Responsibility audit
 
 The unit of decomposition is a decision, not a job title. The core methodology
