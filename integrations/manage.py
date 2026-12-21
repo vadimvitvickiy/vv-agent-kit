@@ -120,8 +120,20 @@ def manage(client, action, apply):
             raise ValueError('refusing symlinked skill directory')
         prior = read(skill)
         expected = recovery(Path(old[0]['root']) / 'framework/methodology.md') if old else None
-        if prior != expected:
+        # Record only the intended skill transition. After a process interruption
+        # the entry determines the last committed version. Never overwrite an
+        # unrelated change, even if a pending transition exists.
+        receipt = home / '.vvkit-skill-pending'
+        pending = read(receipt)
+        transition = digest(json.dumps([expected, prior]))
+        if prior != expected and pending != transition:
             raise ValueError('recovery skill missing, changed or already owned; reconcile manually')
+        if pending is not None:
+            if len(pending) != 64 or any(c not in '0123456789abcdef' for c in pending):
+                raise ValueError('unrecognized pending receipt; reconcile manually')
+            print('  Interrupted operation; retry the original action with --apply')
+            if action == 'status':
+                raise ValueError('pending recovery; configuration may be incomplete')
         print(f'  Recovery: /vvkit ({skill}); automatic compaction recovery unsupported')
     if action == 'status':
         if not old:
@@ -134,10 +146,12 @@ def manage(client, action, apply):
         print(f"  Managed fallback v{meta['version']} at {root}; native hooks and trust not inspected")
         return
     if action == 'uninstall':
-        if not old:
+        if not old and not (client == 'freehand' and pending is not None):
             print('  Nothing managed')
             return
-        new = remaining if remaining or not old[0].get('created') else None
+        new = original if not old else remaining
+        if old and not remaining and old[0]['created']:
+            new = None
         new_skill = None
         print('  Remove managed instructions only; retain versioned files')
     else:
@@ -183,13 +197,16 @@ def manage(client, action, apply):
         print('  Preview only; pass --apply to write')
         return
     if client == 'freehand':
+        if prior != expected and prior != new_skill:
+            raise ValueError('retry the interrupted action with its original kit version first')
+        marker = digest(json.dumps([expected, new_skill]))
+        replace(receipt, pending, marker)
         replace(skill, prior, new_skill)
-    try:
-        replace(entry, original, new)
-    except Exception:
-        if client == 'freehand':
-            replace(skill, new_skill, prior)
-        raise
+    replace(entry, original, new)
+    if client == 'freehand':
+        if read(receipt) != marker:
+            raise ValueError('pending receipt changed; inspect it before cleanup')
+        receipt.unlink()
     print('  Configuration saved. Start a fresh session.')
 
 

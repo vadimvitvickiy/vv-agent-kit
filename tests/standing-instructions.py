@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from urllib.parse import quote, unquote
 import venv
 
@@ -50,6 +51,39 @@ class StandingInstructions(unittest.TestCase):
             self.assertNotEqual(run(environment=dict(env, VVKIT_CLIENT='')).returncode, 0)
             self.assertNotEqual(run('--print', '--', client).returncode, 0)
             self.assertEqual(list(project.iterdir()), [])
+
+    def test_interrupted_skill_update(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            entry = home / 'AGENTS.md'
+            entry.write_text('Personal guidance')
+            kit = home / 'kit'
+            subprocess.run([sys.executable, ROOT / 'integrations/package.py', 'standalone', kit],
+                           check=True, stdout=subprocess.PIPE)
+            manager = runpy.run_path(str(kit / 'manage.py'))['manage']
+            replace = manager.__globals__['replace']
+
+            def interrupted(path, before, after):
+                if path == entry:
+                    raise KeyboardInterrupt
+                replace(path, before, after)
+
+            with patch.dict(os.environ, FREEHAND_HOME=str(home)), patch('builtins.print'):
+                for action in ('install', 'uninstall'):
+                    with patch.dict(manager.__globals__, replace=interrupted):
+                        with self.assertRaises(KeyboardInterrupt):
+                            manager('freehand', action, True)
+                    skill = home / 'skills/vvkit/SKILL.md'
+                    if action == 'install':
+                        content = skill.read_bytes()
+                        skill.write_text('Personal edits')
+                        with self.assertRaises(ValueError):
+                            manager('freehand', action, True)
+                        self.assertEqual(skill.read_text(), 'Personal edits')
+                        skill.write_bytes(content)
+                    manager('freehand', action, True)
+                    self.assertFalse((home / '.vvkit-skill-pending').exists())
+                self.assertEqual(entry.read_text(), 'Personal guidance')
 
     def test_interrupted_snapshot(self):
         publish = runpy.run_path(str(ROOT / 'integrations/manage.py'))['publish_snapshot']

@@ -41,6 +41,9 @@ files, not whether the client is installed. Always check the displayed home;
   client's block and prints private `.bak` recovery paths beside changed files.
   Review those copies before removing them; they may contain personal rules.
   A final comparison is not a lock against simultaneous external writes.
+  If Freehand setup is interrupted, rerun the same command with the original
+  kit version. A pending receipt identifies the intended skill change without
+  storing the instructions. Unexpected skill edits still require review.
 
 ## Native lifecycle delivery
 
