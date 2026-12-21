@@ -19,8 +19,9 @@ user and project approval requirements.
 - **Read before you ask** — files, docs, recent commits. Do not spend the human's attention on what
   the code answers.
 - Trace affected callers, type ownership and previous extensions. For a wider
-  survey use a read-only architecture surveyor when delegation is allowed and useful;
-  otherwise inspect the relevant code yourself.
+  survey or an independent challenge to a boundary, consider a
+  [bounded question](delegation.md#choose-one-bounded-question) only when
+  delegation is permitted and useful. Otherwise inspect it yourself.
 - If two product outcomes remain plausible, show one case where they differ,
   recommend one and ask which is intended. Pause dependent work, not unrelated
   authorized tasks. Do not ask the user to choose implementation mechanics.

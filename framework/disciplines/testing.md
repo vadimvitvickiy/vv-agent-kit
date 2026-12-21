@@ -13,7 +13,9 @@ implementation only, never instructions to mutate a review target.
 Derive the expected observation from the approved rule, examples or defect
 report before inspecting a proposed solution when possible. If the patch is
 already visible, reconstruct the expectation independently. An unspecified
-outcome is a question, not a new assertion. Answer all three:
+outcome is a question, not a new assertion. If knowing the proposed fix would
+bias a consequential expectation, an authorized [separate reader](delegation.md#choose-one-bounded-question)
+can derive cases from the contract first. Answer all three:
 
 1. **Which bug does it catch?** A plausible one-line mistake a refactor or wrong fix could introduce —
    not "someone deletes the function". A bug, not a decision.
@@ -22,6 +24,12 @@ outcome is a question, not a new assertion. Answer all three:
    can cancel older requests or ignore stale results. Check the displayed
    results after out-of-order completion, not whether cancellation was called,
    unless cancellation itself is required.
+
+When a setting selects behavior, distinguish using it from applying the default
+or keeping the existing state. Use complementary cases if one input cannot
+separate both mistakes. Check that the input actually reaches the decision
+and that the expected outcome follows from the contract. A mutation with no
+observable effect is not evidence of a missing test.
 
 ## How many
 

@@ -3,8 +3,9 @@
 **Status: stages 1–3 implemented on the working branch; not released.**
 Stages 4–5 stopped after the semantic review comparison. Keep the semantic
 questions in [ordinary independent review](../../framework/disciplines/review.md#check-the-guarantee-not-just-the-pass),
-without a separate role. Test-author and edge-case handoffs remain untested;
-revisit only for a demonstrated gap. No specialist rollout or release authorized. Baseline [vvkit 1.3.1](https://github.com/vadimvitvickiy/vv-agent-kit/tree/e642ed49cf912eb922c088cc3c1ef8fa5473a3b8). This plan authorizes no product changes, external runs, delegation or release.
+without a separate role. A subsequent [responsibility audit](#responsibility-audit)
+considers handoffs for context isolation and independent test design separately
+from the original specialist comparison. No automatic dispatch or release. Baseline [vvkit 1.3.1](https://github.com/vadimvitvickiy/vv-agent-kit/tree/e642ed49cf912eb922c088cc3c1ef8fa5473a3b8). This plan authorizes no product changes, external runs, delegation or release.
 
 **Original proposal:** make three engineering responsibilities addressable by name. A responsibility is a question, inputs, authority, output and stopping condition. An agent is one possible assignee, not a required service. Pilot one fresh semantic reviewer first. Keep expectations and edge cases inline until a controlled comparison justifies a separate assignee. Use ordinary test runners for execution. No coordinator, team manifest, voting, role discovery or new runtime.
 
@@ -107,3 +108,41 @@ Run a small controlled screen, not a benchmark service. Obtain trial permission 
 - [ ] Check a simple task, ambiguous behavior, read-only review, no delegation capability, blocked execution and a resumed task with changed inputs. Confirm the project entry, architecture and required independent review still govern each route.
 - [ ] For shipped changes bump the integration version, run `./scripts/validate.sh` and `python3 tests/standing-instructions.py`, plus affected runner checks per [Contributing](../../CONTRIBUTING.md). Verify the export and inspect the diff. Obtain independent review of the exact candidate; integration and release require authorization.
 - [ ] If a specialist adds friction or duplicates review, remove its trigger and brief. Preserve the behavioral rules and successful checks. Defer automation until a repeated mechanical gap has a defined input, failure condition and owner.
+
+## Responsibility audit
+
+The unit of decomposition is a decision, not a job title. The core methodology
+selects a deliverable. Only the relevant workflow and discipline supply the
+engineering criteria. [Delegation](../../framework/disciplines/delegation.md)
+owns handoff constraints; it does not duplicate those criteria. A brief can
+be given to a human or another session. No client-specific agent definitions
+or load-every-role instructions belong in the standing entry.
+
+| Owner | Retain there | Independently assignable question |
+|---|---|---|
+| Project and primary engineer | Intent, approvals, planning, design, dependencies, scope and integration | Investigate ownership or impact; return evidence, not a competing design. |
+| Feature and testing disciplines | Approved behavior, fixtures, test selection and maintenance | Derive test expectations or challenge reachable boundaries before seeing the proposed solution. |
+| Stack and project tools | Commands, test results, diagnostics and runtime checks | Isolate verbose execution or investigate first divergence when judgment is needed. |
+| Project guidance | Authoritative rules, documentation, exceptions and permissions | Audit a disputed route read-only. Reconciliation and policy changes remain separately authorized. |
+| Review and delivery | Independent findings, confirmation of the reviewed tree and delivery authority | Review the actual change. Narrow evidence checks do not replace full review. |
+
+### Evaluate decomposition separately from specialization
+
+On a permitted disposable copy of an existing product, keep the same primary
+assignment: investigate impact, propose a bounded change and supply executable
+regressions. Compare inline work with one additional contribution at a time:
+impact survey, contract-derived tests or edge cases. Keep host settings,
+permissions, actual starting revision, operator checks and outcome requirements
+fixed. Give a test designer usable public input constructors, not just method
+signatures. Record context omissions and their repair cost. Keep answers and
+other proposals hidden. Require independent assessment of every candidate.
+
+Measure primary and aggregate effort separately: tokens including cache reuse,
+tool output reaching the primary, elapsed time including handoffs, duplicated
+work and corrections. Cumulative token counts are not peak context occupancy.
+Compare red/green behavior, alternative correct implementations, controlled
+faults, missed consumers and unauthorized changes. A separate assignment is
+not a specialist-vs-generalist control. Do not infer causality, parallel speedup
+or the need for a new agent type from one such comparison. Preserve useful
+questions inline first. A combined team needs a distinct unresolved problem
+and controlled evidence of benefit beyond its coordination cost.

@@ -48,6 +48,14 @@ in the shared project entry. A client reading `AGENTS.md` can follow that rule
 without a plugin if it can read the team's trusted kit. Verify both delivery
 and actual use; neither skill discovery nor an installed plugin proves either.
 
+## Working alone or with other engineers
+
+Keep one owner for the outcome. Work inline by default. When permitted,
+[hand off a bounded question](framework/disciplines/delegation.md#choose-one-bounded-question)
+for independent judgment or to isolate a broad investigation. Check returned
+evidence before relying on it. No agent runtime is required; self-review does
+not replace required independent review.
+
 ## Where guidance lives
 
 | Scope | Authority |

@@ -41,7 +41,7 @@ leave inventories out and maintain feature knowledge as features change.
 | Open-ended sweep across many files or naming conventions | Trace references inline or use [delegation](delegation.md) for an authorized survey |
 | "Where is X?" and unsure what X is called | Search by visible behavior, callers and related tests |
 | You already know the file | Read it. Do not search first |
-| How the codebase already solves this kind of problem | Inspect siblings and ownership; use a read-only architecture surveyor for an authorized survey |
+| How the codebase already solves this kind of problem | Inspect siblings and ownership; for a broad search consider a [bounded investigation](delegation.md#choose-one-bounded-question) |
 
 ## Keep context tied to a decision
 

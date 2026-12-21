@@ -7,42 +7,41 @@ File count alone is not a reason to delegate. No worker inherits extra authority
 For repetitive edits, do one unit by hand, then build a tool and check its
 output against that unit before applying it elsewhere.
 
-## Single writer is not fresh writer
+## Choose one bounded question
 
-- **Single writer** is concurrency: never two contributors editing at once.
-- **Fresh writer per task** is context: deliberately discarding context between units.
+The primary engineer owns the design, product questions, integration and
+final claims. Keep dependent decisions together. Use a separate reader when
+an independent expectation matters or a focused answer can replace a broad
+search. Count briefing, validation and duplicated reading, not just the
+primary session's savings. If checking the handoff means repeating the whole
+investigation, stay inline. Prefer a deterministic command for a known check.
 
-| A fresh writer per task wins | One writer holding full context wins |
-|-|-|
-| Tasks are mechanically independent | Tasks must be **consistent with each other** |
-| Verbose tool output would flood context | Judgment built up earlier still applies |
-| The brief is cheaper to write than the output | Writing the brief ≈ writing the output |
-| Accumulated drift is the risk | Cold-start divergence is the risk |
+These are independent questions, not a sequence of agents. Without delegation,
+apply the relevant discipline inline. Required independent review still needs
+a separate qualified reader; otherwise report it pending.
 
-- The third row decides most cases. A brief that must say what to keep, strip, and how it reads beside
-  its neighbours is already the work. **Never delegate understanding.**
-- Coherent work split across cold starts produces N variants that each restate shared context, then
-  drift.
-
-## Scope the handoff
-
-- Give readers independent questions, such as ownership of a boundary or
-  compatibility of a contract. Investigate related failures together.
-- Keep product decisions with the main conversation. Check actual permissions,
-  available context and workspace. Supply missing evidence before retrying.
-- Check the result against the original criteria. Return to the unresolved
-  decision, not a separate design or approval process. Use [review](review.md)
-  for independent review.
+| Question | Give the reader | Return and stop |
+|---|---|---|
+| [Investigation and impact](exploration.md): where is the guarantee owned and who could break? | Behavior, component, revision and relevant project decisions | Trace the active owner and callers to effects. Cite one useful precedent and its limits, affected checks and any unconfirmed reach. No redesign. |
+| [Contract test design](testing.md): what should pass independently of this solution? | Approved examples, public interface, constructible input types and test conventions, initially without the candidate patch | Fix expected observations first. Then inspect fixtures for feasibility. Return distinguishing cases, acceptable alternatives and missing seams; propose test code only if requested. |
+| [Edge cases](design.md): which reachable sequence could violate a guarantee? | Supported inputs, lifecycle, constraints and the rule, not a favored solution | Return up to three distinct counterexamples with setup, expected effect and basis. Separate open product choices from defects. None is a valid result. |
+| [Execution](verification.md) or [diagnosis](diagnosis.md): what actually happened? | Authorized environment, target, limits and observation sought | Return exact selection, outcome, skips, evidence location and first known divergence or missing signal. Do not repair or retry uncertain effects. |
+| [Independent review](review.md): does the evidence support the change? | Approved intent, exact scope and original observations, not the author's verdict | Report material findings and coverage limits. A narrow investigation cannot certify the full change. |
 
 ## Handoff brief
 
 1. **Objective** — the question, not the procedure. Over-prescribed steps yield shallow work.
-2. **What is ruled out**, so it does not re-derive dead ends.
-3. **Known paths** — files, symbols, line numbers.
+2. **Boundaries** — required project rules, exclusions, allowed actions and
+   stopping point. Default to read-only; execution and edits need explicit
+   scope. Keep writes serial. No further delegation without permission.
+3. **Inputs** — revision including relevant local edits, paths and interfaces.
+   Share only authorized material. If the role needs a blind first pass, check
+   inherited context and accessible files; disclose if isolation is uncertain.
 4. **An output contract** — exact shape and a length cap. A `file:line` or verbatim output behind every
    claim, verified facts apart from inferences.
 
-Check what context is inherited. Give a fresh reader the necessary facts, not the preferred answer.
+A fresh context is not independent approval. Never let a contributor certify
+its own work. If inputs are missing, return the precise gap rather than guess.
 
 ## Accepting a result
 
@@ -50,6 +49,12 @@ A report is a claim about the work, not evidence. It cites locations just as flu
 it read them.
 
 - **Read the cited `file:line` yourself** for every claim a decision rests on.
+  Check that the inputs are still current. Resolve material contradictions by
+  direct inspection or reproduction. Carry forward verified decisions and open
+  questions, not a transcript. Resume at the original decision.
+- Treat a proposed case as a hypothesis. Confirm the input can be built,
+  the expected outcome is authoritative and the test fails for the intended
+  reason. Do not lose other required coverage to fit the handoff.
 - **Verify the same claim as for inline work.** For tests, match the revision,
   suite, target and filters to the request. Require a successful exit, actual
   passes, no failures and execution of each required case. A skipped case,
