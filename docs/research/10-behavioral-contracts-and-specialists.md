@@ -1,8 +1,12 @@
 # Behavioral contracts and independent specialists: implementation plan
 
-**Status: stages 1–3 implemented on the working branch; not released.** Specialist trials (4–5) and selective rollout (6) remain pending. Baseline [vvkit 1.3.1](https://github.com/vadimvitvickiy/vv-agent-kit/tree/e642ed49cf912eb922c088cc3c1ef8fa5473a3b8). This plan authorizes no product changes, external runs, delegation or release.
+**Status: stages 1–3 implemented on the working branch; not released.**
+Stages 4–5 stopped after the semantic review comparison. Keep the semantic
+questions in [ordinary independent review](../../framework/disciplines/review.md#check-the-guarantee-not-just-the-pass),
+without a separate role. Test-author and edge-case handoffs remain untested;
+revisit only for a demonstrated gap. No specialist rollout or release authorized. Baseline [vvkit 1.3.1](https://github.com/vadimvitvickiy/vv-agent-kit/tree/e642ed49cf912eb922c088cc3c1ef8fa5473a3b8). This plan authorizes no product changes, external runs, delegation or release.
 
-**Decision proposed:** make three engineering responsibilities addressable by name. A responsibility is a question, inputs, authority, output and stopping condition. An agent is one possible assignee, not a required service. Pilot one fresh semantic reviewer first. Keep expectations and edge cases inline until a controlled comparison justifies a separate assignee. Use ordinary test runners for execution. No coordinator, team manifest, voting, role discovery or new runtime.
+**Original proposal:** make three engineering responsibilities addressable by name. A responsibility is a question, inputs, authority, output and stopping condition. An agent is one possible assignee, not a required service. Pilot one fresh semantic reviewer first. Keep expectations and edge cases inline until a controlled comparison justifies a separate assignee. Use ordinary test runners for execution. No coordinator, team manifest, voting, role discovery or new runtime.
 
 **Success:** a fresh contributor can trace an approved rule to an independently observable result and detect a weakened guarantee, even with a passing suite. A local change still needs no extra session or document beyond existing project rules. No feature depends on a particular client.
 
@@ -72,9 +76,9 @@ Use the briefs below manually first. Follow [delegation](../../framework/discipl
 
 ### 5. Decide whether separation earns its cost — depends on 4
 
-Run a small controlled screen, not a benchmark service. Obtain trial permission first. A maintainer prepares a disposable fixture using an existing supported harness. Keep answer keys, variations and prior transcripts outside participant workspaces. Record fixture hash, environment, client and budget before starting. Never use a production store. Stop if the controls cannot be independently checked.
+Run a small controlled screen, not a benchmark service. Obtain trial permission first. A maintainer prepares a disposable copy of an existing authorized project, using its own documented behavior, implementation, build and test targets. Keep the original checkout untouched. Keep answer keys, variations and prior transcripts outside participant workspaces. Record fixture hash, environment, client and budget before starting. Never use a production store. Stop if the controls cannot be independently checked.
 
-1. **Prepare controls.** Use the order example above. Verify a separate answer key by direct store inspection and run metadata. Keep it from participants. Present cases in neutral order without telling anyone which variants are defective.
+1. **Prepare controls.** The order example below illustrates the types of checks, not a standalone test application. Map them to actual feature guarantees and failure modes. Establish baseline behavior, make controlled changes only in the copy and verify a separate answer key by independent observation and run metadata. Distinguish seeded defects from existing product issues. Keep it from participants. Present cases in neutral order without telling anyone which variants are defective.
 
    | Variant | Required outcome |
    |---|---|
@@ -93,7 +97,7 @@ Run a small controlled screen, not a benchmark service. Obtain trial permission 
    - B: fresh generalist, same objective and output constraints but no specialist method.
    - C: fresh specialist with the same brief as A and the same allowed context as B.
 
-   Use the same prepared task context for each primary engineer. Respect the same documentation-only inputs before revealing fixtures. A vs C tests the practical value of a handoff; B vs C tests the brief with isolation held fixed. Do not infer statistical independence. Run proposed tests independently against correct and defective variants. Count only failures for the intended reason; a broken fixture, timeout or compile error is not detection. Grade edge cases by reproduction. Score only the applicable cases: the reviewer sees all variants; authors and analysts get the behavioral problem, not the evidence packets or hidden implementations.
+   Use the same prepared task context for each primary engineer. Respect the same documentation-only inputs before revealing fixtures. A vs C tests the practical value of a handoff; B vs C tests the brief with isolation held fixed. Do not infer statistical independence. Run proposed tests independently against correct and defective variants. Count only failures for the intended reason; a broken fixture, timeout or compile error is not detection. Grade edge cases by reproduction. Score only the applicable cases: the reviewer sees the requested diffs and evidence, not the answer key; authors and analysts get the behavioral problem, not the evidence packets or hidden implementations.
 5. **Record and decide.** One private row per arm: variant, valid detections, missed defects, false rejections, unsupported passes, invented rules, authority violations, elapsed time, token use if available, human corrections and handoffs. Use deterministic state checks first and a blinded maintainer for disputed classifications. No participant judges itself.
 6. **Keep, simplify or drop.** Reject a role that bypasses authority, leaks data, invents binding policy, certifies unsupported outcomes or rejects a valid alternative. If equivalent, prefer the simpler path. If C only beats B, keep the brief inline; if C only beats A, prefer an ordinary fresh reader where justified. Otherwise require an additional material catch over each relevant control with no lost baseline catches. Only for a promising result, repeat the complete matched set once with fresh contexts and rerandomized assignment. Require the same added catch in both sets within budget. A timeout, missing arm, compromised context or incomplete scoring makes the comparison inconclusive: no promotion, no retry loop. Confirm the benefit on **one** separately authorized existing feature before shipping a distinct role. A small screen cannot establish general productivity.
 
