@@ -1,8 +1,7 @@
 # From vv-agent-kit to vvkit
 
 This compares the original `main` at `1facbff` (core plugin `0.24.1`)
-with the methodology-first release `1.3.1` and notes additions in the `1.6.0`
-candidate, including [portable installation](../integrations/README.md#portable-installation)
+with the methodology-first release `1.3.1` and notes additions in `1.6.0`, including [portable installation](../integrations/README.md#portable-installation)
 and optional Swift test discovery. **Not a drop-in upgrade.** The original [inventory](https://github.com/vadimvitvickiy/vv-agent-kit/blob/1facbff6c5874ddf9ab8c86e33525bf0a7a99fa3/README.md)
 combined engineering guidance, native commands and event-driven automation.
 Keeping the guidance does not keep the automation. The original Codex catalog
@@ -16,7 +15,7 @@ shipped core and Swift; the original Claude catalog also offered Go and backend.
 | Opt-in `test-gate` at turn end | **No blocking reminder** when edits follow tests. Require relevant tests on the final revision in project CI. [Verification](../framework/disciplines/verification.md) is a working rule, not enforcement. |
 | SwiftLint autocorrection, goimports/gofmt and Squawk on edit | **No edit triggers.** Keep working editor or CI checks, or adopt explicit [stack commands](../stacks/README.md). Check that lint actually ran. |
 | Branch and status injection at session start | No automatic Git snapshot. Inspect live state for the requested work. |
-| Skill hints on session start, clear or compaction | The candidate’s [Codex and Claude hooks](../integrations/README.md#native-lifecycle-delivery) supply the methodology on session start and reminders on prompt submission and child starts, each only where the client supports and fires that event. Freehand has manual `/vvkit` recovery. |
+| Skill hints on session start, clear or compaction | The [Codex and Claude hooks](../integrations/README.md#native-lifecycle-delivery) supply the methodology on session start and reminders on prompt submission and child starts, each only where the client supports and fires that event. Freehand has manual `/vvkit` recovery. |
 | Subagent model gate and model selection | No gate or model policy. [Delegation](../framework/disciplines/delegation.md) describes scope, authority and handoff instead. |
 
 ## What replaces the old interface

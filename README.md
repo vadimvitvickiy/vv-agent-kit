@@ -68,12 +68,13 @@ the product's rules. Neither requires installing new tools in your product.
 
 ### Freehand
 
-These commands use the **1.6.0 candidate**, not the earlier release on `main`.
+These commands use `main`. For a pinned checkout, replace `--branch main`
+with `--branch v1.6.0`.
 With Git and Python 3.9+ on macOS or Linux, start in a tools directory outside
 your product. If you already have this checkout, skip the first two commands.
 
 ```sh
-git clone --branch feat/behavioral-contracts https://github.com/vadimvitvickiy/vv-agent-kit.git vvkit
+git clone --branch main https://github.com/vadimvitvickiy/vv-agent-kit.git vvkit
 cd vvkit
 ./vvkit install freehand           # preview the destination and instructions
 ./vvkit install freehand --apply   # write only after reviewing the preview
