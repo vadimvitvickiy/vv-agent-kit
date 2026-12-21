@@ -4,6 +4,12 @@ Start with [the method](../START.md) and [the adoption workflow](../framework/wo
 The product owns its policy. Adoption helps a team find, decide and maintain
 that policy. It is not a request to rework the application.
 
+[Personal setup](../integrations/README.md#portable-installation) makes the
+methodology available to one engineer. It does not establish a team policy.
+For a single request, a reader can use the trusted Markdown entry directly.
+For a project with established guidance, use [reconciliation](../framework/workflows/adopt.md#vvkit-reconcile)
+to audit a specific area without repeating full onboarding.
+
 ## First use
 
 `vvkit init` selects [full onboarding](../framework/workflows/adopt.md#vvkit-init).
