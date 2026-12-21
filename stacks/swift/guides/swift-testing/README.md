@@ -1,6 +1,6 @@
 # Swift Testing
 
-**REQUIRED BACKGROUND:** [testing](../../../../framework/disciplines/testing.md) — when a test is owed, unit vs component, and the
+**REQUIRED BACKGROUND:** [testing](../../../../framework/disciplines/testing.md) — when a test is owed, scope and the
 acceptance filter. This covers only the framework: `@Test`, `@Suite`, `#expect`, `#require`,
 `confirmation`.
 
@@ -67,8 +67,9 @@ In this order; move down only when the tool above cannot express it.
 1. **Virtual time.** Inject a scheduler or clock the test controls. No seam: **propose one** — a
    design finding. For async/await — task groups, timeouts, cancellation — the seam is a spy the test
    releases: [swift-testing-async](../swift-testing-async/README.md).
-2. **`confirmation`** for "fires exactly N times" and "stays silent" (`expectedCount: 0`). It fails
-   with "confirmed 0 times, but expected 1", not a bare timeout.
+2. **`confirmation`** for "fires exactly N times" and "stays silent" (`expectedCount: 0`). It counts only during
+   its body. Await the operation or relevant terminal event inside the body;
+   it does not wait for a later callback. Returning early can falsely prove silence.
 3. **Polling**, last resort, for wall-clock work. Poll to *synchronise*, then assert in a separate
    `#expect` so the value prints. For non-nil, poll the predicate then `try #require`. Scale deadlines
    by an environment knob, not edited timeouts.
@@ -112,5 +113,6 @@ for per-function numbers. Without the flag the report is empty and nothing warns
 ## Concurrency
 
 Code crossing a thread, queue or isolation boundary — locks, dispatch queues, timers, KVO, delegate
-callbacks, actors — is a different problem from landing an async assertion. Shapes, the weakest-tool
-ladder and the first-access trap: `references/concurrency.md`.
+callbacks, actors — is a different problem from landing an async assertion.
+Choose a [schedule](../../../../framework/disciplines/concurrency-testing.md), then
+check [Swift worker and first-access hazards](references/concurrency.md).

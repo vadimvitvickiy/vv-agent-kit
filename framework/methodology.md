@@ -35,9 +35,10 @@ delegation, external actions or integration. Return evidence and limits to the c
 ## Choose the deliverable
 
 For every request, follow-up or resumed task, use the matching route before acting.
-Read just the relevant procedure; reuse it while its scope and revision remain
-current. For platform decisions consult the applicable stack guide when
-available. A simple answer should stay simple.
+Routes combine. Before designing, writing or assessing tests, also read
+[testing](disciplines/testing.md). For platform decisions follow the matching
+[stack guidance](../stacks/README.md) before choosing an approach. Reuse
+current guidance. Skip unrelated material; a simple answer should stay simple.
 
 | Requested result | First question and stopping point |
 |---|---|

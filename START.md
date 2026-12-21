@@ -1,6 +1,6 @@
 # Use vvkit
 
-Read [the engineering methodology](framework/methodology.md) alongside the
+Apply [activation](framework/activation.md) and read [the engineering methodology](framework/methodology.md) alongside the
 request. Read the **target project's** `AGENTS.md` when present, applicable
 local instructions and the linked rules for this task. Choose the
 requested deliverable there. Follow relative links only for the current

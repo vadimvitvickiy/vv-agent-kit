@@ -31,6 +31,9 @@ for read-only surveys and reconcile their findings across owners.
 
 ## What stays
 
+- A [module or story](../references/testing-flows.md) protecting an actual
+  handoff is not redundant with separate unit checks of its participants.
+  Preserve the observation across the boundary, including ordering and teardown.
 - Race and hang proofs; the only test of a filesystem or database failure mode; regressions from real
   bugs; observable ordering; public API, protocol, config, migration, security and default-value
   contracts. Slow or static is no reason to delete.

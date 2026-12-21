@@ -14,6 +14,9 @@ Apply the [review discipline](../../framework/disciplines/review.md) to the supp
 - Non-atomic read-modify-write on shared state, including `lazy` reachable from two threads.
 - Actor reentrancy: state read before an `await` inside an actor and relied on after it.
 - Error paths that swallow the error, or `try?` discarding a failure that matters.
+- For [Swift tests](README.md), verify assertions observe the promised result
+  on the test task and that callbacks run within the observation window.
+  Check that a fresh subscriber or preloaded fixture isn't masking a lost update.
 
 **Then conventions:**
 

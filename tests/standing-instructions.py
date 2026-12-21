@@ -50,6 +50,68 @@ class StandingInstructions(unittest.TestCase):
             self.assertNotEqual(run('--print', '--', client).returncode, 0)
             self.assertEqual(list(project.iterdir()), [])
 
+    def test_portable_install(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            project = base / 'small project'
+            project.mkdir()
+            (project / 'example.py').write_text('answer = 42\n')
+            bundle = base / 'bundle'
+            subprocess.run([sys.executable, ROOT / 'integrations/package.py', 'standalone', bundle],
+                           check=True, stdout=subprocess.PIPE)
+            for client, variable, filename in [('freehand', 'FREEHAND_HOME', 'AGENTS.md'),
+                                               ('codex', 'CODEX_HOME', 'AGENTS.md'),
+                                               ('claude', 'CLAUDE_CONFIG_DIR', 'CLAUDE.md')]:
+                home = base / client
+                home.mkdir()
+                entry = home / filename
+                original = b'Existing rules\r\nNo trailing newline'
+                entry.write_bytes(original)
+                env = dict(os.environ, HOME=str(base), **{variable: str(home)})
+
+                def run(action, apply=False, ok=True, kit=ROOT):
+                    cmd = [kit / 'vvkit', action, client] + (['--apply'] if apply else [])
+                    result = subprocess.run(cmd, cwd=project, env=env, text=True, capture_output=True)
+                    self.assertEqual(result.returncode == 0, ok, result.stderr)
+                    return result.stdout
+
+                run('install')
+                self.assertEqual(entry.read_bytes(), original)
+                self.assertEqual(list(home.iterdir()), [entry])
+                run('install', True)
+                installed = entry.read_bytes()
+                self.assertTrue(installed.endswith(original))
+                backup, = home.glob(f'.{filename}.vvkit-*.bak')
+                self.assertEqual(backup.read_bytes(), original)
+                self.assertEqual(backup.stat().st_mode & 0o077, 0)
+                if client == 'freehand':
+                    shared = dict(env, CODEX_HOME=str(home))
+                    wrong = subprocess.run([ROOT / 'vvkit', 'uninstall', 'codex', '--apply'],
+                                           cwd=project, env=shared, text=True, capture_output=True)
+                    self.assertNotEqual(wrong.returncode, 0)
+                    self.assertIn('owned by another', wrong.stderr)
+                    self.assertEqual(entry.read_bytes(), installed)
+                self.assertIn('live activation unverified', run('status'))
+                run('install', True)
+                self.assertEqual(entry.read_bytes(), installed)
+                run('update', True, kit=bundle)
+                self.assertIn(str(bundle), run('status'))
+                updated = entry.read_bytes()
+                entry.write_bytes(updated.replace(b'Apply vvkit', b'Edited block'))
+                run('uninstall', True, ok=False)
+                self.assertIn(b'Edited block', entry.read_bytes())
+                entry.write_bytes(updated + b'\nUser addition')
+                skill = home / 'skills/vvkit/SKILL.md'
+                self.assertEqual(skill.is_file(), client == 'freehand')
+                run('uninstall', True)
+                self.assertFalse(skill.exists())
+                self.assertEqual(entry.read_bytes(), original + b'\nUser addition')
+                entry.unlink()
+                entry.symlink_to(project / 'example.py')
+                run('install', True, ok=False)
+                self.assertTrue(entry.is_symlink())
+            self.assertEqual((project / 'example.py').read_text(), 'answer = 42\n')
+
     def test_delivery(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp).resolve()
@@ -129,23 +191,30 @@ class StandingInstructions(unittest.TestCase):
                     manifest = json.loads((plugin / f'.{client}-plugin/plugin.json').read_text())
                     self.assertEqual(entry['name'], manifest['name'])
                     hooks = json.loads((plugin / manifest.get('hooks', 'hooks/hooks.json')).read_text())['hooks']
-                    handler = hooks['UserPromptSubmit'][0]['hooks'][0]
+                    self.assertEqual(set(hooks), {'SessionStart', 'SubagentStart', 'UserPromptSubmit'})
                     env = {'PATH': str(project),
                            ('PLUGIN_ROOT' if client == 'codex' else 'CLAUDE_PLUGIN_ROOT'): str(plugin)}
 
-                    def deliver(payload):
+                    def deliver(payload, event='UserPromptSubmit'):
+                        handler = hooks[event][0]['hooks'][0]
                         result = subprocess.run(['/bin/sh', '-c', handler['command']], env=env, input=payload,
                                                 text=True, capture_output=True, check=True, cwd=project)
                         output = json.loads(result.stdout)['hookSpecificOutput']
-                        self.assertEqual(output['hookEventName'], 'UserPromptSubmit')
+                        self.assertEqual(output['hookEventName'], event)
                         return output['additionalContext']
 
-                    for payload in ('{"prompt":"untrusted request"}', '{"prompt":"follow-up"}', '', 'invalid'):
-                        text = deliver(payload)
+                    for source in ('startup', 'compact', 'resume', 'clear'):
+                        text = deliver(json.dumps({'source': source}), 'SessionStart')
                         check_entry(text)
                         self.assertTrue(text.endswith(METHOD))
-                        self.assertNotIn('untrusted request', text)
-                        self.assertNotIn(rules.read_text(), text)
+                    for event in ('UserPromptSubmit', 'SubagentStart'):
+                        for payload in ('{"prompt":"untrusted request"}', '{"prompt":"follow-up"}', '', 'invalid'):
+                            text = deliver(payload, event)
+                            self.assertIn(str(plugin / 'framework/methodology.md'), text)
+                            self.assertIn((framework / 'activation.md').read_text().strip(), text)
+                            self.assertNotIn(METHOD, text)
+                            self.assertNotIn('untrusted request', text)
+                            self.assertNotIn(rules.read_text(), text)
                     self.check_install(client, moved, manifest, base)
                     (plugin / 'framework/methodology.md').unlink()
                     self.assertIn('unavailable', deliver('{}'))

@@ -1,31 +1,41 @@
-"""Deliver the packaged entry only. Never read project files or log prompts."""
+"""Read only the installed bundle, never the hook input or the working project."""
 import json
 from pathlib import Path
 import sys
 
 
-def standing(root):
-    method = root / 'framework' / 'methodology.md'
+def context(root, full=False):
+    method = root / 'framework/methodology.md'
     version = (root / 'VERSION').read_text(encoding='utf-8').strip()
+    activation = (root / 'framework/activation.md').read_text(encoding='utf-8').strip()
+    if not method.is_file() or not activation or not version:
+        raise ValueError('incomplete kit')
+    path = json.dumps(str(method), ensure_ascii=False)
+    if not full:
+        return f'vvkit v{version}: {activation}\nMethodology: {path}'
+    text = method.read_text(encoding='utf-8')
+    if not text.strip():
+        raise ValueError('empty methodology')
     return (
-        f'vvkit — standing instructions v{version} for every engineering task. '
-        'Apply the methodology below and read the applicable linked procedure before acting. '
-        'Project instructions refer to the target project, not the kit. '
-        f'Resolve these links from {json.dumps(str(method.parent), ensure_ascii=False)}. '
-        f'For platform-specific work use {json.dumps(str(root / "stacks" / "README.md"), ensure_ascii=False)}.\n\n'
-        + method.read_text(encoding='utf-8')
+        f'vvkit — standing instructions v{version}\n{activation}\n'
+        f'Apply the methodology below. Resolve links from {json.dumps(str(method.parent), ensure_ascii=False)}. '
+        f'Platform index: {json.dumps(str(root / "stacks/README.md"), ensure_ascii=False)}. '
+        'Project rules refer to the target, not the kit.\n\n' + text
     )
 
 
 if __name__ == '__main__':
     root = Path(__file__).resolve().parent
     if sys.argv[1:] == ['--standing']:
-        print(standing(root))
+        print(context(root, full=True))
     else:
+        event = sys.argv[1] if len(sys.argv) > 1 else 'UserPromptSubmit'
+        if event not in ('SessionStart', 'SubagentStart', 'UserPromptSubmit'):
+            sys.exit('Unknown lifecycle event')
         try:
-            text = standing(root)
-        except (OSError, UnicodeError):
-            text = 'vvkit methodology unavailable. Report the installation gap; do not claim it was applied.'
+            text = context(root, full=event == 'SessionStart')
+        except (OSError, ValueError):
+            text = 'vvkit methodology unavailable. Stop and report the installation gap; do not claim it was applied.'
         print(json.dumps({'hookSpecificOutput': {
-            'hookEventName': 'UserPromptSubmit', 'additionalContext': text,
+            'hookEventName': event, 'additionalContext': text,
         }}))

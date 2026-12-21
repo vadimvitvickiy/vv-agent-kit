@@ -1,5 +1,5 @@
 #!/usr/bin/env -S python3 -I -S
-"""Start the portable onboarding conversation in the caller's working directory."""
+"""Manage portable activation or start onboarding in the caller’s working directory."""
 import argparse
 import json
 import os
@@ -8,7 +8,11 @@ import sys
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, usage='vvkit {init,reconcile} [--print | -- CLIENT [ARGS...]]')
+    root = Path(__file__).resolve().parent
+    if len(sys.argv) > 1 and sys.argv[1] in ('install', 'status', 'update', 'uninstall'):
+        manager = root / 'manage.py' if (root / 'VERSION').is_file() else root / 'integrations/manage.py'
+        os.execv(sys.executable, [sys.executable, '-I', '-S', str(manager), *sys.argv[1:]])
+    parser = argparse.ArgumentParser(description=__doc__, usage='vvkit {init,reconcile} [--print | -- CLIENT [ARGS...]]\n       vvkit {install,status,update,uninstall} [freehand|codex|claude] [--apply]')
     parser.add_argument('action', choices=['init', 'reconcile'])
     parser.add_argument('--print', action='store_true', dest='preview', help='print the request without launching a client')
     args = sys.argv[1:]
@@ -19,7 +23,6 @@ def main():
         if not command:
             parser.error('expected a client after --')
     options = parser.parse_args(args)
-    root = Path(__file__).resolve().parent
     for name in ('START.md', 'framework/methodology.md', 'framework/workflows/adopt.md', 'stacks/README.md'):
         if not (root / name).is_file():
             parser.error(f'missing {name}; keep the bundle together and link the launcher instead of copying it')

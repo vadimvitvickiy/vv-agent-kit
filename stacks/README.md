@@ -1,4 +1,11 @@
-# Optional stack onboarding
+# Stack guidance
+
+For everyday [Swift decisions](swift/README.md), including test design and
+review, follow the matching guide. Use the affected target, not a repository
+label. For Go and backend work use the project's procedures and the relevant
+build or database resources below. Guidance alone grants no setup authority.
+
+## Optional stack onboarding
 
 Use this after [project investigation](../framework/workflows/adopt.md) when
 selecting tools or procedures. A report can recommend options; adding tooling

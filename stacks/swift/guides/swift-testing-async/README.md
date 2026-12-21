@@ -1,8 +1,8 @@
 # Testing async/await code
 
 **REQUIRED BACKGROUND:** [swift-testing](../swift-testing/README.md) for the framework, [testing](../../../../framework/disciplines/testing.md) for
-whether a test is owed. State shared across locks, queues or callbacks rather than `await` is
-`swift-testing`'s `references/concurrency.md`.
+whether a test is owed. For [competing work](../../../../framework/disciplines/concurrency-testing.md)
+across locks, queues or callbacks also see [Swift concurrency tests](../swift-testing/references/concurrency.md).
 
 **Never synchronise on a guessed interval.**
 

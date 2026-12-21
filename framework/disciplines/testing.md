@@ -8,6 +8,20 @@ assertions exercised. Tests that restate the code make refactoring harder.
 Report any gap. The following execution and editing steps are for authorized
 implementation only, never instructions to mutate a review target.
 
+## Select the applicable checks
+
+Before choosing cases, combine the relevant checks. Preserve the scope of
+planning, implementation or read-only review.
+
+- For Swift tests follow [Swift testing](../../stacks/swift/guides/swift-testing/README.md)
+  and the applicable [platform checks](../../stacks/swift/README.md).
+- For a feature lifecycle or an outcome across steps, exercise the real
+  [module or story](../references/testing-flows.md) at the boundary that can fail.
+- For asynchronous completion, cancellation or competing access apply
+  [asynchronous and concurrency testing](concurrency-testing.md). Changed state
+  reachable from multiple execution domains needs concurrency coverage, even
+  without async syntax. This is independent of test scope.
+
 ## Before writing a test
 
 Derive the expected observation from the approved rule, examples or defect
@@ -38,8 +52,9 @@ observable effect is not evidence of a missing test.
 - **One to three per behavior change.** Give the reason before a fourth. No cap for concurrency and
   ordering, persistence and recovery, money and access gating — each interleaving that matters is a
   behavior.
-- **One owner per rule.** Test it once, at the lowest layer that owns it. A higher layer gets one
-  wiring test, unless it adds a transport or lifecycle risk.
+- **One owner per rule.** Test it once, at the lowest layer that owns it. Add higher-level checks
+  for distinct handoff, sequence, transport or lifecycle guarantees, not to
+  repeat lower-level cases.
 - **Tests differing in one input are one parameterized test.**
 - **Always required:** a new type, function or case carrying logic; a changed branch, predicate,
   mapping or constant that alters behavior; a race; persistence; money; **every bug fix**.
@@ -67,6 +82,7 @@ observable effect is not evidence of a missing test.
 
 ## Unit or component
 
+If either side alone would pass with the defect, exercise the handoff.
 A unit test suffices only when the behavior lives in one type. When the behavior *is* the
 collaboration, ship a **component test**: real collaborators in-process, faked only at the outer
 edges — network, clock, presentation. That covers a new component that drives others, a substantial
@@ -93,11 +109,14 @@ the total unchanged. Distinguish a repeated attempt from a second intent.
   emission, a grep over source. Test what depends on the decision: not that the retry limit is 5, but
   that the sixth attempt never happens.
 - **Your contract, not the framework's.** The route you register, the query you emit.
-- **Fixtures mirror real data completely**, and never supply what the code under test should produce.
+- **Fixtures preserve the relevant constraints of real data.** Never seed the
+  effect the code under test should produce.
 
 ## Doubles
 
-- **Never assert on a double.** Mock returns X, test asserts X: passes with the component deleted.
+- **Do not assert the fixture's own answer.** A mock returning X and a test
+  checking only X can pass without the component. A spy can record an effect
+  required of the component; verify what actually reached the boundary.
 - **Verify effects, not reads** — writes, deletes, purchases, network mutations, analytics,
   navigation, and "never called" for an irreversible one after a failure. A call count on a read
   catches nothing, unless the test is about caching, single-flight or debounce.
@@ -148,7 +167,6 @@ untested: the test or check that covers it. For a bug fix: kept, folded or disca
 
 ## Elsewhere
 
-- Framework APIs and assertion shapes: the platform guide — for Swift, the Swift testing guide.
 - For pruning, consolidation or substantial replacement of coverage, use
   [test maintenance](test-maintenance.md). For routine assertion changes,
   check that the updated test still detects the relevant failure.

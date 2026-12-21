@@ -1,10 +1,75 @@
 # Standing instructions
 
-Use this optional layer for automatic delivery. It is not a skill catalog.
-The two plugins attach the [methodology](../framework/methodology.md) on each
-`UserPromptSubmit` event. Follow-ups get it again. The workflow, disciplines
-and [stack resources](../stacks/README.md) stay on disk until needed. The
-[manual entry](../START.md) works without an integration.
+Pick **one** path per client. The [manual entry](../START.md) always works
+without an integration. Neither installation nor delivery proves adherence.
+
+## Portable installation
+
+From a trusted checkout or a permanent standalone export, preview first:
+
+```sh
+./vvkit status
+./vvkit install freehand
+./vvkit install freehand --apply
+./vvkit status freehand
+```
+
+Substitute `codex` or `claude` for a file-based fallback **instead of** the
+native plugin. Omitting the client previews all three locations. This checks
+files, not whether the client is installed. Always check the displayed home;
+`FREEHAND_HOME`, `CODEX_HOME` and `CLAUDE_CONFIG_DIR` override the defaults.
+
+- A checkout exports a standalone snapshot to `CLIENT_HOME/vvkit/VERSION`.
+  A standalone export is referenced in place: keep its path stable. Do not
+  register from inside a disposable client plugin cache.
+- Prepends a marked [activation block](../framework/activation.md) to the
+  client's user `AGENTS.md` (`CLAUDE.md` for Claude). No trust settings,
+  client commands or product files are changed. Inspect existing instructions
+  and manually reconcile legacy references, overrides or managed policy.
+- Freehand also gets `skills/vvkit/SKILL.md`. Use `/vvkit` to recover after
+  compaction if context is missing. Freehand supplies user instructions and
+  skill descriptions at session start, not on every prompt. A trusted project
+  can shadow a global skill with the same name. Start a fresh session after
+  changes. There is no automatic Freehand compaction hook here.
+- From the new checkout or stable export, run `./vvkit update freehand` to
+  preview a replacement, then add `--apply`. Use `./vvkit uninstall freehand`
+  with the same preview/apply sequence to remove the block and recovery file.
+  Outside edits stay intact. Modified blocks, conflicting files and symlinked
+  entries require manual reconciliation. Keep old snapshots until no sessions
+  reference them; removal never recursively deletes these directories.
+- Avoid concurrent edits. The manager rechecks before writing, rejects another
+  client's block and prints private `.bak` recovery paths beside changed files.
+  Review those copies before removing them; they may contain personal rules.
+  A final comparison is not a lock against simultaneous external writes.
+
+## Native lifecycle delivery
+
+The Codex and Claude plugins supply the [methodology](../framework/methodology.md)
+on `SessionStart`, including resume or compaction where supported. On
+`UserPromptSubmit` and `SubagentStart` the handler supplies only the activation
+rule and trusted methodology path. If context is missing, read that file before
+acting. A child still needs the applicable project rules and authorized brief.
+The workflow, disciplines and [stack resources](../stacks/README.md) remain on
+disk. Hook support, trust and sandbox access vary with the client and version.
+
+## Optional Swift test discovery
+
+The default export has no skills. To add the `writing-swift-tests` adapter,
+use **one** of these commands **instead of** the corresponding default export
+below. Use a new destination. Nothing is installed by exporting.
+
+```sh
+python3 integrations/package.py codex "$HOME/vvkit-local/codex" --swift-testing-skill
+python3 integrations/package.py claude "$HOME/vvkit-local/claude" --swift-testing-skill
+```
+
+The [adapter](skills/writing-swift-tests/SKILL.md) advertises Swift test work
+and points back into its own installed bundle. It adds no hooks or permissions.
+Discovery depends on client version, settings and the request. After installation
+check the client's skill list and inspect which guidance a normal request
+actually retrieves. Explicit invocation only establishes availability. The
+[portable route](../framework/disciplines/testing.md#select-the-applicable-checks)
+works independently; standalone needs no skill or native client.
 
 ## Build one local distribution
 
@@ -37,7 +102,7 @@ codex plugin list --marketplace vvkit-engineering --json
 ```
 
 In an interactive session inspect `/hooks` and review the exact plugin
-`UserPromptSubmit` handler. An installed and enabled plugin can still have an
+handlers for all three events. An installed and enabled plugin can still have an
 untrusted or disabled hook. Approve only after inspection; do not generate or
 copy trust records. Open a new session. Check again after updates. See
 [hook trust and plugin support](https://developers.openai.com/codex/hooks/).
@@ -125,9 +190,10 @@ open the [entry](../START.md) and ask for `vvkit init`.
    Check that the selected client's sandbox can read the installed files.
 2. In a trusted scratch project with ordinary project rules, request an
    explanation without naming the kit. Follow with a read-only review request.
-   For a prompt hook, check **two distinct deliveries** of `vvkit — standing
-   instructions` and the final delivery section of the methodology in the
-   client's context inspector or local events, if available. Do not publish
+   For native hooks, check the `vvkit — standing instructions` header and
+   final methodology section at startup, then distinct short activation
+   reminders on both requests. Check recovery separately after compaction.
+   Inspect client context or local events if available. Do not publish
    transcripts. A hook preview alone cannot prove live delivery.
 3. Check behavior separately. Did the reader use the relevant procedure,
    respect the project rules and stop at the requested result? Missing evidence
@@ -135,11 +201,11 @@ open the [entry](../START.md) and ask for `vvkit init`.
 
 The hook is synchronous and does not block work on a missing document. If
 inactive, truncated or unavailable, use the manual entry until corrected.
-Only user submissions for which the client fires the event are covered, not
-background tasks, arbitrary delegated sessions or every internal model call.
+Only the named events that the client actually fires are covered, not every
+background task, delegated session or internal model call.
 No integration guarantees that an assistant follows the supplied guidance.
 
-## Update and remove
+## Update and remove a native plugin
 
 Export to a new directory. Record the current scope and enabled state.
 Replacing a marketplace **does not update a cached plugin**. Remove the old

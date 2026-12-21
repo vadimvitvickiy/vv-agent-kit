@@ -36,10 +36,12 @@ requests, **not** replacement CLI commands.
 The original design, planning, testing, pruning, diagnosis, verification,
 self-review, dependency injection, logging, comments, decision capture and
 project-instruction practices remain as [linked guidance](../framework/methodology.md),
-not individual discoverable skills. Plugin authoring and generated-skill
+not a restored skill catalog. The optional [Swift testing adapter](../integrations/README.md#optional-swift-test-discovery)
+routes to that same guidance; it does not restore old skill names or test gates.
+Plugin authoring and generated-skill
 validation are replaced by [contributor checks](../CONTRIBUTING.md).
 
-- [Swift](../stacks/swift/onboarding/README.md): six guide areas, review, rules,
+- [Swift](../stacks/swift/README.md): six guide areas, review, rules,
   test support, build/test/lint/map, tooling setup and DerivedData diagnostics
   remain. Client MCP templates and server-specific playbooks are gone. Xcode
   trust changes are not silently applied globally.

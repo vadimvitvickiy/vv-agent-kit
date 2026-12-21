@@ -1,0 +1,204 @@
+"""Manage a small user-level fallback. No client invocation, trust changes or project edits."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+BUNDLE = (HERE / 'VERSION').is_file()
+CLIENTS = {'freehand': ('FREEHAND_HOME', 'AGENTS.md'), 'codex': ('CODEX_HOME', 'AGENTS.md'),
+           'claude': ('CLAUDE_CONFIG_DIR', 'CLAUDE.md')}
+BEGIN = '<!-- vvkit:begin '
+END = '<!-- vvkit:end -->'
+
+
+def read(path):
+    if path.is_symlink():
+        raise ValueError(f'refusing symlink: {path}')
+    if not path.exists():
+        return None
+    if not path.is_file() or path.stat().st_nlink != 1:
+        raise ValueError(f'not a private regular file: {path}')
+    return path.read_bytes().decode('utf-8')
+
+
+def replace(path, before, after):
+    if before == after:
+        return
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if read(path) != before:
+        raise ValueError(f'changed since inspection: {path}')
+    if before is not None:
+        # Private recovery copy, never a hard link to a mutable original.
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f'.{path.name}.vvkit-',
+                                         suffix='.bak', delete=False) as copy:
+            copy.write(before.encode('utf-8'))
+            copy.flush()
+            os.fsync(copy.fileno())
+        print(f'  Recovery copy: {copy.name}')
+    if after is None:
+        if read(path) != before:
+            raise ValueError(f'changed before removal: {path}')
+        path.unlink()
+        return
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        temp = Path(tmp.name)
+        tmp.write(after.encode('utf-8'))
+    try:
+        if before is None:
+            os.link(temp, path)  # exclusive creation
+        else:
+            temp.chmod(stat.S_IMODE(path.stat().st_mode))
+            if read(path) != before:
+                raise ValueError(f'changed before replacement: {path}')
+            os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def split(text):
+    if BEGIN not in text and END not in text:
+        if 'vvkit' in text.lower():
+            raise ValueError('existing vvkit references; reconcile manually before installation')
+        return None, text
+    if text.count(BEGIN) != 1 or text.count(END) != 1:
+        raise ValueError('ambiguous vvkit markers')
+    before, _, rest = text.partition(BEGIN)
+    header, _, rest = rest.partition(' -->\n')
+    body, end, after = rest.partition(END + '\n')
+    if not end or digest(body) != header:
+        raise ValueError('managed section changed; preserve and reconcile manually')
+    meta = json.loads(body.partition('\n')[0].removeprefix('<!-- ').removesuffix(' -->'))
+    if not isinstance(meta, dict) or not isinstance(meta.get('created'), bool) or not all(isinstance(meta.get(k), str) for k in ('root', 'version')):
+        raise ValueError('invalid vvkit metadata')
+    return (meta, before, after), before + after
+
+
+def recovery(method):
+    return ('---\nname: vvkit\ndescription: Restore vvkit engineering guidance after context loss or on explicit request.\n---\n'
+            f'Read {json.dumps(str(method))} and the target project rules. Resume the requested task only.\n')
+
+
+def manage(client, action, apply):
+    key, name = CLIENTS[client]
+    home = Path(os.environ.get(key) or Path.home() / ('.' + client))
+    if not home.is_absolute() or home.is_symlink() or '..' in home.parts:
+        raise ValueError(f'expected absolute non-symlink client home: {home}')
+    home = home.resolve()
+    entry = home / name
+    skill = home / 'skills/vvkit/SKILL.md'
+    if client == 'codex' and (home / 'AGENTS.override.md').exists():
+        raise ValueError('AGENTS.override.md may shadow the entry; reconcile manually')
+    original = read(entry)
+    old, remaining = split(original or '')
+    if old and old[0].get('client') != client:
+        raise ValueError(f'entry owned by another or unknown client: {entry}')
+    print(f'{client}: {entry}; live activation unverified')
+    if client == 'freehand':
+        if skill.parent.is_symlink() or skill.parent.parent.is_symlink():
+            raise ValueError('refusing symlinked skill directory')
+        prior = read(skill)
+        expected = recovery(Path(old[0]['root']) / 'framework/methodology.md') if old else None
+        if prior != expected:
+            raise ValueError('recovery skill missing, changed or already owned; reconcile manually')
+        print(f'  Recovery: /vvkit ({skill}); automatic compaction recovery unsupported')
+    if action == 'status':
+        if not old:
+            print('  Managed fallback absent; native hooks and trust not inspected')
+            return
+        meta = old[0]
+        root = Path(meta['root'])
+        if not root.is_absolute() or not (root / 'framework/methodology.md').is_file() or (read(root / 'VERSION') or '').strip() != meta['version']:
+            raise ValueError('configured methodology missing or version mismatch')
+        print(f"  Managed fallback v{meta['version']} at {root}; native hooks and trust not inspected")
+        return
+    if action == 'uninstall':
+        if not old:
+            print('  Nothing managed')
+            return
+        new = remaining if remaining or not old[0].get('created') else None
+        new_skill = None
+        print('  Remove managed instructions only; retain versioned files')
+    else:
+        if action == 'update' and not old:
+            raise ValueError('not installed; use install')
+        if BUNDLE:
+            root = HERE
+            version = (root / 'VERSION').read_text().strip()
+        else:
+            # Use only code adjacent to this trusted checkout, never the caller's cwd.
+            sys.path.append(str(HERE))
+            from package import VERSION, export
+            version = VERSION
+            root = home / 'vvkit' / version
+            if root.parent.is_symlink() or root.is_symlink():
+                raise ValueError('refusing symlinked bundle location')
+        source = root if BUNDLE else HERE.parent
+        method = root / 'framework/methodology.md'
+        activation = (source / 'framework/activation.md').read_text().strip()
+        if not activation or not (source / 'framework/methodology.md').is_file():
+            raise ValueError('missing source guidance')
+        meta = dict(client=client, root=str(root), version=version, created=old[0]['created'] if old else original is None)
+        body = (f'<!-- {json.dumps(meta)} -->\n{activation}\n'
+                f'vvkit v{version} methodology: {json.dumps(str(method))}\n')
+        block = f'{BEGIN}{digest(body)} -->\n{body}{END}\n'
+        new = old[1] + block + old[2] if old else block + remaining
+        new_skill = recovery(method)
+        if old and action == 'install' and new != original:
+            raise ValueError('already managed; use update')
+        print(f'  {action} v{version} from {root}\n{activation}')
+        if not BUNDLE and root.exists():
+            # Never silently reuse an edited installation, even after uninstall.
+            with tempfile.TemporaryDirectory() as temp:
+                expected = Path(temp) / 'bundle'
+                export('standalone', expected)
+                for src in expected.rglob('*'):
+                    dest = root / src.relative_to(expected)
+                    if dest.is_symlink() or (src.is_file() and src.read_bytes() != dest.read_bytes()):
+                        raise ValueError(f'conflicting installed file: {dest}')
+        elif not BUNDLE and apply:
+            export('standalone', root)
+    if not apply:
+        print('  Preview only; pass --apply to write')
+        return
+    if client == 'freehand':
+        replace(skill, prior, new_skill)
+    try:
+        replace(entry, original, new)
+    except Exception:
+        if client == 'freehand':
+            replace(skill, new_skill, prior)
+        raise
+    print('  Configuration saved. Start a fresh session.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=['install', 'status', 'update', 'uninstall'])
+    parser.add_argument('client', nargs='?', choices=CLIENTS)
+    parser.add_argument('--apply', action='store_true')
+    args = parser.parse_args()
+    if args.apply and (args.action == 'status' or not args.client):
+        parser.error('specify one client and a modifying action with --apply')
+    clients = [args.client] if args.client else list(CLIENTS)
+    failed = False
+    for client in clients:
+        try:
+            manage(client, args.action, args.apply)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            print(f'{client}: {exc}', file=sys.stderr)
+            failed = True
+    return int(failed)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

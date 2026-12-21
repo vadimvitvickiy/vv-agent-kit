@@ -1,39 +1,10 @@
 # Concurrency testing
 
-Read before writing a test for anything that crosses a thread, queue, or isolation boundary. When a
-concurrency test is *required* is decided in [testing](../../../../../framework/disciplines/testing.md). This file is **how** to write one.
-
-The hazards themselves — non-atomic `lazy`, unsynchronised statics, non-composing per-field locks —
-are catalogued in [swift-concurrency](../../swift-concurrency/README.md). This file is how to *test* for them.
-
-Most concurrency hazard is not `async`/`await`. Dispatch queues used as guards, locks, reactive
-schedulers, timers, KVO and delegate callbacks are all first-class concurrency — not the legacy case.
-The trigger is **cross-domain reachability**, not the presence of async machinery.
-
-## Contents
-
-- [Pick the weakest tool that proves the bug](#pick-the-weakest-tool-that-proves-the-bug)
-- [Seams a project needs](#seams-a-project-needs)
-- [The five shapes](#the-five-shapes)
-- [Racing a first access — the trap that makes a stress test toothless](#racing-a-first-access--the-trap-that-makes-a-stress-test-toothless)
-- [Non-async/await specifics](#non-asyncawait-specifics)
-- [Iteration counts](#iteration-counts)
-- [Under Thread Sanitizer](#under-thread-sanitizer)
-- [Never](#never)
-
-## Pick the weakest tool that proves the bug
-
-Only move down when the tool above genuinely cannot express the failure.
-
-1. **A deterministic seam.** Inject a scheduler or clock and drive it manually. No threads, no
-   flakes, runs in microseconds. If the type does not accept one, **propose the seam** — a missing
-   seam is a design finding, not a licence to reach for a stress loop.
-2. **A forced interleaving.** When you can *name* the schedule that breaks the code. Deterministic,
-   and it documents the window.
-3. **Stress.** Only when the failure is a lost update or torn read whose schedule you cannot name.
-
-**A passing stress loop proves the race did not reproduce in this run on this machine.** It is
-evidence, never proof. Never present a green stress test as proof of thread-safety.
+Use [concurrency testing](../../../../../framework/disciplines/concurrency-testing.md)
+for required coverage and schedule selection. For Swift, trace locks, queues,
+actors, timers, KVO and delegate callbacks. Check [isolation hazards](../../swift-concurrency/README.md)
+such as non-atomic `lazy` initialization. For task completion control see
+[async testing](../../swift-testing-async/README.md).
 
 ## Seams a project needs
 
@@ -62,46 +33,25 @@ sweep can turn the counts up without the pull-request loop paying for them.
 
 ### 1. Forced interleaving — try this first
 
-Name the schedule, drive it with latches, and write the schedule as a comment. Loop count 2–3;
-there is nothing random to repeat.
-
-```swift
-// Reader                        | Writer
-// let item = registry.next()
-// arrive("selected")            |
-//                               | wait(for: "selected")
-//                               | registry.record(other)
-//                               | arrive("recorded")
-// wait(for: "recorded")         |
-// registry.record(item)         |   ← both recorded the same id
-let schedule = Interleaving()
-await schedule.run([
-    {
-        let item = registry.next()
-        schedule.arrive("selected")
-        schedule.wait(for: "recorded")
-        registry.record(item.id)
-    },
-    {
-        schedule.wait(for: "selected")
-        registry.record(other.id)
-        schedule.arrive("recorded")
-    }
-])
-#expect(registry.count(for: item.id) == 2)
-```
-
-A dropped baton should fail the test by name rather than hanging the bundle.
+Schedule a real public handoff with the project's latches. For example,
+to exercise invalidation during a suspended load, provide the real reader
+with a controlled synchronous source. Signal `started` **inside** that source
+before waiting for `invalidated`; in the other worker wait for `started`,
+invalidate through the public API, then signal `invalidated`. Join both,
+check for a dropped baton, then check whether the stale value became visible
+against the approved invalidation policy. For a suspending source use an
+async spy instead of blocking the cooperative executor. Do not prescribe an
+order the contract intentionally leaves open.
 
 ### 2. Lost update
 
 N concurrent read-modify-writes; assert the final count is exactly N.
 
-**Assert invariants inside the worker**, not only after the join. A post-hoc count says a write was
-lost; an in-worker expectation says which one.
-
-Pair every lost-update test with a **negative control** — a test proving the naive path really does
-lose updates. That is what proves the test has teeth.
+Capture transient violations with input identities into a separate `LockedBox`
+inside workers. Assert on the test task after joining; raw worker threads may
+lack Swift Testing's task-local context. Do not serialize the operation under
+test with the recorder. Use a controlled missed write as a negative control
+in an authorized disposable copy, not a required flaky race.
 
 ### 3. No-block / deadlock
 
@@ -128,8 +78,8 @@ Hammering **one** owner 1000 times tests the window once and the cached path 999
 that way passed against a plainly non-atomic implementation.
 
 Race the first access across **many owners**, and stride so that threads hitting one owner come from
-different chunks. A `concurrentPerform`-style API gives each thread a *contiguous* range, so
-adjacent indices run on the same thread and would serialise exactly what you are trying to race:
+different chunks. A `concurrentPerform`-style API may batch adjacent indices on one thread.
+Striding increases the opportunity for overlap; it cannot guarantee it:
 
 ```swift
 let owners = (0 ..< 200).map { _ in Owner() }
@@ -182,8 +132,8 @@ Every new concurrency test should go green under TSan at least once.
 
 - **Prove thread-safety with a single-threaded test.** One call from the test's own task says
   nothing about isolation.
-- **Quiet a flaky concurrency test by lowering iterations or adding a sleep.** Intermittent failure
-  is the test working — it found a race. Fix the race.
+- **Quiet a flaky concurrency test by lowering iterations or adding a sleep.** Check both the
+  production path and harness for the first divergence.
 - **Record an issue from inside a stress or interleaving block.** Swift Testing attributes issues
   through a task-local those threads do not carry, so it goes nowhere. Record into a locked box and
   assert after the join.

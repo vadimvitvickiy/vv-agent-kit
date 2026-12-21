@@ -41,12 +41,26 @@ in the same change. A separate cleanup command is not required for that.
 
 ## Automatic use
 
-Use [standing instructions](integrations/README.md) to supply vvkit on each
-supported prompt. `vvkit init` and `vvkit reconcile` also propose an
+Preview `./vvkit install freehand` (or `codex`, `claude`) before adding
+`--apply`. See [portable installation](integrations/README.md#portable-installation)
+for updates, recovery and removal. For Codex and Claude, use
+[native lifecycle hooks](integrations/README.md#native-lifecycle-delivery)
+instead when automatic context restoration is needed. `vvkit init` and `vvkit reconcile` also propose an
 [every-request rule](framework/disciplines/project-guidance.md#make-vvkit-standing-guidance)
 in the shared project entry. A client reading `AGENTS.md` can follow that rule
 without a plugin if it can read the team's trusted kit. Verify both delivery
 and actual use; neither skill discovery nor an installed plugin proves either.
+
+## Testing a change
+
+[Choose the scope](framework/disciplines/testing.md#select-the-applicable-checks)
+that exposes the defect. For a live update, compose the writer and the already
+observing reader; separate tests of each might miss a broken handoff. Check
+[competing work](framework/disciplines/concurrency-testing.md) at any scope.
+
+[Swift guidance](stacks/swift/README.md) applies during ordinary development,
+not just setup. Native clients can also use an [optional test skill](integrations/README.md#optional-swift-test-discovery).
+The skill only helps find the same instructions.
 
 ## Working alone or with other engineers
 
@@ -75,7 +89,7 @@ are ordinary Markdown, not registered commands or automatic agent launches.
 | Scope | Authority |
 |---|---|
 | Shared engineering responsibilities | [Methodology](framework/methodology.md) and its linked disciplines |
-| Platform practices and optional scripts | [Optional stack onboarding and guides](stacks/README.md) |
+| Platform practices and optional scripts | [Stack guidance and optional onboarding](stacks/README.md) |
 | Binding architecture, permissions and procedures | The project's own rulebook and linked documents |
 
 For adoption, start with the actual product revision and existing rules. The

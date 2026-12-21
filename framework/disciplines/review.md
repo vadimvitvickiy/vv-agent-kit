@@ -100,6 +100,9 @@ Correctness before convention:
 - **Remote calls** — no timeout, a retry around a non-idempotent operation, a retry loop with no cap.
 - **Boundaries** — first, last, empty, maximum, negative.
 - **Behavior changing without a test** — [testing](testing.md) decides whether one is owed.
+  For changed handoffs ask whether both sides could pass alone while the flow
+  fails. For shared state check the actual competing schedule, not merely an
+  async test declaration.
 
 Convention after, and only where established — [comments](comments.md) for over-commented diffs.
 
