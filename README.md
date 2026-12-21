@@ -1,10 +1,10 @@
 # vvkit
 
 A software engineering methodology for working on existing products. Use it
-from a checkout, alongside the project's own instructions. No installation,
-configuration or generation step is required.
+alongside the project's own instructions. Follow the Markdown directly or
+configure your agent to use it automatically.
 
-**[Start here](START.md)** · [Adopt a project](framework/workflows/adopt.md) · [Change a product](framework/workflows/change.md)
+**[Quick start](#quick-start)** · [Agent entry](START.md) · [Adopt a project](framework/workflows/adopt.md) · [Change a product](framework/workflows/change.md)
 
 - **Understand the product.** Trace a real operation to its visible result.
   Distinguish current behavior, approved requirements and open decisions.
@@ -18,38 +18,70 @@ configuration or generation step is required.
 [capability comparison and migration checklist](docs/migration.md) before
 removing old plugins, especially if you rely on database or test hooks.
 
-## Initialize a project
+## Quick start
 
-In the project, send **`vvkit init`** in a session with [standing instructions](integrations/README.md).
-Or use the [terminal launcher](integrations/README.md#terminal-launcher) from the project directory:
+**Choose one way to use vvkit.** Personal installation makes the kit available
+across projects. Project onboarding is a separate, optional conversation about
+the product's rules. Neither requires installing new tools in your product.
+
+| How you work | Start here |
+|---|---|
+| Freehand | [Install the user-level instructions](#freehand) and start a fresh session. |
+| Codex or Claude Code | Use [native lifecycle hooks](integrations/README.md#native-lifecycle-delivery) for automatic context restoration, **or** the file-based installer below with `codex` or `claude` instead of `freehand`. |
+| One task, no installation | Give the agent the trusted path to [START.md](START.md) and ask it to follow that entry for your request. |
+| A team sharing project rules | With approval, adapt the [project fallback](integrations/README.md#project-fallback) to a kit location everyone can read. |
+
+### Freehand
+
+These commands use the **1.6.0 candidate**, not the earlier release on `main`.
+With Git and Python 3.9+ on macOS or Linux, start in a tools directory outside
+your product. If you already have this checkout, skip the first two commands.
 
 ```sh
-vvkit init
+git clone --branch feat/behavioral-contracts https://github.com/vadimvitvickiy/vv-agent-kit.git vvkit
+cd vvkit
+./vvkit install freehand           # preview the destination and instructions
+./vvkit install freehand --apply   # write only after reviewing the preview
+./vvkit status freehand
 ```
 
-The [first assessment](framework/workflows/adopt.md#vvkit-init) proposes how to
-document the project's engineering decisions. Confirm or defer the proposed
-rules and choose what to write. Stack tools are optional. No automatic
-scaffold, package install or replacement of existing guidance.
+This adds a managed section to Freehand's user `AGENTS.md`, a versioned kit
+snapshot and a `/vvkit` recovery skill. Existing instructions are preserved.
+It does **not** change your product, install Freehand or put `vvkit` on `PATH`.
+
+**Start a fresh Freehand session in your product.** Ask an ordinary question,
+such as “How does the app load the first screen? Read only.” You should not
+need to mention vvkit. To check a fresh session, look for reads of the installed
+`framework/methodology.md` and the relevant procedure (for this example,
+`framework/disciplines/exploration.md`) before the explanation.
+
+`./vvkit status freehand` checks configuration, not a running model. “Live
+activation unverified” means the command has not observed a session. If a long
+session loses the guidance after compaction, use `/vvkit` or start fresh.
+Freehand does not automatically reinsert the instructions on every prompt.
+
+To update or remove the managed instructions, preview `./vvkit update freehand`
+or `./vvkit uninstall freehand` from the kit checkout, then repeat with
+`--apply`. See [installation and recovery](integrations/README.md#portable-installation)
+for custom homes, backups, conflicts and retained snapshots.
+
+## Initialize a project
+
+In a session with vvkit active, **send `vvkit init` in chat**. The
+[first assessment](framework/workflows/adopt.md#vvkit-init) is read-only.
+Review the proposed architecture, rules and documentation, decide what to
+adopt, and authorize only the changes you want. Setup does not replace
+existing guidance or install stack tools automatically.
 
 ## Keep an existing project current
 
-Use **`vvkit reconcile`** in chat or the terminal to [audit existing guidance](framework/workflows/adopt.md#vvkit-reconcile)
-without repeating setup. Review the evidence and choose which repairs to apply.
-Ordinary development already includes [maintaining affected rules and documents](framework/disciplines/project-guidance.md#maintain-the-contract-with-the-change)
-in the same change. A separate cleanup command is not required for that.
+Send **`vvkit reconcile`** in chat to [audit existing guidance](framework/workflows/adopt.md#vvkit-reconcile)
+without repeating setup. Review the evidence before approving repairs.
+Ordinary development already includes [maintaining affected rules and documents](framework/disciplines/project-guidance.md#maintain-the-contract-with-the-change).
 
-## Automatic use
-
-Preview `./vvkit install freehand` (or `codex`, `claude`) before adding
-`--apply`. See [portable installation](integrations/README.md#portable-installation)
-for updates, recovery and removal. For Codex and Claude, use
-[native lifecycle hooks](integrations/README.md#native-lifecycle-delivery)
-instead when automatic context restoration is needed. `vvkit init` and `vvkit reconcile` also propose an
-[every-request rule](framework/disciplines/project-guidance.md#make-vvkit-standing-guidance)
-in the shared project entry. A client reading `AGENTS.md` can follow that rule
-without a plugin if it can read the team's trusted kit. Verify both delivery
-and actual use; neither skill discovery nor an installed plugin proves either.
+Both requests also work through the [terminal launcher](integrations/README.md#terminal-launcher)
+from the product directory when the launcher is on `PATH` and a compatible
+client is configured. They are not required before every task.
 
 ## Testing a change
 
@@ -59,7 +91,7 @@ observing reader; separate tests of each might miss a broken handoff. Check
 [competing work](framework/disciplines/concurrency-testing.md) at any scope.
 
 [Swift guidance](stacks/swift/README.md) applies during ordinary development,
-not just setup. Native clients can also use an [optional test skill](integrations/README.md#optional-swift-test-discovery).
+not just setup. Codex and Claude plugins can also include an [optional test skill](integrations/README.md#optional-swift-test-discovery).
 The skill only helps find the same instructions.
 
 ## Working alone or with other engineers
