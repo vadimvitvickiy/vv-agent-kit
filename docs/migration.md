@@ -1,7 +1,7 @@
 # From vv-agent-kit to vvkit
 
 This compares the original `main` at `1facbff` (core plugin `0.24.1`)
-with the methodology-first release `1.3.1` and notes additions in `1.6.0`, including [portable installation](../integrations/README.md#portable-installation)
+with the methodology-first release `1.3.1` and notes additions in `1.6.1`, including [portable installation](../integrations/README.md#portable-installation)
 and optional Swift test discovery. **Not a drop-in upgrade.** The original [inventory](https://github.com/vadimvitvickiy/vv-agent-kit/blob/1facbff6c5874ddf9ab8c86e33525bf0a7a99fa3/README.md)
 combined engineering guidance, native commands and event-driven automation.
 Keeping the guidance does not keep the automation. The original Codex catalog

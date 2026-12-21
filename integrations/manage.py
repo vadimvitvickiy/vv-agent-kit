@@ -88,6 +88,18 @@ def recovery(method):
             f'Read {json.dumps(str(method))} and the target project rules. Resume the requested task only.\n')
 
 
+def publish_snapshot(root, export):
+    # Stage on the same filesystem. An interrupted export must not occupy
+    # the version path or change the instructions pointing at an older kit.
+    root.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=root.parent, prefix='.install-') as temp:
+        staging = Path(temp) / 'bundle'
+        export('standalone', staging)
+        if root.exists() or root.is_symlink():
+            raise ValueError(f'bundle appeared during export: {root}')
+        staging.rename(root)
+
+
 def manage(client, action, apply):
     key, name = CLIENTS[client]
     home = Path(os.environ.get(key) or Path.home() / ('.' + client))
@@ -166,7 +178,7 @@ def manage(client, action, apply):
                     if dest.is_symlink() or (src.is_file() and src.read_bytes() != dest.read_bytes()):
                         raise ValueError(f'conflicting installed file: {dest}')
         elif not BUNDLE and apply:
-            export('standalone', root)
+            publish_snapshot(root, export)
     if not apply:
         print('  Preview only; pass --apply to write')
         return

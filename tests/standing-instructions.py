@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -49,6 +50,27 @@ class StandingInstructions(unittest.TestCase):
             self.assertNotEqual(run(environment=dict(env, VVKIT_CLIENT='')).returncode, 0)
             self.assertNotEqual(run('--print', '--', client).returncode, 0)
             self.assertEqual(list(project.iterdir()), [])
+
+    def test_interrupted_snapshot(self):
+        publish = runpy.run_path(str(ROOT / 'integrations/manage.py'))['publish_snapshot']
+        with tempfile.TemporaryDirectory() as temp:
+            parent = Path(temp) / 'vvkit'
+            old = parent / 'old'
+            old.mkdir(parents=True)
+            (old / 'VERSION').write_text('old')
+            root = parent / 'new'
+
+            def interrupted(client, destination):
+                destination.mkdir()
+                (destination / 'partial').touch()
+                raise OSError('interrupted')
+
+            with self.assertRaisesRegex(OSError, 'interrupted'):
+                publish(root, interrupted)
+            self.assertEqual(list(parent.iterdir()), [old])
+            publish(root, lambda client, destination: shutil.copytree(old, destination))
+            self.assertEqual((root / 'VERSION').read_text(), 'old')
+            self.assertEqual((old / 'VERSION').read_text(), 'old')
 
     def test_portable_install(self):
         with tempfile.TemporaryDirectory() as tmp:

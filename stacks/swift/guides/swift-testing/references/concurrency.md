@@ -85,7 +85,8 @@ Striding increases the opportunity for overlap; it cannot guarantee it:
 let owners = (0 ..< 200).map { _ in Owner() }
 await concurrentStress(iterations: owners.count * 8) { index in
     let owner = owners[index % owners.count]      // `% count`, never `/ n`
-    identities.withLock { $0.insert(ObjectIdentifier(owner.thing)) }
+    let identity = ObjectIdentifier(owner.thing)  // race the access outside the recorder lock
+    identities.withLock { $0.insert(identity) }
 }
 #expect(factoryRuns.value == owners.count)
 #expect(identities.value.count == owners.count)

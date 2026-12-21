@@ -69,7 +69,7 @@ the product's rules. Neither requires installing new tools in your product.
 ### Freehand
 
 These commands use `main`. For a pinned checkout, replace `--branch main`
-with `--branch v1.6.0`.
+with `--branch v1.6.1`.
 With Git and Python 3.9+ on macOS or Linux, start in a tools directory outside
 your product. If you already have this checkout, skip the first two commands.
 
