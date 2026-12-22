@@ -110,7 +110,7 @@ def notebook_digest(note):
 
 def approval(root, note, mode, nonce, content=None):
     # A refusal grants no access and survives a change of checkout identity.
-    stamp = note.parent.name if mode in ('session', 'ask') else identity(root, note)
+    stamp = note.parent.name if mode in ('session', 'ask') else identity(root, note, mode != 'inherit')
     prefix = f'{mode}:{nonce}'
     if mode in ('maintain', 'auto'):
         prefix += ':' + (content if content is not None else notebook_digest(note))
@@ -346,16 +346,17 @@ def update(root, note, options, data):
             configure(marker, before, approval(root, note, policy, secrets.token_hex(16)))
             return
         exists = private(note)
+        no_grant = before is None or before.startswith(('session:', 'ask:', 'inherit:'))
         if options.policy:
             if options.policy == 'read' and not exists:
                 raise ValueError('create and review the private notebook first')
             configure(marker, before, approval(root, note, options.policy, secrets.token_hex(16)))
         elif mode == 'enable':
-            if not exists or (before not in (None, identity(root, note)) and not before.startswith(('session:', 'ask:'))):
+            if not exists or (not no_grant and before != identity(root, note)):
                 raise ValueError('review the private notebook and existing policy before enabling discovery')
             configure(marker, before, identity(root, note))
         elif not exists:
-            if before is not None:
+            if not no_grant:
                 raise ValueError('inspect knowledge policy before creating a notebook')
             with os.fdopen(os.open(note, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as stream:
                 stream.write('# Personal observations\n\nRecheck against current team authority.\n')

@@ -265,6 +265,24 @@ class StandingInstructions(unittest.TestCase):
             self.assertEqual(status(), {'mode': 'session'})
             self.assertEqual(list(project.iterdir()), [project / '.git'])
 
+    def test_inherit_manual_notebook(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            project = base / 'repo'
+            subprocess.check_call(['git', 'init', '-q', project])
+            env = dict(os.environ, VVKIT_HOME=str(base / 'private'))
+            def run(*args):
+                return subprocess.check_output([ROOT / 'vvkit', 'notes', *args], cwd=project,
+                                               env=env, text=True).strip()
+            run('--default', 'maintain', '--apply')
+            run('--policy', 'inherit', '--apply')
+            note = Path(run('--apply'))
+            self.assertTrue(note.is_file())
+            self.assertEqual(json.loads(run('--status')), {'mode': 'ask'})
+            run('--policy', 'inherit', '--apply')
+            run('--enable-auto', '--apply')
+            self.assertEqual(json.loads(run('--status')), {'mode': 'reference', 'path': str(note)})
+
     def test_automatic_default_preserves_prior_choices(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp).resolve()
