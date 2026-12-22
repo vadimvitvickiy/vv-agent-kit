@@ -1,5 +1,6 @@
 """Inspect local integrations, manage portable fallback or stage a native upgrade."""
 import argparse
+import ctypes
 import hashlib
 import json
 import os
@@ -29,20 +30,47 @@ def read(path):
     return path.read_bytes().decode('utf-8')
 
 
+def personal_path(path):
+    if path.resolve() != path or any((p / '.git').exists() for p in (path, *path.parents)):
+        raise ValueError(f'expected personal destination outside Git checkouts: {path}')
+
+
+def publish_file(temp, path):
+    # Atomic no-replace rename: an interrupted hard-link/unlink pair could
+    # leave both names, permanently failing the single-link ownership check.
+    libc = ctypes.CDLL(None, use_errno=True)
+    src, dst = os.fsencode(temp), os.fsencode(path)
+    if sys.platform == 'darwin' and hasattr(libc, 'renamex_np'):
+        result = libc.renamex_np(src, dst, 4)  # RENAME_EXCL
+    elif sys.platform.startswith('linux') and hasattr(libc, 'renameat2'):
+        result = libc.renameat2(-100, src, -100, dst, 1)  # AT_FDCWD, RENAME_NOREPLACE
+    else:
+        raise OSError('atomic exclusive rename unavailable; no file published')
+    if result:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), str(path))
+
+
+def backup(path, before):
+    if before is None:
+        return
+    personal_path(path)
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f'.{path.name}.vvkit-',
+                                     suffix='.bak', delete=False) as copy:
+        copy.write(before.encode('utf-8'))
+        copy.flush()
+        os.fsync(copy.fileno())
+    print(f'  Recovery copy: {copy.name}', flush=True)
+
+
 def replace(path, before, after):
     if before == after:
         return
+    personal_path(path)
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     if read(path) != before:
         raise ValueError(f'changed since inspection: {path}')
-    if before is not None:
-        # Private recovery copy, never a hard link to a mutable original.
-        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f'.{path.name}.vvkit-',
-                                         suffix='.bak', delete=False) as copy:
-            copy.write(before.encode('utf-8'))
-            copy.flush()
-            os.fsync(copy.fileno())
-        print(f'  Recovery copy: {copy.name}')
+    backup(path, before)
     if after is None:
         if read(path) != before:
             raise ValueError(f'changed before removal: {path}')
@@ -53,7 +81,7 @@ def replace(path, before, after):
         tmp.write(after.encode('utf-8'))
     try:
         if before is None:
-            os.link(temp, path)  # exclusive creation
+            publish_file(temp, path)
         else:
             temp.chmod(stat.S_IMODE(path.stat().st_mode))
             if read(path) != before:
@@ -95,6 +123,7 @@ def recovery(method, legacy=False):
 def publish_snapshot(root, export):
     # Stage on the same filesystem. An interrupted export must not occupy
     # the version path or change the instructions pointing at an older kit.
+    personal_path(root)
     root.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root.parent, prefix='.install-') as temp:
         staging = Path(temp) / 'bundle'
@@ -161,19 +190,25 @@ def inventory(client, home, text):
         rows = plugins.get(PLUGIN, [])
         if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
             raise ValueError('unexpected Claude plugin scopes')
+        if any(r.get('scope') != 'user' for r in rows):
+            raise ValueError('only personal Claude installations are supported')
         if any(not isinstance(r.get('installPath'), str) for r in rows):
             raise ValueError('unknown Claude install path')
         roots = [Path(r['installPath']) for r in rows]
     if PLUGIN not in hints or len(roots) != 1:
         raise ValueError('missing or ambiguous native registration/cache; inspect client plugin list')
     root, = roots
-    if not root.is_absolute() or not (root / 'framework/methodology.md').is_file():
+    if not root.is_absolute() or root.parent != cache or root.resolve() != root:
+        raise ValueError('expected a personal plugin cache')
+    if not (root / 'framework/methodology.md').is_file():
         raise ValueError('native methodology unavailable; inspect client plugin list')
     version = (read(root / 'VERSION') or '').strip()
     if version != root.name:
         raise ValueError('native version mismatch')
     if client == 'codex':
         source = re.search(r'(?m)^\[marketplaces\."?vvkit-engineering"?\]\s*source_type = "local"\s*source = "([^"\n]+)"$', config)
+        if source and not Path(source[1]).is_absolute():
+            raise ValueError('expected absolute marketplace source')
         if source and (read(Path(source[1]) / NAME / 'VERSION') or '').strip() != version:
             raise ValueError('marketplace and cache differ; inspect interrupted update before retry')
     print(f'  Native cache v{version} at {root}; {compare(version)}')
@@ -255,6 +290,10 @@ def native_update(client, home, cache, entry, original, apply, switch, pending=N
     from package import export
     base = home / 'vvkit-native'
     old, new = base / current, base / target
+    personal_path(new)
+    if switch:
+        personal_path(cache)
+        personal_path(cache.parent / target)
     if base.is_symlink() or new.is_symlink():
         raise ValueError('refusing symlinked native destination')
     retry = pending is not None
@@ -304,14 +343,16 @@ def native_update(client, home, cache, entry, original, apply, switch, pending=N
         print('  Preview: verify local Codex plugin' + (' and switch' if current != target else '')
               + '; CLI checks pending, hook trust unverified')
         return
+    config = home / 'config.toml'
+    backup(config, before)
+    backup(entry, original)
     if not retry:
         verify_plugin(home, old)
+    if read(config) != before or read(entry) != original or read(receipt) != pending:
+        raise ValueError('settings changed during CLI checks; compare recovery copies')
     if current == target:
         print('  Already at this version; plugin verified, hook trust unverified')
         return
-    config = home / 'config.toml'
-    if read(config) != before or read(entry) != original or read(receipt) != pending:
-        raise ValueError('switch inputs changed before apply')
     if not retry:
         replace(receipt, None, marker)
     print('  If interrupted repeat update codex --switch-native --apply from this kit.', flush=True)
@@ -335,10 +376,12 @@ def manage(client, action, apply, switch=False):
     if not home.is_absolute() or home.is_symlink() or '..' in home.parts:
         raise ValueError(f'expected absolute non-symlink client home: {home}')
     home = home.resolve()
-    if action in ('install', 'update') and any((p / '.git').exists() for p in (home, *home.parents)):
-        raise ValueError('use a personal client home outside Git checkouts')
+    if action != 'status':
+        personal_path(home)
     entry = home / name
     skill = home / 'skills/vvkit/SKILL.md'
+    if client == 'freehand' and action != 'status':
+        personal_path(skill)
     if action != 'uninstall' and client == 'codex' and (home / 'AGENTS.override.md').exists():
         raise ValueError('AGENTS.override.md may shadow the entry; reconcile manually')
     original = read(entry)
@@ -398,7 +441,10 @@ def manage(client, action, apply, switch=False):
             return
         meta = old[0]
         root = Path(meta['root'])
-        if not root.is_absolute() or not (root / 'framework/methodology.md').is_file() or (read(root / 'VERSION') or '').strip() != meta['version']:
+        if (not root.is_absolute() or not (root / 'vvkit').is_file() or not os.access(root / 'vvkit', os.X_OK)
+                or not (read(root / 'framework/methodology.md') or '').strip()
+                or not (read(root / 'framework/activation.md') or '').strip()
+                or (read(root / 'VERSION') or '').strip() != meta['version']):
             raise ValueError('configured methodology missing or version mismatch')
         print(f"  Managed fallback v{meta['version']} at {root}; {compare(meta['version'])}")
         return
@@ -433,7 +479,8 @@ def manage(client, action, apply, switch=False):
         source = root if BUNDLE else HERE.parent
         method = root / 'framework/methodology.md'
         activation = (source / 'framework/activation.md').read_text().strip()
-        if not activation or not (source / 'framework/methodology.md').is_file():
+        if (not activation or not (read(source / 'framework/methodology.md') or '').strip()
+                or not os.access(source / 'vvkit', os.X_OK)):
             raise ValueError('missing source guidance')
         meta = dict(client=client, root=str(root), version=version, created=old[0]['created'] if old else original is None)
         if client == 'freehand':
@@ -454,10 +501,7 @@ def manage(client, action, apply, switch=False):
             with tempfile.TemporaryDirectory() as temp:
                 expected = Path(temp) / 'bundle'
                 export('standalone', expected)
-                for src in expected.rglob('*'):
-                    dest = root / src.relative_to(expected)
-                    if dest.is_symlink() or (src.is_file() and src.read_bytes() != dest.read_bytes()):
-                        raise ValueError(f'conflicting installed file: {dest}')
+                compare_tree(expected, root)
         elif not BUNDLE and apply:
             publish_snapshot(root, export)
     if not apply:

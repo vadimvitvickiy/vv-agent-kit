@@ -57,7 +57,10 @@ review again before disabling and re-enabling. `vvkit notes --disable-auto --app
 removes the marker, not the note. Existing prompts and client history are not
 revoked. Explicit `--with-notes` remains available.
 
-- `run`, `init` and `reconcile` include an eligible path in the initial prompt.
+- `run` and printed orientation prompts include an eligible path. Custom
+  `init`/`reconcile` client launches can redirect to a different project, so
+  automatic discovery is suppressed there. Use explicit `--with-notes` only
+  after verifying the destination.
 - Native plugins check on `SessionStart` only, using the hook process's working
   directory, not supplied event data. No path is injected on child or prompt
   events. A host may inherit previous context. Check the actual target first.

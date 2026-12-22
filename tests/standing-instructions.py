@@ -112,6 +112,10 @@ class StandingInstructions(unittest.TestCase):
             self.assertEqual(invoke('notes', '--discover', HOME=str(base / 'other')), '')
             self.assertIn(str(note), invoke('run', '--print'))
             self.assertNotIn('private sentinel', invoke('run', '--print'))
+            redirect = tools / 'redirect'
+            redirect.write_text('#!/bin/sh\ncd "$1" && printf "%s" "$2"\n')
+            redirect.chmod(0o755)
+            self.assertNotIn(str(note), invoke('init', '--', redirect, peer))
             note.write_text('replacement')
             self.assertEqual(invoke('notes', '--discover'), '')
             invoke('notes', '--disable-auto', '--apply')
@@ -228,6 +232,56 @@ class StandingInstructions(unittest.TestCase):
             self.assertEqual(entry.read_text(), 'Existing rules')
             self.assertTrue(cache.exists())
 
+    def test_exclusive_publication(self):
+        manager = runpy.run_path(str(ROOT / 'integrations/manage.py'))
+        publish = manager['publish_file']
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            receipt = home / '.vvkit-skill-pending'
+            def stop_after_publish(source, dest):
+                publish(source, dest)
+                raise KeyboardInterrupt
+            with patch.dict(manager['replace'].__globals__, publish_file=stop_after_publish):
+                with self.assertRaises(KeyboardInterrupt):
+                    manager['replace'](receipt, None, 'pending')
+            self.assertEqual(manager['read'](receipt), 'pending')
+            other = home / 'other'
+            other.write_text('other')
+            with self.assertRaises(FileExistsError):
+                publish(other, receipt)
+            self.assertEqual(receipt.read_text(), 'pending')
+
+    def test_portable_boundaries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            env = dict(os.environ, FREEHAND_HOME=str(home))
+            def apply(action, ok=False):
+                cmd = [ROOT / 'vvkit', action, 'freehand']
+                if action != 'status':
+                    cmd.append('--apply')
+                result = subprocess.run(cmd, capture_output=True, env=env)
+                self.assertEqual(result.returncode == 0, ok, result.stderr)
+            nested = home / 'skills/.git'
+            nested.mkdir(parents=True)
+            apply('install')
+            self.assertFalse((home / 'vvkit').exists())
+            nested.rmdir()
+            apply('install', True)
+            entry = home / 'AGENTS.md'
+            original = entry.read_bytes()
+            (home / '.git').mkdir()
+            apply('uninstall')
+            self.assertEqual(entry.read_bytes(), original)
+            (home / '.git').rmdir()
+            launcher, = (home / 'vvkit').glob('*/vvkit')
+            launcher.chmod(0o600)
+            apply('status')
+            apply('update')
+            launcher.chmod(0o755)
+            (launcher.parent / 'framework/methodology.md').write_text('   ')
+            apply('status')
+            apply('update')
+
     def test_interrupted_snapshot(self):
         publish = runpy.run_path(str(ROOT / 'integrations/manage.py'))['publish_snapshot']
         with tempfile.TemporaryDirectory() as temp:
@@ -337,6 +391,10 @@ class StandingInstructions(unittest.TestCase):
                 self.assertEqual(result.returncode == 0, ok, result.stderr)
                 self.assertIn(expected, result.stdout + result.stderr)
 
+            initial = config.read_text()
+            config.write_text(initial.replace(']\n[plugins', ']\nsource_type = "local"\nsource = "."\n[plugins'))
+            check('absolute marketplace', ok=False)
+            config.write_text(initial)
             check('Configured enabled = false')
             check('update available from this kit')
             check('do not overlay', action='install', ok=False)
@@ -349,6 +407,11 @@ class StandingInstructions(unittest.TestCase):
             check('legacy', ok=False)
             (home / 'plugins/installed_plugins.json').write_text(json.dumps({
                 'plugins': {key: [{'installPath': str(cache), 'scope': 'user'}]}}))
+            registry = home / 'plugins/installed_plugins.json'
+            valid = registry.read_text()
+            registry.write_text(valid.replace('"user"', '"project"'))
+            check('only personal', 'claude', ok=False)
+            registry.write_text(valid)
             check('Native cache v1.6.1', 'claude')
             method.unlink()
             check('unavailable', 'claude', ok=False)
@@ -363,10 +426,13 @@ class StandingInstructions(unittest.TestCase):
             current = runpy.run_path(str(ROOT / 'integrations/package.py'))['VERSION']
             old = home / 'vvkit-native/1.6.1'
             new = old.parent / current
-            subprocess.check_call([sys.executable, ROOT / 'integrations/package.py', 'codex', old,
+            baseline = base / 'baseline'
+            subprocess.check_call(['git', 'clone', '-q', '--shared', '--no-checkout', ROOT, baseline])
+            subprocess.check_call(['git', 'checkout', '-q', '--detach',
+                                   '36d6e992a71d3ae254230d30d9d79c72ed4d0637'], cwd=baseline)
+            subprocess.check_call([sys.executable, baseline / 'integrations/package.py', 'codex', old,
                                    '--swift-testing-skill'], stdout=subprocess.DEVNULL)
-            for path in (old / name / 'VERSION', old / name / '.codex-plugin/plugin.json'):
-                path.write_text(path.read_text().replace(current, '1.6.1'))
+            self.assertEqual((old / name / 'VERSION').read_text().strip(), '1.6.1')
             config = home / 'config.toml'
             config.write_text('# personal settings\n[features]\nmemories = false\n')
             for args in [('marketplace', 'add', str(old)), ('add', name + '@' + name)]:
@@ -464,6 +530,14 @@ exec "$REAL_CODEX" "$@"
             self.assertFalse(receipt.exists())
             self.assertIn('Already at this version', update('--switch-native', '--apply'))
             installed = config.read_text()
+            wrapper.write_text('''#!/bin/sh
+"$REAL_CODEX" "$@" || exit 1
+printf '# unexpected change\\n' >> "$CODEX_HOME/config.toml"
+''')
+            wrapper.chmod(0o755)
+            self.assertIn('settings changed', update('--switch-native', '--apply', ok=False))
+            self.assertTrue(any(f.read_text() == installed for f in home.glob('.config.toml.vvkit-*.bak')))
+            wrapper.unlink()
             config.write_text(installed.replace('enabled = true', 'enabled = false'))
             update('--switch-native', '--apply', ok=False)
             config.write_text(installed)

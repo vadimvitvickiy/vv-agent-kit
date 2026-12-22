@@ -61,7 +61,8 @@ def main():
                 return
             if not note.is_file():
                 parser.error('no private notebook; omit --with-notes or review vvkit notes first')
-        else:
+        elif options.action == 'run' or options.preview:
+            # Arbitrary launchers can change directories before receiving the prompt.
             note = notes['discover']()
     if options.action == 'recover':
         if command:

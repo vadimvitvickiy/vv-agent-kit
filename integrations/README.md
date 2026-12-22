@@ -18,8 +18,8 @@ Substitute `codex` or `claude` for a file-based fallback **instead of** the
 native plugin. Omitting the client previews all three locations. This checks
 files, not whether the client is installed. Always check the displayed home;
 `FREEHAND_HOME`, `CODEX_HOME` and `CLAUDE_CONFIG_DIR` override the defaults.
-Use a personal client home outside the product. Install and update refuse
-homes inside a Git checkout. Check non-Git project boundaries yourself.
+Use a personal client home outside the product. Modifying operations refuse
+managed destinations inside a Git checkout. Check non-Git project boundaries yourself.
 
 - A checkout exports a standalone snapshot to `CLIENT_HOME/vvkit/VERSION`.
   A standalone export is referenced in place: keep its path stable. Do not
