@@ -41,6 +41,8 @@ proposal **before writing or installing anything**:
   its [observable expectation](../disciplines/knowledge.md#behavioral-contract),
   responsible boundary and check, or name the missing link. Keep shared
   invariants at their project authority; do not backfill feature records.
+  For a running outcome, [trace a runnable observation](../disciplines/verification.md#find-a-runnable-observation)
+  on that same path. Do not launch, seed or reset a product during assessment.
   Identify how to build, test and diagnose a change, safe test data
   and environments, generated files, review and delivery permissions. Check
   local prerequisites and private output paths without reading credential

@@ -123,6 +123,9 @@ example over a conflicting precedent, handle failure, find a meaningful check
 and know when approval is required? Cite the rule and the check, not just the
 filename. If the answer depends on the onboarding discussion, it is missing.
 
+For a running journey, can the reader [find the observation and cleanup path](verification.md#find-a-runnable-observation)
+without guessing the destination or touching real user data?
+
 Report readiness **for the scope checked**. Distinguish documented decisions
 from actual tool execution. An undocumented or deferred boundary blocks a
 readiness claim for that work, not unrelated changes. Name what remains,
