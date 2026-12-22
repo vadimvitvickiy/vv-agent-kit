@@ -114,6 +114,46 @@ class StandingInstructions(unittest.TestCase):
                     self.assertFalse((home / '.vvkit-skill-pending').exists())
                 self.assertEqual(entry.read_text(), 'Personal guidance')
 
+    def test_legacy_recovery(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            kit = home / 'kit'
+            subprocess.check_output([sys.executable, ROOT / 'integrations/package.py', 'standalone', kit])
+            manager = runpy.run_path(str(kit / 'manage.py'))['manage']
+            entry = home / 'AGENTS.md'
+            skill = home / 'skills/vvkit/SKILL.md'
+            with patch.dict(os.environ, FREEHAND_HOME=str(home)), patch('builtins.print'):
+                manager('freehand', 'install', True)
+                fresh = skill.read_text()
+                self.assertIn('Restore guidance only', fresh)
+                body = entry.read_text().split(' -->\n', 1)[1].split('<!-- vvkit:end')[0]
+                body = body.replace(', "recovery": "restore-only"', '')
+                checksum = hashlib.sha256(body.encode()).hexdigest()
+                entry.write_text(f'<!-- vvkit:begin {checksum} -->\n{body}<!-- vvkit:end -->\nPersonal')
+                legacy = fresh.split('Restore guidance only.')[0] + 'Resume the requested task only.\n'
+                skill.write_text(legacy + 'personal')
+                with self.assertRaises(ValueError):
+                    manager('freehand', 'update', True)
+                skill.write_text(legacy)
+                manager('freehand', 'update', True)
+                self.assertEqual(skill.read_text(), fresh)
+                manager('freehand', 'uninstall', True)
+                self.assertEqual(entry.read_text(), 'Personal')
+
+    def test_portable_removal_with_abandoned_cache(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            env = dict(os.environ, CODEX_HOME=temp)
+            entry = home / 'AGENTS.md'
+            entry.write_text('Existing rules')
+            subprocess.check_output([ROOT / 'vvkit', 'install', 'codex', '--apply'], env=env)
+            cache = home / 'plugins/cache/vvkit-engineering/vvkit-engineering'
+            cache.mkdir(parents=True)
+            subprocess.check_output([ROOT / 'vvkit', 'uninstall', 'codex', '--apply'], env=env)
+            self.assertEqual(entry.read_text(), 'Existing rules')
+            self.assertTrue(cache.exists())
+
     def test_interrupted_snapshot(self):
         publish = runpy.run_path(str(ROOT / 'integrations/manage.py'))['publish_snapshot']
         with tempfile.TemporaryDirectory() as temp:

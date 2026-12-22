@@ -84,9 +84,11 @@ def split(text):
     return (meta, before, after), before + after
 
 
-def recovery(method):
+def recovery(method, legacy=False):
+    instruction = ('Resume the requested task only.' if legacy else
+                   'Restore guidance only. Report gaps or confirm readiness and wait for a new request.')
     return ('---\nname: vvkit\ndescription: Restore vvkit engineering guidance after context loss or on explicit request.\n---\n'
-            f'Read {json.dumps(str(method))} and the target project rules. Resume the requested task only.\n')
+            f'Read {json.dumps(str(method))} and the target project rules. {instruction}\n')
 
 
 def publish_snapshot(root, export):
@@ -288,12 +290,16 @@ def manage(client, action, apply, switch=False):
     home = home.resolve()
     entry = home / name
     skill = home / 'skills/vvkit/SKILL.md'
-    if client == 'codex' and (home / 'AGENTS.override.md').exists():
+    if action != 'uninstall' and client == 'codex' and (home / 'AGENTS.override.md').exists():
         raise ValueError('AGENTS.override.md may shadow the entry; reconcile manually')
     original = read(entry)
     print(f'{client}: {entry}; live activation unverified')
     text = original or ''
-    cache = inventory(client, home, text)
+    # Removing a checksummed block needs no access to the plugin registry.
+    portable_removal = action == 'uninstall' and BEGIN in text and client != 'freehand'
+    if portable_removal:
+        print('  Native settings not inspected or removed; check remaining integrations separately')
+    cache = None if portable_removal else inventory(client, home, text)
     if cache:
         if BEGIN in text or END in text:
             raise ValueError('both managed and native references; reconcile manually')
@@ -311,7 +317,10 @@ def manage(client, action, apply, switch=False):
         if skill.parent.is_symlink() or skill.parent.parent.is_symlink():
             raise ValueError('refusing symlinked skill directory')
         prior = read(skill)
-        expected_skill = recovery(Path(old[0]['root']) / 'framework/methodology.md') if old else None
+        expected_skill = None
+        if old:
+            expected_skill = recovery(Path(old[0]['root']) / 'framework/methodology.md',
+                                      legacy='recovery' not in old[0])
         # Record only the intended skill transition. After a process interruption
         # the entry determines the last committed version. Never overwrite an
         # unrelated change, even if a pending transition exists.
@@ -371,6 +380,8 @@ def manage(client, action, apply, switch=False):
         if not activation or not (source / 'framework/methodology.md').is_file():
             raise ValueError('missing source guidance')
         meta = dict(client=client, root=str(root), version=version, created=old[0]['created'] if old else original is None)
+        if client == 'freehand':
+            meta['recovery'] = 'restore-only'
         body = (f'<!-- {json.dumps(meta)} -->\n{activation}\n'
                 f'vvkit v{version} methodology: {json.dumps(str(method))}\n')
         block = f'{BEGIN}{digest(body)} -->\n{body}{END}\n'
