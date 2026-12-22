@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import secrets
 import stat
+import subprocess
 import sys
 import tempfile
 
@@ -123,17 +124,34 @@ def preference(note):
     raise ValueError('invalid knowledge preference')
 
 
+def git_checkout(root):
+    # A .git entry alone doesn't establish a working tree. Ignore inherited
+    # repository selection, configuration and a project-controlled PATH.
+    if not os.path.lexists(root / '.git') or (root / '.git').is_symlink():
+        return False
+    try:
+        result = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=root,
+                                env={'PATH': os.defpath, 'GIT_CONFIG_GLOBAL': os.devnull,
+                                     'GIT_CONFIG_NOSYSTEM': '1', 'GIT_OPTIONAL_LOCKS': '0'},
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, timeout=2)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0 and result.stdout == os.fsencode(root) + b'\n'
+
+
 def inherited(root, note, saved=None):
     # Never adopt existing notes with no receipt. Outside Git there is no
     # reliable checkout boundary, so maintenance needs an explicit choice.
     default = preference(note)
     if not default.startswith('maintain:'):
         return {'mode': default}
-    if not os.path.lexists(root / '.git') or (saved is None and private(note)):
+    existing = saved is not None and saved.startswith('auto:')
+    if not git_checkout(root) or (not existing and private(note)):
         return {'mode': 'ask'}
     generation = saved or identity(root, note)
     result = {'mode': 'maintain', 'source': 'default', 'revision': digest(default + ':' + generation)}
-    if saved is not None:
+    if existing:
         result['path'] = str(note)
     return result
 
@@ -141,7 +159,7 @@ def inherited(root, note, saved=None):
 def receipt(marker):
     saved = metadata(marker)
     pattern = (r'(?:(?:(?:maintain|auto):[0-9a-f]{32}:[0-9a-f]{64}|'
-               r'(?:maintain|read|session|ask):[0-9a-f]{32}):)?[0-9a-f]{64}')
+               r'(?:maintain|read|session|ask|inherit):[0-9a-f]{32}):)?[0-9a-f]{64}')
     if saved is not None and not re.fullmatch(pattern, saved):
         raise ValueError('invalid discovery marker')
     return saved
@@ -161,7 +179,7 @@ def resolve(root, note):
         valid = saved == approval(root, note, mode, nonce, fields[0])
     if not valid:
         return {'mode': 'stale'}
-    if mode == 'auto':
+    if mode in ('auto', 'inherit'):
         return inherited(root, note, saved)
     result = {'mode': mode}
     if mode not in ('session', 'ask') and private(note):
@@ -242,7 +260,7 @@ def save(root, note, revision, data):
     def current():
         if location() != (root, note) or resolve(root, note).get('revision') != revision:
             raise ValueError('missing or stale maintenance approval; inspect status and reread before saving')
-        if previous is not None and previous.split(':')[2] != notebook_digest(note):
+        if previous and not previous.startswith('inherit:') and previous.split(':')[2] != notebook_digest(note):
             raise ValueError('notebook contents changed; review and reapprove before saving')
     current()
     if not data.strip() or len(data) > 65536 or '\0' in data.decode('utf-8'):
@@ -250,7 +268,7 @@ def save(root, note, revision, data):
     expected = publish(note, data, current)
     # If interrupted between publications, the previous consent is stale, not
     # a blanket approval of whatever now occupies the path.
-    mode = 'auto' if previous is None or previous.startswith('auto:') else 'maintain'
+    mode = 'maintain' if previous and previous.startswith('maintain:') else 'auto'
     updated = approval(root, note, mode, secrets.token_hex(16), hashlib.sha256(data).hexdigest())
     info = private(note)
     if (not info or not os.path.samestat(expected, info) or expected.st_ctime_ns != info.st_ctime_ns
@@ -321,10 +339,9 @@ def update(root, note, options, data):
             return
         marker = folder / '.discover'
         before = receipt(marker)
-        if options.policy == 'inherit':
-            configure(marker, before, None)
-            return
-        if mode == 'disable' or options.policy in ('ask', 'session'):
+        # Remember a fresh generation even when returning to the default:
+        # a save ticket from before an opt-out must never become valid again.
+        if mode == 'disable' or options.policy in ('ask', 'session', 'inherit'):
             policy = 'session' if mode == 'disable' else options.policy
             configure(marker, before, approval(root, note, policy, secrets.token_hex(16)))
             return

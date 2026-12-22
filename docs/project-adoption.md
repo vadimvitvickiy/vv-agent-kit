@@ -69,7 +69,9 @@ Automatic maintenance (1.13.0+) is an explicit, cross-client preference, not
 an installation side effect. Only enable it where private retention and model
 access are permitted. vvkit cannot detect organizational restrictions. Exclude
 restricted checkouts with `notes --policy session --apply` before use.
-Non-Git directories and existing notebooks without an approval stay on `ask`.
+The resolver checks the working-tree root with the system Git. Non-Git
+folders, unverified roots and existing notebooks without an approval fall back
+to `ask` or an unavailable status, never inherited maintenance.
 First use creates no file until a useful save. `notes --status` reports
 `"source": "default"` for inherited maintenance. Changing the default to `ask`
 or `session` suspends inherited access without deleting notes. Re-enabling it

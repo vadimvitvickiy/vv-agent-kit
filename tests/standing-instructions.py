@@ -201,7 +201,7 @@ class StandingInstructions(unittest.TestCase):
             base = Path(temp).resolve()
             project, peer, private = base / 'repo', base / 'other', base / 'private'
             for path in (project, peer):
-                (path / '.git').mkdir(parents=True)
+                subprocess.check_call(['git', 'init', '-q', path])
             env = dict(os.environ, VVKIT_HOME=str(private))
 
             def notes(*args, cwd=project, ok=True, data=''):
@@ -218,6 +218,8 @@ class StandingInstructions(unittest.TestCase):
             notes('--default', 'maintain', '--apply')
             self.assertEqual(status(base), {'mode': 'unavailable'})
             (base / 'ordinary').mkdir()
+            self.assertEqual(status(base / 'ordinary'), {'mode': 'ask'})
+            (base / 'ordinary/.git').mkdir()
             self.assertEqual(status(base / 'ordinary'), {'mode': 'ask'})
             first = status()
             self.assertEqual(first['mode'], 'maintain')
@@ -247,10 +249,15 @@ class StandingInstructions(unittest.TestCase):
             self.assertNotIn('revision', status())
             notes('--policy', 'session', '--apply')
             self.assertEqual(status(), {'mode': 'session'})
+            prior = status(peer)['revision']
             notes('--disable-auto', '--apply', cwd=peer)
             self.assertEqual(status(peer), {'mode': 'session'})
             notes('--policy', 'inherit', '--apply', cwd=peer)
             self.assertEqual(status(peer)['mode'], 'maintain')
+            notes('--save', prior, '--apply', cwd=peer, data='stale', ok=False)
+            self.assertNotIn('path', status(peer))
+            notes('--save', status(peer)['revision'], '--apply', cwd=peer, data='fresh')
+            self.assertEqual(Path(status(peer)['path']).read_text(), 'fresh')
             notes('--default', 'session', '--apply')
             notes('--policy', 'ask', '--apply', cwd=peer)
             notes('--default', 'maintain', '--apply')
@@ -267,7 +274,7 @@ class StandingInstructions(unittest.TestCase):
                                                cwd=project, env=env).strip()
             for choice in ('manual', 'reference', 'read', 'maintain', 'session'):
                 project = base / choice
-                (project / '.git').mkdir(parents=True)
+                subprocess.check_call(['git', 'init', '-q', project])
                 run(project, '--apply')
                 if choice == 'reference':
                     run(project, '--enable-auto', '--apply')
