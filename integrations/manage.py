@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import stat
 import subprocess
 import sys
@@ -100,6 +101,79 @@ def publish_snapshot(root, export):
         staging.rename(root)
 
 
+NAME = 'vvkit-engineering'
+PLUGIN = NAME + '@' + NAME
+
+
+def kit_version():
+    if BUNDLE:
+        return (HERE / 'VERSION').read_text().strip()
+    sys.path.append(str(HERE))
+    from package import VERSION
+    return VERSION
+
+
+def compare(version):
+    def parts(value):
+        if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', value):
+            raise ValueError('unknown version; reconcile manually')
+        return tuple(map(int, value.split('.')))
+    current, target = parts(version), parts(kit_version())
+    if current < target:
+        return f'update available from this kit: v{kit_version()}'
+    return 'newer than this kit' if current > target else 'matches this kit'
+
+
+def inventory(client, home, text):
+    """Offline hints, not a TOML interpreter or authority to mutate plugins."""
+    if client == 'freehand':
+        return False
+    cache = home / 'plugins/cache' / NAME / NAME
+    config = read(home / ('config.toml' if client == 'codex' else 'settings.json')) or ''
+    registry = read(home / 'plugins/installed_plugins.json') if client == 'claude' else None
+    hints = config + '\n' + (registry or '')
+    if 'vv-agent-kit' in hints or 'vvkit@' in hints or 'vvkit-swift@' in hints:
+        raise ValueError('legacy vvkit configuration; reconcile manually')
+    if NAME not in hints and not cache.exists():
+        return False
+    print('  Native references found; effective enablement and hook trust unverified')
+    if client == 'codex':
+        section = re.search(r'(?m)^\[plugins\."' + re.escape(PLUGIN) + r'"\]\s*enabled\s*=\s*(true|false)\s*$', config)
+        if section:
+            print('  Configured enabled = ' + section[1])
+        roots = list(cache.iterdir()) if cache.is_dir() else []
+    else:
+        settings = json.loads(config or '{}')
+        registry = json.loads(registry or '{}')
+        if not isinstance(settings, dict) or not isinstance(registry, dict):
+            raise ValueError('unexpected Claude settings or registry')
+        flags, plugins = settings.get('enabledPlugins', {}), registry.get('plugins', {})
+        if not isinstance(flags, dict) or not isinstance(plugins, dict):
+            raise ValueError('unexpected Claude plugin configuration')
+        if isinstance(flags.get(PLUGIN), bool):
+            print(f'  User setting enabled = {flags[PLUGIN]}')
+        rows = plugins.get(PLUGIN, [])
+        if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+            raise ValueError('unexpected Claude plugin scopes')
+        roots = [Path(r['installPath']) for r in rows if isinstance(r.get('installPath'), str)]
+    if PLUGIN not in hints or len(roots) != 1:
+        raise ValueError('missing or ambiguous native registration/cache; inspect client plugin list')
+    root, = roots
+    if not root.is_absolute() or not (root / 'framework/methodology.md').is_file():
+        raise ValueError('native methodology unavailable; inspect client plugin list')
+    version = (read(root / 'VERSION') or '').strip()
+    if version != root.name:
+        raise ValueError('native version mismatch')
+    print(f'  Native cache v{version} at {root}; {compare(version)}')
+    if 'vvkit' in text.lower():
+        print('  Manual vvkit references; not owned by installer')
+        for path in re.findall(r'`(/[^`\n]+/framework/methodology\.md)`', text):
+            method = Path(path)
+            if not method.is_file() or (read(method.parents[1] / 'VERSION') or '').strip() != version:
+                raise ValueError('missing or stale manual methodology path; reconcile manually')
+    return True
+
+
 def manage(client, action, apply):
     key, name = CLIENTS[client]
     home = Path(os.environ.get(key) or Path.home() / ('.' + client))
@@ -111,10 +185,17 @@ def manage(client, action, apply):
     if client == 'codex' and (home / 'AGENTS.override.md').exists():
         raise ValueError('AGENTS.override.md may shadow the entry; reconcile manually')
     original = read(entry)
-    old, remaining = split(original or '')
+    print(f'{client}: {entry}; live activation unverified')
+    text = original or ''
+    if inventory(client, home, text):
+        if BEGIN in text or END in text:
+            raise ValueError('both managed and native references; reconcile manually')
+        if action == 'status':
+            return
+        raise ValueError('native configuration; do not overlay a portable installation')
+    old, remaining = split(text)
     if old and old[0].get('client') != client:
         raise ValueError(f'entry owned by another or unknown client: {entry}')
-    print(f'{client}: {entry}; live activation unverified')
     if client == 'freehand':
         if skill.parent.is_symlink() or skill.parent.parent.is_symlink():
             raise ValueError('refusing symlinked skill directory')
@@ -137,13 +218,13 @@ def manage(client, action, apply):
         print(f'  Recovery: /vvkit ({skill}); automatic compaction recovery unsupported')
     if action == 'status':
         if not old:
-            print('  Managed fallback absent; native hooks and trust not inspected')
+            print('  No managed fallback or recognized native registration')
             return
         meta = old[0]
         root = Path(meta['root'])
         if not root.is_absolute() or not (root / 'framework/methodology.md').is_file() or (read(root / 'VERSION') or '').strip() != meta['version']:
             raise ValueError('configured methodology missing or version mismatch')
-        print(f"  Managed fallback v{meta['version']} at {root}; native hooks and trust not inspected")
+        print(f"  Managed fallback v{meta['version']} at {root}; {compare(meta['version'])}")
         return
     if action == 'uninstall':
         if not old and not (client == 'freehand' and pending is not None):

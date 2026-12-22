@@ -170,6 +170,46 @@ class StandingInstructions(unittest.TestCase):
                 self.assertTrue(entry.is_symlink())
             self.assertEqual((project / 'example.py').read_text(), 'answer = 42\n')
 
+    def test_inventory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            name = 'vvkit-engineering'
+            key = name + '@' + name
+            cache = home / 'plugins/cache' / name / name / '1.6.1'
+            (cache / 'framework').mkdir(parents=True)
+            method = cache / 'framework/methodology.md'
+            method.write_text('fixture')
+            (cache / 'VERSION').write_text('1.6.1')
+            config = home / 'config.toml'
+            config.write_text(f'[plugins."{key}"]\nenabled = false\n')
+            entry = home / 'AGENTS.md'
+            entry.write_text(f'vvkit: `{method}`')
+
+            def check(expected, client='codex', action='status', ok=True):
+                env = dict(os.environ, CODEX_HOME=temp, CLAUDE_CONFIG_DIR=temp)
+                cmd = [ROOT / 'vvkit', action, client]
+                if action != 'status':
+                    cmd.append('--apply')
+                result = subprocess.run(cmd, env=env, text=True, capture_output=True)
+                self.assertEqual(result.returncode == 0, ok, result.stderr)
+                self.assertIn(expected, result.stdout + result.stderr)
+
+            check('Configured enabled = false')
+            check('update available from this kit')
+            check('do not overlay', action='install', ok=False)
+            self.assertEqual(entry.read_text(), f'vvkit: `{method}`')
+            entry.write_text(f'vvkit: `{home}/missing/framework/methodology.md`')
+            check('stale manual', ok=False)
+            entry.write_text('<!-- vvkit:begin incomplete')
+            check('both managed and native', ok=False)
+            config.write_text('[marketplaces.vv-agent-kit-codex]')
+            check('legacy', ok=False)
+            (home / 'plugins/installed_plugins.json').write_text(json.dumps({
+                'plugins': {key: [{'installPath': str(cache), 'scope': 'user'}]}}))
+            check('Native cache v1.6.1', 'claude')
+            method.unlink()
+            check('unavailable', 'claude', ok=False)
+
     def test_delivery(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp).resolve()
