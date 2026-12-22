@@ -274,6 +274,13 @@ class StandingInstructions(unittest.TestCase):
             self.assertEqual(entry.read_bytes(), original)
             (home / '.git').rmdir()
             launcher, = (home / 'vvkit').glob('*/vvkit')
+            original_launcher = launcher.with_suffix('.original')
+            launcher.rename(original_launcher)
+            launcher.symlink_to('/bin/true')
+            apply('status')
+            apply('update')
+            launcher.unlink()
+            original_launcher.rename(launcher)
             launcher.chmod(0o600)
             apply('status')
             apply('update')
@@ -285,7 +292,7 @@ class StandingInstructions(unittest.TestCase):
     def test_interrupted_snapshot(self):
         publish = runpy.run_path(str(ROOT / 'integrations/manage.py'))['publish_snapshot']
         with tempfile.TemporaryDirectory() as temp:
-            parent = Path(temp) / 'vvkit'
+            parent = Path(temp).resolve() / 'vvkit'
             old = parent / 'old'
             old.mkdir(parents=True)
             (old / 'VERSION').write_text('old')
@@ -394,6 +401,13 @@ class StandingInstructions(unittest.TestCase):
             initial = config.read_text()
             config.write_text(initial.replace(']\n[plugins', ']\nsource_type = "local"\nsource = "."\n[plugins'))
             check('absolute marketplace', ok=False)
+            layout = home / 'vvkit-native/1.6.1'
+            layout.mkdir(parents=True)
+            (layout / name).symlink_to(cache, target_is_directory=True)
+            config.write_text(config.read_text().replace('source = "."', f'source = "{layout}"'))
+            check('personal destination', ok=False)
+            config.write_text(config.read_text().replace(str(layout), '/proc/self/cwd'))
+            check('outside the managed layout', ok=False)
             config.write_text(initial)
             check('Configured enabled = false')
             check('update available from this kit')

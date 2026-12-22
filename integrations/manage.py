@@ -157,6 +157,17 @@ def compare(version):
     return 'newer than this kit' if current > target else 'matches this kit'
 
 
+def portable_ready(root):
+    if not root.is_absolute() or root.resolve() != root:
+        return False
+    launcher = root / 'vvkit'
+    if (launcher.is_symlink() or not launcher.is_file() or launcher.stat().st_nlink != 1
+            or not os.access(launcher, os.X_OK)):
+        return False
+    return all(path.resolve() == path and (read(path) or '').strip()
+               for path in (root / 'framework/methodology.md', root / 'framework/activation.md'))
+
+
 def inventory(client, home, text):
     """Offline hints, not a TOML interpreter or authority to mutate plugins."""
     if client == 'freehand':
@@ -200,23 +211,31 @@ def inventory(client, home, text):
     root, = roots
     if not root.is_absolute() or root.parent != cache or root.resolve() != root:
         raise ValueError('expected a personal plugin cache')
+    personal_path(root / 'framework/methodology.md')
     if not (root / 'framework/methodology.md').is_file():
         raise ValueError('native methodology unavailable; inspect client plugin list')
     version = (read(root / 'VERSION') or '').strip()
-    if version != root.name:
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version) or version != root.name:
         raise ValueError('native version mismatch')
     if client == 'codex':
         source = re.search(r'(?m)^\[marketplaces\."?vvkit-engineering"?\]\s*source_type = "local"\s*source = "([^"\n]+)"$', config)
-        if source and not Path(source[1]).is_absolute():
-            raise ValueError('expected absolute marketplace source')
-        if source and (read(Path(source[1]) / NAME / 'VERSION') or '').strip() != version:
-            raise ValueError('marketplace and cache differ; inspect interrupted update before retry')
+        if source:
+            marketplace = Path(source[1])
+            if not marketplace.is_absolute():
+                raise ValueError('expected absolute marketplace source')
+            if marketplace != home / 'vvkit-native' / version:
+                raise ValueError('marketplace and cache differ or source is outside the managed layout')
+            personal_path(marketplace / NAME / 'VERSION')
+            if (read(marketplace / NAME / 'VERSION') or '').strip() != version:
+                raise ValueError('marketplace and cache differ; inspect interrupted update before retry')
     print(f'  Native cache v{version} at {root}; {compare(version)}')
     if 'vvkit' in text.lower():
         print('  Manual vvkit references; not owned by installer')
         for path in re.findall(r'`(/[^`\n]+/framework/methodology\.md)`', text):
             method = Path(path)
-            if not method.is_file() or (read(method.parents[1] / 'VERSION') or '').strip() != version:
+            allowed = (root, home / 'vvkit-native' / version / NAME)
+            if (method.parents[1] not in allowed or method.resolve() != method or not method.is_file()
+                    or (read(method.parents[1] / 'VERSION') or '').strip() != version):
                 raise ValueError('missing or stale manual methodology path; reconcile manually')
     return root
 
@@ -441,10 +460,7 @@ def manage(client, action, apply, switch=False):
             return
         meta = old[0]
         root = Path(meta['root'])
-        if (not root.is_absolute() or not (root / 'vvkit').is_file() or not os.access(root / 'vvkit', os.X_OK)
-                or not (read(root / 'framework/methodology.md') or '').strip()
-                or not (read(root / 'framework/activation.md') or '').strip()
-                or (read(root / 'VERSION') or '').strip() != meta['version']):
+        if not portable_ready(root) or (read(root / 'VERSION') or '').strip() != meta['version']:
             raise ValueError('configured methodology missing or version mismatch')
         print(f"  Managed fallback v{meta['version']} at {root}; {compare(meta['version'])}")
         return
@@ -479,8 +495,7 @@ def manage(client, action, apply, switch=False):
         source = root if BUNDLE else HERE.parent
         method = root / 'framework/methodology.md'
         activation = (source / 'framework/activation.md').read_text().strip()
-        if (not activation or not (read(source / 'framework/methodology.md') or '').strip()
-                or not os.access(source / 'vvkit', os.X_OK)):
+        if not portable_ready(source) or not activation:
             raise ValueError('missing source guidance')
         meta = dict(client=client, root=str(root), version=version, created=old[0]['created'] if old else original is None)
         if client == 'freehand':
