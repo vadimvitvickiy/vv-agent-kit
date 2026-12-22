@@ -18,6 +18,8 @@ Substitute `codex` or `claude` for a file-based fallback **instead of** the
 native plugin. Omitting the client previews all three locations. This checks
 files, not whether the client is installed. Always check the displayed home;
 `FREEHAND_HOME`, `CODEX_HOME` and `CLAUDE_CONFIG_DIR` override the defaults.
+Use a personal client home outside the product. Install and update refuse
+homes inside a Git checkout. Check non-Git project boundaries yourself.
 
 - A checkout exports a standalone snapshot to `CLIENT_HOME/vvkit/VERSION`.
   A standalone export is referenced in place: keep its path stable. Do not
@@ -159,30 +161,25 @@ at session start, **not** per prompt. Refresh the block after moving or updating
 the bundle, then start a new session. A client with no standing mechanism
 requires an explicit reference to `START.md`.
 
-## Project fallback
+## Session-only use
 
-With project approval, merge the [every-request rule](../templates/AGENTS.md#every-request)
-into the existing shared entry. It reuses delivered instructions; it is not
-another hook. For example, if the team keeps a trusted standalone export
-`vvkit` beside `product`, the path from `product/AGENTS.md` is
-`../vvkit/framework/methodology.md`. Check access from the client's sandbox.
-If no shared location exists, replace the fallback link with “If the methodology
-is missing, stop and ask for the trusted vvkit location.” Do not commit a
-personal path or leave template placeholders. Clients that load neither the
-project entry nor standing instructions need the manual entry on each task.
+Keep the kit outside the target project. With a trusted launcher on PATH,
+`vvkit run codex` or `vvkit run claude` passes a personal activation request
+as the initial prompt. Use `--print` to inspect it. `vvkit run` and `vvkit run
+freehand` print the prompt for you to paste; Freehand 0.1.6 accepts an initial
+task only in noninteractive mode. No client settings are edited by the launcher.
+The client may maintain its own history, permissions and settings. This does
+not disable existing integrations, enforce a sandbox or guarantee delivery
+after compaction. Check the actual session and use [recovery](#recover-a-session)
+if necessary. Never add a repository fallback or override the team's entry.
 
-Test in a fresh, isolated profile **without** a plugin or user instructions.
-Start in a nested project directory. Ask for an explanation then a review,
-without naming vvkit. Check for actual reads of the linked methodology,
-exploration and review procedures, and for respect of a local constraint.
-Repeat with a missing link in a scratch copy: the reader should report the
-gap, not search for an alternative or continue. This tests instruction use,
-not per-prompt injection. Recheck after moving the kit or changing clients.
+See [personal notes](../docs/project-adoption.md) for optional `--with-notes`.
+Without that option the launcher does not search for or pass a notebook.
 
 ## Terminal launcher
 
 With standing instructions active, send `vvkit init` directly **in chat**.
-Use `vvkit reconcile` to assess existing guidance and propose targeted repairs.
+Use `vvkit reconcile` to compare personal knowledge with current sources.
 Neither requires a terminal command. A plugin installation does not edit your PATH.
 For a shell command, put the checkout or a standalone export on PATH, or
 symlink its `vvkit` executable into a personal bin directory. For example,

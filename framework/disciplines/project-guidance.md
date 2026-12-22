@@ -1,44 +1,22 @@
-# Writing project instructions
+# Working with project instructions
 
-**Reserve standing guidance for what matters before the first action.**
-Keep local constraints at their narrowest
-reliable scope. Name the trigger and path for optional material. Verify that a
-fresh reader can resolve the link without the author's private context.
-
-Use `AGENTS.md` as the project's shared rulebook and index. In an existing
-project, preserve applicable instructions and link existing sources instead
-of migrating policy without consent.
-
-Keep unconditional rules in `AGENTS.md`. For scoped work state **when** a
-rule applies and **which** relative link to follow: a project procedure
-for how to perform the work, a document for what must hold and why. Distinguish
-required reading from optional examples. Verify links from the owning file;
-if a required source is missing, report the gap before depending on it.
+Read the team's actual instructions and scoped sources. Do not require a
+particular filename or add a new entry. Follow links from their owners and
+report missing authority before depending on it.
 
 ## Make vvkit standing guidance
 
-Propose an unconditional rule near the top of the shared project entry, not
-an optional skill or a link under implementation only. Adapt the **Every
-request** section of the [project template](../../templates/AGENTS.md):
+Use the developer's personal client installation or explicitly supply the
+trusted kit entry for a session. Never configure a project fallback, override
+team instructions or change client settings as part of orientation. For a
+permitted check, try a normal request and a follow-up from a nested directory.
+Look for actual methodology use **and** compliance with local constraints;
+configuration alone is not evidence. Report unverified clients or scopes.
 
-- Apply vvkit before acting on each request, follow-up or resumed task,
-  including explanations, planning, reviews and small corrections. Reuse the
-  current methodology in context; follow the relevant procedure from the same
-  kit. Project constraints and approval gates still apply.
-- When available, give a verified portable path from the entry to a trusted
-  kit's `framework/methodology.md` for readers without automatic delivery.
-  The template assumes a Git root entry. Adapt the root lookup and relative
-  path to the actual project and entry. Verify both from a nested directory;
-  never search for a similarly named copy. If the layout isn't shared, require standing
-  delivery and ask for the trusted kit location if absent. Never leave a
-  placeholder, assume a personal path, copy the methodology or install a kit
-  silently. If neither route works, report the gap before dependent work.
-- Check that the client actually reads the entry, including from nested scopes.
-  Test an ordinary request and a different follow-up without naming vvkit.
-  Look for delivery or a real read **and** use of the relevant procedure and
-  local constraints. Test the fallback separately with delivery off. Use an
-  authorized isolated session or give the owner the check and mark it untested.
-  A file, enabled plugin or agent's assertion alone is not evidence of use.
+The remaining guidance concerns ordinary project work. Only edit team-owned
+material when required by the project within the authorized change or separately
+requested with authority. Never introduce a vvkit dependency. For personal
+continuity use [private notes](knowledge.md#personal-notes) instead.
 
 ## Make the project contract discoverable
 
@@ -95,7 +73,7 @@ entry. A dependency diagram, a list of tools or a summary in chat is not enough.
 1. Compare the [investigated decisions](../references/project-investigation.md)
    against what a fresh reader can actually find. For each consequential gap
    identify the missing decision, its effect on a real change and where the
-   answer belongs. Name the documents to keep, repair or create. Preserve
+   answer belongs. Identify the governing source or the missing authority. Preserve
    accurate sources rather than producing parallel specifications.
 2. Recover facts independently. For conflicting precedents or missing policy,
    present the choice in terms of **a change that would be implemented

@@ -334,6 +334,8 @@ def manage(client, action, apply, switch=False):
     if not home.is_absolute() or home.is_symlink() or '..' in home.parts:
         raise ValueError(f'expected absolute non-symlink client home: {home}')
     home = home.resolve()
+    if action in ('install', 'update') and any((p / '.git').exists() for p in (home, *home.parents)):
+        raise ValueError('use a personal client home outside Git checkouts')
     entry = home / name
     skill = home / 'skills/vvkit/SKILL.md'
     if action != 'uninstall' and client == 'codex' and (home / 'AGENTS.override.md').exists():

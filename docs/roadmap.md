@@ -58,3 +58,10 @@ activation. Keep client settings, trial data and credentials out of the repo.
 Next evidence should come from ordinary authorized work: a live journey across
 reopen and a fresh reader recovering a changed rule. Do not claim those from
 source review or synthetic runner events.
+
+## Personal delivery only
+
+[Personal use](project-adoption.md) supersedes earlier shared adoption proposals.
+Session prompts and developer-level installations are delivery alternatives,
+not separate project modes. No team bootstrap or automatic persistence. Keep
+product requirements, tests and authorized documentation with their owner.

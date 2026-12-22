@@ -4,10 +4,10 @@ Apply [activation](framework/activation.md) and read [the engineering methodolog
 request. Read the **target project's** `AGENTS.md` when present, applicable
 local instructions and the linked rules for this task. Choose the
 requested deliverable there. Follow relative links only for the current
-decision. Use ordinary Markdown links. No setup is required.
+decision. Use ordinary Markdown links. No setup is required. vvkit is personal only; never install it into the target project.
 
-For `vvkit init`, follow [full onboarding](framework/workflows/adopt.md#vvkit-init) in the target project.
-For `vvkit reconcile`, [review and repair existing guidance](framework/workflows/adopt.md#vvkit-reconcile).
+For `vvkit init`, follow [personal, read-only orientation](framework/workflows/adopt.md#vvkit-init) in the target project.
+For `vvkit reconcile`, [check personal knowledge against the project](framework/workflows/adopt.md#vvkit-reconcile).
 For a project assessment, use
 [project adoption](framework/workflows/adopt.md), not the feature change loop.
 

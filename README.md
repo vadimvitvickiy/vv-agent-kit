@@ -55,21 +55,20 @@ removing old plugins, especially if you rely on database or test hooks.
 
 ## Quick start
 
-**Choose one way to use vvkit.** Personal installation makes the kit available
-across projects. Project onboarding is a separate, optional conversation about
-the product's rules. Neither requires installing new tools in your product.
+**vvkit is personal only.** Use it in one session or install it in your own
+client. Your teammates do not need vvkit. Setup never requires a project plugin,
+shared instructions, ignore rules or a new documentation layout.
 
 | How you work | Start here |
 |---|---|
 | Freehand | [Install the user-level instructions](#freehand) and start a fresh session. |
 | Codex or Claude Code | Use [native lifecycle hooks](integrations/README.md#native-lifecycle-delivery) for automatic context restoration, **or** the file-based installer below with `codex` or `claude` instead of `freehand`. |
 | One task, no installation | Give the agent the trusted path to [START.md](START.md) and ask it to follow that entry for your request. |
-| A team sharing project rules | With approval, adapt the [project fallback](integrations/README.md#project-fallback) to a kit location everyone can read. |
+| One session, no settings changes | From the product, use `vvkit run codex` or `vvkit run claude` with a trusted launcher on PATH. `vvkit run` prints a prompt for any client, including Freehand. |
 
 ### Freehand
 
-These commands use `main`. For a pinned checkout, replace `--branch main`
-with `--branch v1.6.1`.
+These commands use `main`. Check the version you are running before relying on newer launcher options.
 With Git and Python 3.9+ on macOS or Linux, start in a tools directory outside
 your product. If you already have this checkout, skip the first two commands.
 
@@ -107,32 +106,17 @@ For all clients, `./vvkit status` compares local installation evidence with
 this checkout. [Preview native and portable updates](integrations/README.md#local-inventory-and-upgrades)
 before making changes. Native staging alone does not switch the plugin.
 
-## Adopting an existing project
+## Working on an existing project
 
-You can work on a single task without onboarding. For standing project
-knowledge, start with the actual product revision and existing rules. The
-[project entry](templates/AGENTS.md) and [architecture outline](templates/context/architecture.md)
-are examples for filling verified gaps, not files to install wholesale.
+No onboarding is required. Ask for **`vvkit init`** in chat to get a read-only
+orientation to the current project, its architecture and verification routes.
+**`vvkit reconcile`** checks current evidence against personal understanding;
+it is not a request to rewrite team documents. Both work with the
+[terminal launcher](integrations/README.md#terminal-launcher).
 
-### Initialize a project
-
-In a session with vvkit active, **send `vvkit init` in chat**. The
-[first assessment](framework/workflows/adopt.md#vvkit-init) is read-only.
-Review the proposed architecture, rules and documentation, decide what to
-adopt, and authorize only the changes you want. Setup does not replace
-existing guidance or install stack tools automatically. Establish the system's
-architecture up front; add feature notes as substantive work reaches each
-feature rather than documenting the whole backlog.
-
-### Keep an existing project current
-
-Send **`vvkit reconcile`** in chat to [audit existing guidance](framework/workflows/adopt.md#vvkit-reconcile)
-without repeating setup. Review the evidence before approving repairs.
-Ordinary development already includes [maintaining affected rules and documents](framework/disciplines/project-guidance.md#maintain-the-contract-with-the-change).
-
-Both requests also work through the [terminal launcher](integrations/README.md#terminal-launcher)
-from the product directory when the launcher is on `PATH` and a compatible
-client is configured. They are not required before every task.
+Keep the report in the session or, if permitted, [use private notes](docs/project-adoption.md)
+outside the checkout. Team requirements, tests and documentation still apply.
+Never add vvkit to the product just to preserve personal context.
 
 ## Testing a change
 

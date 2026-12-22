@@ -1,4 +1,0 @@
-# Local build reports and optional language server files
-/.build/reports/
-/buildServer.json
-/.compile

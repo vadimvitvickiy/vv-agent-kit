@@ -1,7 +1,7 @@
 # How to extend {{PROJECT_OR_COMPONENT}}
 
 Keep only consequential decisions for this scope. Link existing authority
-instead of duplicating it. Remove prompts and unused sections before adoption.
+instead of duplicating it. Optional private outline only; keep outside the checkout.
 
 ## Approved direction for new work
 

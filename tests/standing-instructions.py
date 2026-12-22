@@ -10,7 +10,6 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from urllib.parse import quote, unquote
 import venv
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +50,66 @@ class StandingInstructions(unittest.TestCase):
             self.assertNotEqual(run(environment=dict(env, VVKIT_CLIENT='')).returncode, 0)
             self.assertNotEqual(run('--print', '--', client).returncode, 0)
             self.assertEqual(list(project.iterdir()), [])
+
+    def test_personal_only(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            project = base / 'first/product'
+            nested = project / 'src'
+            nested.mkdir(parents=True)
+            (project / '.git').mkdir()
+            peer = base / 'second/product'
+            peer.mkdir(parents=True)
+            (peer / '.git').write_text('gitdir: ../external')
+            (project / 'AGENTS.md').write_text('Existing team rules')
+            home = base / 'developer'
+            home.mkdir()
+            tools = base / 'bin'
+            tools.mkdir()
+            for name in ('codex', 'claude', 'freehand'):
+                client = tools / name
+                client.write_text('#!/bin/sh\nprintf "client:%s:%s\\n" "$#" "$1"\n')
+                client.chmod(0o755)
+            env = dict(os.environ, HOME=str(home), PATH=str(tools) + os.pathsep + os.environ['PATH'])
+            env.pop('VVKIT_HOME', None)
+
+            def invoke(*args, cwd=nested, ok=True, **settings):
+                result = subprocess.run([ROOT / 'vvkit', *args], env=dict(env, **settings), cwd=cwd,
+                                        text=True, capture_output=True)
+                self.assertEqual(result.returncode == 0, ok, result.stderr)
+                return result.stdout.strip()
+
+            note = Path(invoke('notes'))
+            self.assertEqual(note, Path(invoke('notes', cwd=project)))
+            self.assertNotEqual(note, Path(invoke('notes', cwd=peer)))
+            self.assertNotEqual(note, Path(invoke('notes', HOME=str(base / 'other'))))
+            invoke('init', '--with-notes', '--print', ok=False)
+            invoke('init', '--shared', ok=False)
+            self.assertEqual(list(home.iterdir()), [])
+            invoke('notes', '--apply', VVKIT_HOME=str(project / 'hidden'), ok=False)
+            for client, variable in [('codex', 'CODEX_HOME'), ('freehand', 'FREEHAND_HOME'),
+                                     ('claude', 'CLAUDE_CONFIG_DIR')]:
+                invoke('install', client, '--apply', ok=False, **{variable: str(project / 'hidden')})
+            self.assertFalse((project / 'hidden').exists())
+            invoke('notes', '--apply')
+            self.assertEqual(note.stat().st_mode & 0o777, 0o600)
+            note.write_text('private sentinel')
+            invoke('notes', '--apply')
+            self.assertEqual(note.read_text(), 'private sentinel')
+            for action in ('init', 'reconcile', 'run'):
+                self.assertNotIn(str(note), invoke(action, '--print'))
+                prompt = invoke(action, '--with-notes', '--print')
+                self.assertIn(str(note), prompt)
+                self.assertNotIn('private sentinel', prompt)
+            for client in ('claude', 'codex'):
+                self.assertEqual(invoke('run', client), 'client:1:' + invoke('run', client, '--print'))
+            self.assertEqual(invoke('run', 'freehand'), invoke('run'))
+            note.unlink()
+            note.symlink_to(project / 'AGENTS.md')
+            invoke('notes', '--apply', ok=False)
+            invoke('run', '--with-notes', ok=False)
+            self.assertEqual((project / 'AGENTS.md').read_text(), 'Existing team rules')
+            self.assertEqual(sorted(p.name for p in project.rglob('*')), ['.git', 'AGENTS.md', 'src'])
 
     def test_recovery(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -416,12 +475,19 @@ exec "$REAL_CODEX" "$@"
                     bundle.rename(moved)
                     plugin = moved if client == 'standalone' else moved / 'vvkit-engineering'
                     self.assertFalse((plugin / 'AGENTS.md').exists())
+                    self.assertFalse((plugin / 'templates/AGENTS.md').exists())
+                    self.assertFalse((plugin / 'templates/gitignore.fragment').exists())
                     preview = subprocess.check_output([plugin / 'vvkit', 'init', '--print'], cwd=project, text=True)
                     self.assertIn(str(plugin), preview)
                     self.assertIn('vvkit init', preview)
                     repair = subprocess.check_output([plugin / 'vvkit', 'reconcile', '--print'], cwd=project, text=True)
                     self.assertIn('vvkit reconcile', repair)
                     self.assertNotIn('vvkit init', repair)
+                    for request in (preview, repair):
+                        self.assertIn('Personal use only', request)
+                        self.assertIn('read-only assessment', request)
+                    self.assertIn('Personal use only', subprocess.check_output(
+                        [plugin / 'vvkit', 'run', '--print'], cwd=project, text=True))
                     for tree in ('framework', 'stacks', 'templates'):
                         tracked = subprocess.check_output(['git', 'ls-files', tree], cwd=ROOT, text=True)
                         for name in tracked.splitlines():
@@ -453,16 +519,7 @@ exec "$REAL_CODEX" "$@"
                         self.assertIn('instructions v' + (plugin / 'VERSION').read_text().strip(), text)
 
                     if client == 'standalone':
-                        # Materialize the shared entry beside a relocated kit. Check
-                        # the document chain, not whether a client follows it.
-                        template = (plugin / 'templates/AGENTS.md').read_text()
-                        rule = template.split('## Every request\n')[1].split('\n## ')[0]
                         method = plugin / 'framework/methodology.md'
-                        entry = rule.replace('{{RELATIVE_VVKIT_METHODOLOGY_PATH}}',
-                                             quote(os.path.relpath(method, rules.parent)))
-                        self.assertNotIn('{{', entry)
-                        links = re.findall(r'\]\(([^\s)]+)\)', entry)
-                        self.assertEqual([(rules.parent / unquote(url)).resolve() for url in links], [method])
                         for task in ('exploration', 'review'):
                             procedure = f'disciplines/{task}.md'
                             self.assertIn(f']({procedure})', method.read_text())

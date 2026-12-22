@@ -21,11 +21,13 @@ For example, “retry failed sends” leaves a product decision open if a user
 can also press Send again. Should that action retry the pending operation
 or create a second one? Do not infer intent from identical payloads.
 
-## Feature knowledge lives beside the code
+## Preserve feature knowledge without imposing vvkit
 
-For each feature touched, maintain a short note alongside its owning code.
-Reuse an existing feature document rather than creating a parallel spec.
-Adopt this incrementally, not by documenting the entire product upfront.
+Adoption is personal only. Keep the team's approved rules authoritative and
+meet its documentation obligations within authorized work. Never add product
+files solely for vvkit. For each feature touched, use existing sources and a
+concise handoff or approved external private note when needed. A private note
+cannot establish policy or replace required shared deliverables.
 
 - Define the feature's terms, current requirements and observable edge cases.
   Distinguish intended behavior from known defects and open questions.

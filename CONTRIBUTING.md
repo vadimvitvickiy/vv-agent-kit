@@ -7,7 +7,7 @@ Read [START](START.md) as a user first. Change the narrowest owner:
   specific question. Link rather than duplicating policy.
 - `stacks/`: platform guidance, scripts and support code. Preserve the project's
   authority over dependency direction, approvals and available tools.
-- `templates/`: optional, adaptable project examples. Do not prescribe a
+- `templates/`: optional examples for private notes outside the product. Do not prescribe a
   particular product structure or copy private project facts into examples.
 - `integrations/`: optional delivery only. Keep engineering rules in the
   framework. For shipped content changes update `VERSION` in

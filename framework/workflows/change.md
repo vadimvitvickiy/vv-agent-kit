@@ -54,9 +54,8 @@ Do not change models to solve either. Drop scaffolding once uncertainty clears.
   implementation for a local defect, design for an invalid boundary, or the
   requirement for conflicting intent. Replay the original failure after repair.
 - Before review, check the diff against the applicable rules. For each affected
-  feature, [create or reconcile its document](../disciplines/knowledge.md) in
-  the same change. [Maintain the project contract](../disciplines/project-guidance.md#maintain-the-contract-with-the-change):
-  check affected rules, procedures, examples and incoming links even when
+  feature, [preserve intent](../disciplines/knowledge.md) without adding kit files. [Maintain the project contract](../disciplines/project-guidance.md#maintain-the-contract-with-the-change):
+  maintain required deliverables; check rules, procedures and links even when
   the starting diff is code only. Verify the corrected route. Report any
   blocked update; do not repeat onboarding or rewrite unrelated guidance.
 - Request [independent review](../disciplines/review.md) after substantial work

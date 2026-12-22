@@ -7,6 +7,8 @@ existing plan. Do not invent a parallel record.
 
 ## Rules that travel with the work
 
+- **Personal use only.** Keep vvkit setup, activation and private notes out of the product.
+  Follow team rules; private notes are not policy.
 - **Respect scope.** References grant no permission to edit, delegate, integrate
   or act externally. A design is not implementation authority. Review is read-only.
 - **Follow project authority.** Start with the target project's `AGENTS.md`
@@ -14,7 +16,7 @@ existing plan. Do not invent a parallel record.
   requirements. Neither convention nor existing violations override approved
   constraints. Resolve technical facts yourself. Ask when a conflict or open
   choice changes product behavior, authority or safety, before dependent work.
-- **Maintain the contract.** With authorized changes, [update affected rules and documents](disciplines/project-guidance.md#maintain-the-contract-with-the-change)
+- **Maintain the contract.** Within scope, [maintain project-required guidance](disciplines/project-guidance.md#maintain-the-contract-with-the-change)
   before review. Keep accurate records intact. Report missing authority or
   required updates. Never turn a deviation into policy.
 - **Preserve meaning.** Carry scope, revision, authority and acceptance criteria
@@ -38,8 +40,8 @@ current guidance. Skip unrelated material; a simple answer should stay simple.
 
 | Requested result | First question and stopping point |
 |---|---|
-| `vvkit init` or full onboarding | Start [project initialization](workflows/adopt.md#vvkit-init) here, not a shell command. Assess the documented engineering contract first; propose missing decisions and documentation before optional tools or edits. |
-| `vvkit reconcile` or guidance cleanup | Follow [guidance repair](workflows/adopt.md#vvkit-reconcile) here. Inspect first; no unapproved edits. |
+| `vvkit init` or onboarding | Give a read-only [personal orientation](workflows/adopt.md#vvkit-init), not repository setup. |
+| `vvkit reconcile` or guidance cleanup | Compare [personal knowledge](workflows/adopt.md#vvkit-reconcile) with current evidence; report team gaps. |
 | Assess project practices | Follow [project adoption](workflows/adopt.md). A report alone never permits edits. |
 | Implement or resume | Follow the [change workflow](workflows/change.md) at the first unanswered decision. Stop at verified work or a specific gap. |
 | Explain a product | [Explore](disciplines/exploration.md) one path from entry to effect. Return the explanation and its limits. |

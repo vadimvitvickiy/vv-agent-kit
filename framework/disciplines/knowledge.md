@@ -3,14 +3,28 @@
 **Keep current behavior rules near their owner and preserve why they changed.**
 Use project artifacts, not conversation history, for facts the next engineer needs.
 
+## Personal notes
+
+Keep feature intent discoverable without imposing a documentation system.
+Use existing project sources first. By default give a concise handoff in the
+reply. Only read an explicitly identified private notebook for this project
+when permitted. Persist notes only with the developer's approval and where
+project data policy allows, at a verified private location outside the checkout.
+Confirm the target, branch and scope before reusing notes; never infer identity
+from a folder name or reuse another worktree's progress without confirmation.
+If storage is unavailable or disallowed, stay session-only. Do not bypass
+sandbox limits, copy source, secrets or transcripts, or include personal
+paths or notes in contributions. Private observations and preferences confer
+no authority. Recheck cited decisions at their project source.
+
 ## Maintain the feature note
 
-- Every feature touched by implementation needs a discoverable, authoritative
-  description. Reuse an existing page or dedicated section. If absent, create
-  a short document beside the owning code on first touch, following the
-  project's naming and placement rules. Link externally owned rules rather
-  than copying them. For a standard-defined contract, a local note can link
-  the relevant clauses and conformance checks. Do not document unrelated features.
+- For each affected feature, retain the consequential intent and checks. Use
+  the project's existing records and conventions. Create or edit a team record
+  only as an authorized product deliverable, never just because vvkit is in use.
+  Otherwise use the personal route above. Required team documentation cannot
+  be replaced by private notes; report missing write authority. Link external
+  rules instead of copying them. Do not document unrelated features.
 - Read before editing. Update changed requirements, reasons and references
   alongside the code. Leave accurate records unchanged. For read-only work
   or missing write authority, report gaps without writing.
