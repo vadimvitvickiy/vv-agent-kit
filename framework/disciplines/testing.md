@@ -56,10 +56,10 @@ observable effect is not evidence of a missing test.
   required project gate. Preserve meaningful regression coverage.
 - **Always required:** a new type, function or case carrying logic; a changed branch, predicate,
   mapping or constant that alters behavior; a race; persistence; money; **every bug fix**.
-- **Not required** — name the test or compiler check that covers it instead: generated and vendored
-  code; renames, moves, formatting, comments; pure UI layout (test the view-model mapping); pure
-  wiring — a pass-through, a memberwise init, a property restating a `switch`. A new or changed
-  hand-off between components is not wiring.
+- For a mechanical change without a new guarantee, identify the existing
+  check that suffices. A changed handoff is not mere wiring. If the promise
+  concerns layout or interaction, inspect the rendered result; a mapping
+  test alone cannot establish it.
 - Genuinely untestable: say so, with the reason. Never skip silently, and never write a dishonest test
   instead.
 
@@ -110,15 +110,13 @@ the total unchanged. Distinguish a repeated attempt from a second intent.
 - **Do not assert the fixture's own answer.** A mock returning X and a test
   checking only X can pass without the component. A spy can record an effect
   required of the component; verify what actually reached the boundary.
-- **Verify effects, not reads** — writes, deletes, purchases, network mutations, analytics,
-  navigation, and "never called" for an irreversible one after a failure. A call count on a read
-  catches nothing, unless the test is about caching, single-flight or debounce.
-- **A double controls scheduling, not semantics.** A fake with its own retry or eviction rule tests
-  the fake.
+- Assert calls, including reads or prohibited access, only when they are
+  part of the guarantee. Otherwise check the resulting behavior.
+- A double can model a dependency or control scheduling. It must not
+  implement the decision the test is meant to exercise.
 - **Fake at the right level.** A fake that swallows a write the code later reads passes while
   production breaks.
-- **Specific where it matters** — arguments, counts, order when they are the contract. An unstubbed
-  real network or disk call fails loudly.
+- Fail loudly on unintended network or disk access.
 - **Extend the shared double before writing another**; a test-local one names the control the shared
   one lacks.
 - Fake setup outgrowing the test: switch to a component test.
