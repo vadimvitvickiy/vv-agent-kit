@@ -42,3 +42,19 @@ remain authoritative. Source coverage is not proof of consistent agent use.
 Prefer deterministic fixtures. Do not build an orchestration service, require
 a registry of every requirement or expand roles to compensate for missing
 activation. Keep client settings, trial data and credentials out of the repo.
+
+## Development checkpoints after v1.6.1 (not release claims)
+
+| Checkpoint | Decision and boundary retained |
+|---|---|
+| 1–3. Maintenance and upgrades | [Local inventory and upgrades](../integrations/README.md#local-inventory-and-upgrades) distinguish cache from activation. Claude switching and interrupted Codex recovery remain manual. |
+| 4. Context loss | [Manual recovery](../integrations/README.md#recover-a-session) does not resume a task. Event handling does not prove client delivery. |
+| 5–6. Runtime and adoption | [Runtime study](research/11-runtime-capabilities.md) led to [one observation route](../framework/disciplines/verification.md#find-a-runnable-observation), not another inventory. Assessment launches nothing. |
+| 7–8. Diagnostics and Swift | Distinguish failures before adding logs. [Swift runtime guidance](../stacks/swift/guides/xcode-builds/runtime.md) separates live observation from relaunch. A running product journey is still unverified. |
+| 9–10. Continuity | [Decision changes](../framework/disciplines/knowledge.md#when-a-decision-changes) retain still-supported scopes. Longitudinal effectiveness remains unmeasured. |
+| 11. Simplification | Shortened standing and task guidance. Word count alone cannot show better decisions or lower total session cost. |
+| 12. Enforcement | [Go exact-case gate](../stacks/go/onboarding/README.md) addresses a parent-only pass. No broad mandatory hook, new database authority or automatic test reruns. |
+
+Next evidence should come from ordinary authorized work: a live journey across
+reopen and a fresh reader recovering a changed rule. Do not claim those from
+source review or synthetic runner events.

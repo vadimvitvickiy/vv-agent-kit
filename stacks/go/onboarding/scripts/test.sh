@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run this project's tests.
 #
-# Usage: scripts/test.sh [-run PATTERN] [package...]     (defaults to ./...)
+# Usage: scripts/test.sh [--require-pass IMPORT_PATH TEST] [-run PATTERN] [package...]     (defaults to ./...)
 #
 # KIT_TEST_RACE=0 drops -race where cgo is unavailable. KIT_TEST_TIMEOUT sets the
 # go test timeout (default 10m).
@@ -10,9 +10,18 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
 command -v go >/dev/null 2>&1 || { printf 'go not found on PATH\n' >&2; exit 1; }
 
+REQUIRED_PACKAGE=""
+REQUIRED_TEST=""
 RUN=()
 while [ $# -gt 0 ]; do
   case "$1" in
+    --require-pass)
+      if [ -n "$REQUIRED_PACKAGE" ] || [ -z "${2:-}" ] || [ -z "${3:-}" ]; then
+        printf 'Expected one --require-pass IMPORT_PATH TEST\n' >&2
+        exit 2
+      fi
+      command -v jq >/dev/null 2>&1 || { printf 'Exact selection requires jq\n' >&2; exit 1; }
+      REQUIRED_PACKAGE="$2"; REQUIRED_TEST="$3"; shift 3 ;;
     -run)      RUN=(-run "$2"); shift 2 ;;
     -h|--help) sed -n '2,14p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *)         break ;;
@@ -95,6 +104,22 @@ fi
 if [ "$PASSED" -eq 0 ]; then
   printf '\nFAILED: exit 0 but no test passed — check the -run pattern, or whether the packages have tests.\nLog: %s\n' "$LOG" >&2
   exit 1
+fi
+
+# Go can pass a parent even when no requested subtest matched. Use the
+# decoded event identity, not a second interpretation of the -run regex.
+if [ -n "$REQUIRED_PACKAGE" ]; then
+  if ! jq -ne --arg pkg "$REQUIRED_PACKAGE" --arg name "$REQUIRED_TEST" '
+    reduce inputs as $event ({passed:false, rejected:false};
+      if $event.Package == $pkg and $event.Test == $name then
+        if $event.Action == "pass" then .passed = true
+        elif $event.Action == "fail" or $event.Action == "skip" then .rejected = true
+        else . end
+      else . end) | .passed and (.rejected | not)
+  ' "$LOG" >/dev/null; then
+    printf 'Required test not verified: %s %s\nLog: %s\n' "$REQUIRED_PACKAGE" "$REQUIRED_TEST" "$LOG" >&2
+    exit 1
+  fi
 fi
 
 printf '%s passed, %s skipped in %s\nLog: %s\n' "$PASSED" "$SKIPPED" "$ELAPSED" "$LOG"
