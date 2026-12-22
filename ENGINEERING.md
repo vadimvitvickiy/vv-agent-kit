@@ -6,7 +6,7 @@ show that the result meets the user's intent. Use the project's normal tools. In
 The [workflow design](docs/engineering-workflow.md) connects these principles.
 The [eight-point plan](docs/framework-completion.md) is the completed baseline.
 Use the [methodology-first plan](docs/methodology-first.md) and its source
-[methodology](framework/methodology.md). Research cases are examples.
+[methodology](framework/methodology.md). Research cases are examples. See the [active roadmap](docs/roadmap.md) for priorities.
 
 ## Design for an existing product
 

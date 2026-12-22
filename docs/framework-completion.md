@@ -1,7 +1,7 @@
 # Framework completion plan
 
 Scope: improve the existing kit, not a second runtime or a sample product.
-**All eight points addressed in source; independent release review pending.**
+All eight baseline questions were addressed in source. See the [roadmap](roadmap.md) for subsequent release review and remaining evidence.
 Each row links to the research, decision and review record. The [workflow](engineering-workflow.md) defines
 responsibilities; the [research synthesis](research/09-synthesis.md) records the
 first implementation pass. This list is for maintainers, not project policy.

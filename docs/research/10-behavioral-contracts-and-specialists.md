@@ -1,6 +1,6 @@
 # Behavioral contracts and independent specialists: implementation plan
 
-**Status: stages 1–3 implemented on the working branch; not released.**
+Historical proposal. Stages 1–3 and optional briefs shipped by v1.6.1. The checkboxes preserve the original plan, not a live backlog. See the [roadmap](../roadmap.md).
 Stages 4–5 stopped after the semantic review comparison. Keep the semantic
 questions in [ordinary independent review](../../framework/disciplines/review.md#check-the-guarantee-not-just-the-pass),
 without a separate role. A subsequent [responsibility audit](#responsibility-audit)
