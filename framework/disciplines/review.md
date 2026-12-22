@@ -40,7 +40,8 @@ implementation and the author's conclusion. Compare before and after: did a
 promise disappear, an assertion weaken, a fixture narrow, a caller or signal
 drop out, a gate stop running or a new assumption exclude a supported case?
 Check the authority and scope of any change to the guarantee. An approved
-change with matching checks is not a regression.
+change with matching checks is not a regression. For a [partial rollout](knowledge.md#when-a-decision-changes),
+check which callers and records still require the previous guarantee.
 
 Ask what wrong outcome could still produce the supplied result. For example,
 checking that results are nonempty no longer verifies which query won.

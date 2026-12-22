@@ -29,6 +29,18 @@ Use project artifacts, not conversation history, for facts the next engineer nee
 - A fresh reader should be able to predict the edge case, find its check and
   tell which rule applies now. Omit file inventories and commit-by-commit logs.
 
+## When a decision changes
+
+Distinguish the proposal, approved scope, actual rollout and verified outcome.
+None establishes the next. Link the decision and any effective condition; no
+status registry is needed. When a rule changes only for new records, a reader
+must still find the rule and check for existing records. An unsupported old
+client is not the same as an approved compatibility exception.
+
+For a reversal, point from the superseded decision to its successor and keep
+why it changed. Recheck dependent exceptions, migrations and affected callers.
+Reverting code does not by itself reverse policy or undo stored effects.
+
 ## Behavioral contract
 
 Describe the approved rule and its source. Define terms whose interpretation
