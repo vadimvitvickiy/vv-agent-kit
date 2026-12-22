@@ -74,8 +74,10 @@ before reading. Never pass note text as an argument. Concurrent vvkit saves
 serialize; an old revision cannot replace a newer one. Avoid concurrent manual
 edits. This is a local coordination mechanism, not a security sandbox.
 
-A regular `.git` file can redirect a worktree. Its metadata now participates in
-consent, so recheck legacy approvals in linked worktrees after upgrading.
+A regular `.git` file can redirect a worktree. Consent checks fingerprint this
+small Git pointer (at most 8 KiB) without following it. Recheck legacy approvals
+in linked worktrees after upgrading. You can revoke a recognized approval even
+if the checkout marker is invalid. A refusal remains in force at that path.
 A manual edit, replacement, interrupted save or checkout change can make the
 receipt `stale`. Inspect the file and target; reapply the desired policy only
 after review. If `unavailable`, a save may be in progress. Recheck once it

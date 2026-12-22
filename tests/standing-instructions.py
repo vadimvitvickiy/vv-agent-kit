@@ -277,6 +277,33 @@ class StandingInstructions(unittest.TestCase):
             run('--save', revision, '--apply', ok=False)
             self.assertFalse(note.exists())
 
+            # Losing identity evidence must never prevent revocation.
+            moved = project / '.git-real'
+            for choice in [('--disable-auto',), ('--policy', 'ask'), ('--policy', 'session')]:
+                run('--policy', 'maintain', '--apply')
+                pointer.rename(moved)
+                pointer.symlink_to(moved)
+                self.assertEqual(run('--discover'), '')
+                run(*choice, '--apply')
+                pointer.unlink()
+                moved.rename(pointer)
+                self.assertNotIn('revision', json.loads(run('--status')))
+            pointer.write_bytes(b'gitdir: ' + b'x' * 8192)
+            run('--policy', 'maintain', '--apply', ok=False)
+
+    def test_same_tick_git_pointer(self):
+        identity = runpy.run_path(str(ROOT / 'integrations/notes.py'))['identity']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            pointer = root / '.git'
+            pointer.write_text('gitdir: ../one')
+            info = pointer.lstat()
+            original = Path.lstat
+            with patch.object(Path, 'lstat', lambda p: info if p == pointer else original(p)):
+                before = identity(root, root / 'missing')
+                pointer.write_text('gitdir: ../two')
+                self.assertNotEqual(before, identity(root, root / 'missing'))
+
     def test_interrupted_knowledge_save(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp).resolve()

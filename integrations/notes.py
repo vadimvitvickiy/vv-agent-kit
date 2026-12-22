@@ -53,6 +53,22 @@ def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def pointer_stamp(path, info):
+    # Never follow the pointer or interpret its target. Timestamps alone can
+    # miss a same-tick rewrite on a coarse filesystem.
+    if info.st_nlink != 1 or info.st_size > 8192:
+        raise ValueError('unsupported worktree pointer')
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as stream:
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(info, opened) or opened.st_nlink != 1:
+            raise ValueError('worktree pointer changed')
+        data = stream.read(8193)
+    if len(data) != info.st_size or not data.startswith(b'gitdir: '):
+        raise ValueError('invalid worktree pointer')
+    return f'{info.st_ctime_ns}:{hashlib.sha256(data).hexdigest()}'
+
+
 def identity(root, note, include_note=True):
     # Directory metadata changes during ordinary work. A regular .git file,
     # however, is a worktree pointer; even an in-place edit must invalidate consent.
@@ -63,7 +79,7 @@ def identity(root, note, include_note=True):
             if stat.S_ISDIR(info.st_mode):
                 change = 0
             elif path != root and stat.S_ISREG(info.st_mode):
-                change = info.st_ctime_ns
+                change = pointer_stamp(path, info)
             else:
                 raise ValueError('unsupported checkout marker')
             parts.append(f'{info.st_dev}:{info.st_ino}:{change}')
@@ -74,7 +90,8 @@ def identity(root, note, include_note=True):
 
 
 def approval(root, note, mode, nonce):
-    stamp = identity(root, note, mode != 'session')
+    # A refusal grants no access and survives a change of checkout identity.
+    stamp = note.parent.name if mode == 'session' else identity(root, note)
     return f'{mode}:{nonce}:' + digest(f'{mode}:{nonce}:{stamp}')
 
 
@@ -85,18 +102,22 @@ def preference(note):
     return {'mode': default or 'ask'}
 
 
+def receipt(marker):
+    saved = metadata(marker)
+    if saved is not None and not re.fullmatch('(?:(?:maintain|read|session):[0-9a-f]{32}:)?[0-9a-f]{64}', saved):
+        raise ValueError('invalid discovery marker')
+    return saved
+
+
 def resolve(root, note):
-    saved = metadata(note.parent / '.discover')
+    saved = receipt(note.parent / '.discover')
     if saved is None:
         return preference(note)
-    if re.fullmatch('[0-9a-f]{64}', saved):
+    if ':' not in saved:
         mode = 'reference'
         valid = saved == identity(root, note)
     else:
-        match = re.fullmatch('(maintain|read|session):([0-9a-f]{32}):[0-9a-f]{64}', saved)
-        if not match:
-            raise ValueError('invalid discovery marker')
-        mode, nonce = match.groups()
+        mode, nonce, _ = saved.split(':')
         valid = saved == approval(root, note, mode, nonce)
     if not valid:
         return {'mode': 'stale'}
@@ -204,7 +225,9 @@ def command(options):
     apply = options.apply
     root, note = location()
     folder = note.parent
-    private(note)
+    revoke = mode == 'disable' or options.policy in ('ask', 'session')
+    if not revoke and not options.default:
+        private(note)
     if options.default:
         folder = note.parents[2]
         print(('Set' if apply else 'Preview') + f': {options.default} for undecided checkouts only')
@@ -235,10 +258,8 @@ def command(options):
             save(root, note, options.save, data)
             return
         marker = folder / '.discover'
-        before = metadata(marker)
-        if before is not None:
-            resolve(root, note)  # Reject unrecognized metadata before any mutation.
-        exists = private(note)
+        before = receipt(marker)
+        exists = None if revoke else private(note)
         if mode == 'disable' or options.policy == 'ask':
             configure(marker, before, None)
         elif options.policy:
