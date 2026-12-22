@@ -1,5 +1,5 @@
 #!/usr/bin/env -S python3 -I -S
-"""Manage portable activation or start onboarding in the caller’s working directory."""
+"""Manage portable activation or recover guidance or start onboarding in the caller’s working directory."""
 import argparse
 import json
 import os
@@ -12,8 +12,8 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] in ('install', 'status', 'update', 'uninstall'):
         manager = root / 'manage.py' if (root / 'VERSION').is_file() else root / 'integrations/manage.py'
         os.execv(sys.executable, [sys.executable, '-I', '-S', str(manager), *sys.argv[1:]])
-    parser = argparse.ArgumentParser(description=__doc__, usage='vvkit {init,reconcile} [--print | -- CLIENT [ARGS...]]\n       vvkit {install,status,update,uninstall} [freehand|codex|claude] [--apply]')
-    parser.add_argument('action', choices=['init', 'reconcile'])
+    parser = argparse.ArgumentParser(description=__doc__, usage='vvkit recover [--print]\n       vvkit {init,reconcile} [--print | -- CLIENT [ARGS...]]\n       vvkit {install,status,update,uninstall} [freehand|codex|claude] [--apply]')
+    parser.add_argument('action', choices=['init', 'reconcile', 'recover'])
     parser.add_argument('--print', action='store_true', dest='preview', help='print the request without launching a client')
     args = sys.argv[1:]
     command = []
@@ -23,6 +23,19 @@ def main():
         if not command:
             parser.error('expected a client after --')
     options = parser.parse_args(args)
+    if options.action == 'recover':
+        if command:
+            parser.error('recover only prints instructions; paste them into the intended session')
+        method = root / 'framework/methodology.md'
+        try:
+            if not method.read_text(encoding='utf-8').strip():
+                parser.error('empty methodology; check the trusted kit')
+        except (OSError, UnicodeError) as error:
+            parser.error(f'cannot restore guidance: {error}')
+        print(f'Read {json.dumps(str(method), ensure_ascii=False)} and the current target project rules. '
+              'Restore guidance only. Do not execute prior tasks or repeat external actions. '
+              'Report missing guidance or confirm readiness and wait for my request.')
+        return
     for name in ('START.md', 'framework/methodology.md', 'framework/workflows/adopt.md', 'stacks/README.md'):
         if not (root / name).is_file():
             parser.error(f'missing {name}; keep the bundle together and link the launcher instead of copying it')

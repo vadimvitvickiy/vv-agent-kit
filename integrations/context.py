@@ -11,11 +11,11 @@ def context(root, full=False):
     if not method.is_file() or not activation or not version:
         raise ValueError('incomplete kit')
     path = json.dumps(str(method), ensure_ascii=False)
-    if not full:
-        return f'vvkit v{version}: {activation}\nMethodology: {path}'
     text = method.read_text(encoding='utf-8')
     if not text.strip():
         raise ValueError('empty methodology')
+    if not full:
+        return f'vvkit v{version}: {activation}\nMethodology: {path}'
     return (
         f'vvkit — standing instructions v{version}\n{activation}\n'
         f'Apply the methodology below. Resolve links from {json.dumps(str(method.parent), ensure_ascii=False)}. '

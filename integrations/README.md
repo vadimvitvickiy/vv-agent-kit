@@ -55,6 +55,26 @@ acting. A child still needs the applicable project rules and authorized brief.
 The workflow, disciplines and [stack resources](../stacks/README.md) remain on
 disk. Hook support, trust and sandbox access vary with the client and version.
 
+## Recover a session
+
+| Delivery path | Fresh session | Resume or compaction | Child task |
+|---|---|---|---|
+| Freehand 0.1.6 portable | Global instructions at start | Do not assume replay; use `/vvkit` if trusted, or the prompt below | Supply the trusted path and scoped assignment explicitly |
+| Codex or Claude native | Full methodology on trusted `SessionStart` | Full only if that event fires again; a prompt reminder points back to the file | Short reminder only if `SubagentStart` fires |
+| Other portable entry | Depends on client loading its instructions | No lifecycle hooks from vvkit | No inherited context assumed |
+
+When automatic delivery is missing, run `./vvkit recover` from the trusted
+checkout or export you intend to use. Check the path and paste the printed
+prompt into the affected conversation. It never invokes a client, reads a
+transcript or changes settings. Use it instead of a shadowed `/vvkit` skill.
+Confirm the methodology and applicable project instructions were actually
+read. Then restate the intended task and its limits. If the kit is inaccessible
+or the client retained conflicting versions, stop and resolve that first.
+Restoring instructions cannot restore prior permissions or prove a write succeeded.
+
+A fixture invoking hooks with `resume` or `compact` verifies the response,
+not that a particular client emits or delivers the event.
+
 ## Optional Swift test discovery
 
 The default export has no skills. To add the `writing-swift-tests` adapter,

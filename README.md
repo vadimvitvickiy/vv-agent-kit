@@ -95,6 +95,8 @@ need to mention vvkit. To check a fresh session, look for reads of the installed
 activation unverified” means the command has not observed a session. If a long
 session loses the guidance after compaction, use `/vvkit` or start fresh.
 Freehand does not automatically reinsert the instructions on every prompt.
+For any client, `./vvkit recover` prints a [recovery prompt](integrations/README.md#recover-a-session)
+to paste into the affected session without launching another agent.
 
 To update or remove the managed instructions, preview `./vvkit update freehand`
 or `./vvkit uninstall freehand` from the kit checkout, then repeat with

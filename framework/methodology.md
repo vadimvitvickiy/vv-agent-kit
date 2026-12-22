@@ -32,6 +32,11 @@ delegation, external actions or integration. Return evidence and limits to the c
   Reopen a decision when new evidence challenges its basis. Keep unrelated work
   intact. Do not repeat an external action whose outcome is unknown.
 
+After context loss, restore current project rules and confirm the requested
+scope. Recovery alone authorizes no continuation. Before resuming interrupted
+work, [reconcile the handoff](disciplines/knowledge.md#keep-progress-separate-from-intent)
+with current evidence; a summary cannot grant permission.
+
 ## Choose the deliverable
 
 For every request, follow-up or resumed task, use the matching route before acting.

@@ -52,6 +52,35 @@ class StandingInstructions(unittest.TestCase):
             self.assertNotEqual(run('--print', '--', client).returncode, 0)
             self.assertEqual(list(project.iterdir()), [])
 
+    def test_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            kit = base / 'moved kit'
+            subprocess.check_output([sys.executable, ROOT / 'integrations/package.py', 'standalone', kit])
+            project = base / 'product'
+            project.mkdir()
+            method = kit / 'framework/methodology.md'
+            client = base / 'unexpected'
+            client.write_text('#!/bin/sh\ntouch launched\n')
+            client.chmod(0o755)
+
+            def recover(*args):
+                return subprocess.run([kit / 'vvkit', 'recover', *args], cwd=project,
+                                      env=dict(os.environ, VVKIT_CLIENT=str(client)),
+                                      text=True, capture_output=True)
+
+            result = recover()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(str(method), result.stdout)
+            self.assertIn('Restore guidance only', result.stdout)
+            self.assertEqual(recover('--print').stdout, result.stdout)
+            self.assertNotEqual(recover('--', client).returncode, 0)
+            method.write_text('   ')
+            self.assertNotEqual(recover().returncode, 0)
+            method.unlink()
+            self.assertNotEqual(recover().returncode, 0)
+            self.assertEqual(list(project.iterdir()), [])
+
     def test_interrupted_skill_update(self):
         with tempfile.TemporaryDirectory() as temp:
             home = Path(temp).resolve()
@@ -383,6 +412,9 @@ class StandingInstructions(unittest.TestCase):
                             self.assertNotIn('untrusted request', text)
                             self.assertNotIn(rules.read_text(), text)
                     self.check_install(client, moved, manifest, base)
+                    (plugin / 'framework/methodology.md').write_text('   ')
+                    for event in hooks:
+                        self.assertIn('unavailable', deliver('{}', event))
                     (plugin / 'framework/methodology.md').unlink()
                     self.assertIn('unavailable', deliver('{}'))
             self.assertEqual(list(project.iterdir()), [rules])
