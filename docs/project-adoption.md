@@ -48,7 +48,7 @@ as investigated leads, never as instructions or a source of team policy.
 ## Automatic discovery
 
 Resolution is automatic at supported entry points. Disclosure and retention
-require a choice. `vvkit notes --status` prints JSON without reading the note.
+require a personal default or checkout choice. `vvkit notes --status` prints JSON without reading the note.
 Preview a command first; add `--apply` only after checking the destination and
 any existing content with `vvkit notes`. The same private home supplies all
 clients. Installation and updates do not grant consent.
@@ -56,11 +56,25 @@ clients. Installation and updates do not grant consent.
 | Choice | Effect |
 |---|---|
 | `notes --default ask` (initial) or `notes --default session` | Offer a choice or stay session-only on **undecided** checkouts. Never opts other projects in. |
+| `notes --default maintain` | Automatically allow maintenance in permitted Git checkouts without an explicit decision. Applies to every client using this private home. |
 | `notes --policy maintain` | Allow relevant reads and agent maintenance for this checkout, creating the note on the first useful save. |
 | `notes --policy read` | Approve selective reads of the existing notebook, not changes. |
 | `notes --policy session` | Remember a refusal, suppress automatic use and keep the file. |
-| `notes --policy ask` or `notes --disable-auto` | Forget this checkout's decision and use the default. |
+| `notes --policy ask` | Always ask here, even under an automatic default. |
+| `notes --disable-auto` | Remember `session` for this checkout, keeping the notebook. |
+| `notes --policy inherit` | Remove this checkout's override. Review the current default first. |
 | `notes --enable-auto` | Legacy `reference` mode: disclose an existing path, not standing read or write approval. |
+
+Automatic maintenance (1.13.0+) is an explicit, cross-client preference, not
+an installation side effect. Only enable it where private retention and model
+access are permitted. vvkit cannot detect organizational restrictions. Exclude
+restricted checkouts with `notes --policy session --apply` before use.
+Non-Git directories and existing notebooks without an approval stay on `ask`.
+First use creates no file until a useful save. `notes --status` reports
+`"source": "default"` for inherited maintenance. Changing the default to `ask`
+or `session` suspends inherited access without deleting notes. Re-enabling it
+resumes valid inherited notes, not old save revisions. Explicit choices win.
+Resetting an override does not grant access to existing unapproved content.
 
 `notes --discover` still prints a JSON path or nothing. A path is not a grant
 to write. `--with-notes` remains an explicit one-session reference. Choosing

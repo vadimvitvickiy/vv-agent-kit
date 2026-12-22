@@ -578,7 +578,7 @@ def main():
         parser.error('specify one client and a modifying action with --apply')
     if args.action == 'install':
         print('Personal knowledge: ask before retaining by default; installation grants no consent.')
-        print('Choose notes --default ask|session or, from a permitted checkout, notes --policy maintain|read|session.')
+        print('Choose notes --default ask|session|maintain or, from a permitted checkout, notes --policy maintain|read|session.')
         print('Preview first; add --apply to confirm. Existing preferences are preserved.')
     clients = [args.client] if args.client else list(CLIENTS)
     failed = False

@@ -109,23 +109,39 @@ def notebook_digest(note):
 
 def approval(root, note, mode, nonce, content=None):
     # A refusal grants no access and survives a change of checkout identity.
-    stamp = note.parent.name if mode == 'session' else identity(root, note)
+    stamp = note.parent.name if mode in ('session', 'ask') else identity(root, note)
     prefix = f'{mode}:{nonce}'
-    if mode == 'maintain':
+    if mode in ('maintain', 'auto'):
         prefix += ':' + (content if content is not None else notebook_digest(note))
     return prefix + ':' + digest(f'{prefix}:{stamp}')
 
 
 def preference(note):
-    default = metadata(note.parents[2] / '.knowledge-default')
-    if default not in (None, 'ask', 'session'):
-        raise ValueError('invalid knowledge preference')
-    return {'mode': default or 'ask'}
+    value = metadata(note.parents[2] / '.knowledge-default')
+    if value in (None, 'ask', 'session') or re.fullmatch('maintain:[0-9a-f]{32}', value):
+        return value or 'ask'
+    raise ValueError('invalid knowledge preference')
+
+
+def inherited(root, note, saved=None):
+    # Never adopt existing notes with no receipt. Outside Git there is no
+    # reliable checkout boundary, so maintenance needs an explicit choice.
+    default = preference(note)
+    if not default.startswith('maintain:'):
+        return {'mode': default}
+    if not os.path.lexists(root / '.git') or (saved is None and private(note)):
+        return {'mode': 'ask'}
+    generation = saved or identity(root, note)
+    result = {'mode': 'maintain', 'source': 'default', 'revision': digest(default + ':' + generation)}
+    if saved is not None:
+        result['path'] = str(note)
+    return result
 
 
 def receipt(marker):
     saved = metadata(marker)
-    pattern = r'(?:(?:maintain:[0-9a-f]{32}:[0-9a-f]{64}|(?:maintain|read|session):[0-9a-f]{32}):)?[0-9a-f]{64}'
+    pattern = (r'(?:(?:(?:maintain|auto):[0-9a-f]{32}:[0-9a-f]{64}|'
+               r'(?:maintain|read|session|ask):[0-9a-f]{32}):)?[0-9a-f]{64}')
     if saved is not None and not re.fullmatch(pattern, saved):
         raise ValueError('invalid discovery marker')
     return saved
@@ -134,7 +150,7 @@ def receipt(marker):
 def resolve(root, note):
     saved = receipt(note.parent / '.discover')
     if saved is None:
-        return preference(note)
+        return inherited(root, note)
     if ':' not in saved:
         mode = 'reference'
         valid = saved == identity(root, note)
@@ -145,8 +161,10 @@ def resolve(root, note):
         valid = saved == approval(root, note, mode, nonce, fields[0])
     if not valid:
         return {'mode': 'stale'}
+    if mode == 'auto':
+        return inherited(root, note, saved)
     result = {'mode': mode}
-    if mode != 'session' and private(note):
+    if mode not in ('session', 'ask') and private(note):
         result['path'] = str(note)
     if mode == 'maintain':
         result['revision'] = digest(saved)
@@ -157,7 +175,7 @@ def status():
     try:
         root, note = location()
         if not note.parent.exists():
-            return preference(note)
+            return inherited(root, note)
         # Never combine an earlier consent check with a later publication.
         # Hooks must not wait for a writer: an occupied notebook is unavailable.
         fd = os.open(note.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -224,7 +242,7 @@ def save(root, note, revision, data):
     def current():
         if location() != (root, note) or resolve(root, note).get('revision') != revision:
             raise ValueError('missing or stale maintenance approval; inspect status and reread before saving')
-        if previous.split(':')[2] != notebook_digest(note):
+        if previous is not None and previous.split(':')[2] != notebook_digest(note):
             raise ValueError('notebook contents changed; review and reapprove before saving')
     current()
     if not data.strip() or len(data) > 65536 or '\0' in data.decode('utf-8'):
@@ -232,7 +250,8 @@ def save(root, note, revision, data):
     expected = publish(note, data, current)
     # If interrupted between publications, the previous consent is stale, not
     # a blanket approval of whatever now occupies the path.
-    updated = approval(root, note, 'maintain', secrets.token_hex(16), hashlib.sha256(data).hexdigest())
+    mode = 'auto' if previous is None or previous.startswith('auto:') else 'maintain'
+    updated = approval(root, note, mode, secrets.token_hex(16), hashlib.sha256(data).hexdigest())
     info = private(note)
     if (not info or not os.path.samestat(expected, info) or expected.st_ctime_ns != info.st_ctime_ns
             or location() != (root, note) or checkout != identity(root, note, include_note=False)):
@@ -251,12 +270,14 @@ def command(options):
     apply = options.apply
     root, note = location()
     folder = note.parent
-    revoke = mode == 'disable' or options.policy in ('ask', 'session')
+    revoke = mode == 'disable' or options.policy in ('ask', 'session', 'inherit')
     if not revoke and not options.default:
         private(note)
     if options.default:
         folder = note.parents[2]
         print(('Set' if apply else 'Preview') + f': {options.default} for undecided checkouts only')
+        if options.default == 'maintain':
+            print('Allow personal knowledge maintenance in permitted Git checkouts; existing choices win.')
     elif options.policy or mode:
         print(('Set' if apply else 'Preview') + f': {options.policy or mode} for this checkout')
     elif options.save is None:
@@ -264,36 +285,56 @@ def command(options):
     if not apply:
         return
     data = sys.stdin.buffer.read(65537) if options.save is not None else None
-    if not folder.exists() and (mode == 'disable' or options.policy == 'ask'):
-        return
-    if options.save is None:
-        location(create=True, global_only=bool(options.default))
+    if options.save is not None and not folder.exists():
+        if status().get('revision') != options.save:
+            raise ValueError('missing or stale maintenance approval')
+    location(create=True, global_only=bool(options.default))
+    # Default changes take an exclusive home lock. Keep it shared while
+    # publishing inherited saves so revocation cannot race the commit.
+    home_fd = os.open(note.parents[2], os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(home_fd, fcntl.LOCK_EX if options.default else fcntl.LOCK_SH)
+        if not os.path.samestat(os.fstat(home_fd), note.parents[2].stat()):
+            raise ValueError('personal storage changed')
+        if options.default:
+            pref = folder / '.knowledge-default'
+            old = metadata(pref)
+            if preference(note).split(':')[0] != options.default:
+                value = 'maintain:' + secrets.token_hex(16) if options.default == 'maintain' else options.default
+                configure(pref, old, value)
+            return
+        update(root, note, options, data)
+    finally:
+        os.close(home_fd)
+
+
+def update(root, note, options, data):
+    folder = note.parent
+    mode = options.mode
     fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
         if location() != (root, note) or not os.path.samestat(os.fstat(fd), folder.stat()):
             raise ValueError('checkout or private storage changed')
-        if options.default:
-            pref = folder / '.knowledge-default'
-            old = metadata(pref)
-            if old not in (None, 'ask', 'session'):
-                raise ValueError('invalid knowledge preference')
-            configure(pref, old, options.default)
-            return
         if options.save is not None:
             save(root, note, options.save, data)
             return
         marker = folder / '.discover'
         before = receipt(marker)
-        exists = None if revoke else private(note)
-        if mode == 'disable' or options.policy == 'ask':
+        if options.policy == 'inherit':
             configure(marker, before, None)
-        elif options.policy:
+            return
+        if mode == 'disable' or options.policy in ('ask', 'session'):
+            policy = 'session' if mode == 'disable' else options.policy
+            configure(marker, before, approval(root, note, policy, secrets.token_hex(16)))
+            return
+        exists = private(note)
+        if options.policy:
             if options.policy == 'read' and not exists:
                 raise ValueError('create and review the private notebook first')
             configure(marker, before, approval(root, note, options.policy, secrets.token_hex(16)))
         elif mode == 'enable':
-            if not exists or before not in (None, identity(root, note)):
+            if not exists or (before not in (None, identity(root, note)) and not before.startswith(('session:', 'ask:'))):
                 raise ValueError('review the private notebook and existing policy before enabling discovery')
             configure(marker, before, identity(root, note))
         elif not exists:

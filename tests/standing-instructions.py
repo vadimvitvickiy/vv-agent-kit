@@ -196,6 +196,92 @@ class StandingInstructions(unittest.TestCase):
             self.assertEqual(note.read_text(), 'external change')
             self.assertEqual(sorted(p.name for p in checkout.rglob('*')), ['.git', 'src'])
 
+    def test_automatic_default(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            project, peer, private = base / 'repo', base / 'other', base / 'private'
+            for path in (project, peer):
+                (path / '.git').mkdir(parents=True)
+            env = dict(os.environ, VVKIT_HOME=str(private))
+
+            def notes(*args, cwd=project, ok=True, data=''):
+                proc = subprocess.run([ROOT / 'vvkit', 'notes', *args], env=env, cwd=cwd,
+                                      input=data, text=True, capture_output=True)
+                self.assertEqual(proc.returncode == 0, ok, proc.stderr)
+                return proc.stdout.strip()
+
+            def status(cwd=project):
+                return json.loads(notes('--status', cwd=cwd))
+
+            notes('--default', 'maintain')
+            self.assertFalse(private.exists())
+            notes('--default', 'maintain', '--apply')
+            self.assertEqual(status(base), {'mode': 'unavailable'})
+            (base / 'ordinary').mkdir()
+            self.assertEqual(status(base / 'ordinary'), {'mode': 'ask'})
+            first = status()
+            self.assertEqual(first['mode'], 'maintain')
+            self.assertEqual(first['source'], 'default')
+            self.assertNotIn('path', first)
+            self.assertNotEqual(first['revision'], status(peer)['revision'])
+            self.assertFalse((private / 'projects').exists())
+            notes('--save', first['revision'], '--apply', cwd=peer, data='wrong', ok=False)
+            self.assertFalse((private / 'projects').exists())
+            notes('--save', first['revision'], '--apply', data='first')
+            saved = status()
+            note = Path(saved['path'])
+            self.assertEqual(note.read_text(), 'first')
+            self.assertEqual(json.loads(notes('--discover')), str(note))
+            notes('--save', saved['revision'], '--apply', data='second')
+            last = status()['revision']
+            notes('--default', 'session', '--apply')
+            self.assertEqual(status(), {'mode': 'session'})
+            self.assertEqual(notes('--discover'), '')
+            notes('--save', last, '--apply', data='stale', ok=False)
+            notes('--default', 'maintain', '--apply')
+            self.assertEqual(status()['path'], str(note))
+            notes('--save', last, '--apply', data='stale', ok=False)
+            self.assertEqual(note.read_text(), 'second')
+            notes('--policy', 'read', '--apply')
+            self.assertEqual(status()['mode'], 'read')
+            self.assertNotIn('revision', status())
+            notes('--policy', 'session', '--apply')
+            self.assertEqual(status(), {'mode': 'session'})
+            notes('--disable-auto', '--apply', cwd=peer)
+            self.assertEqual(status(peer), {'mode': 'session'})
+            notes('--policy', 'inherit', '--apply', cwd=peer)
+            self.assertEqual(status(peer)['mode'], 'maintain')
+            notes('--default', 'session', '--apply')
+            notes('--policy', 'ask', '--apply', cwd=peer)
+            notes('--default', 'maintain', '--apply')
+            self.assertEqual(status(peer), {'mode': 'ask'})
+            self.assertEqual(status(), {'mode': 'session'})
+            self.assertEqual(list(project.iterdir()), [project / '.git'])
+
+    def test_automatic_default_preserves_prior_choices(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            env = dict(os.environ, VVKIT_HOME=str(base / 'private'))
+            def run(project, *args):
+                return subprocess.check_output([ROOT / 'vvkit', 'notes', *args], text=True,
+                                               cwd=project, env=env).strip()
+            for choice in ('manual', 'reference', 'read', 'maintain', 'session'):
+                project = base / choice
+                (project / '.git').mkdir(parents=True)
+                run(project, '--apply')
+                if choice == 'reference':
+                    run(project, '--enable-auto', '--apply')
+                elif choice != 'manual':
+                    run(project, '--policy', choice, '--apply')
+            run(base / 'manual', '--default', 'maintain', '--apply')
+            for choice in ('manual', 'reference', 'read', 'maintain', 'session'):
+                result = json.loads(run(base / choice, '--status'))
+                self.assertEqual(result['mode'], 'ask' if choice == 'manual' else choice)
+                if choice == 'manual':
+                    self.assertNotIn('path', result)
+            run(base / 'manual', '--default', 'session', '--apply')
+            self.assertEqual(json.loads(run(base / 'maintain', '--status'))['mode'], 'maintain')
+
     def test_knowledge_isolation(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp).resolve()

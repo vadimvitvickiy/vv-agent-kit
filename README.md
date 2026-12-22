@@ -161,6 +161,8 @@ conversations or guarantee that an agent will save every decision.
 |---|---|
 | Allow reads of an existing notebook, not edits | `vvkit notes --policy read --apply` |
 | Stop automatic use without deleting the notebook | `vvkit notes --policy session --apply` |
+| Automatically maintain personal knowledge in permitted Git checkouts (1.13.0+) | `vvkit notes --default maintain --apply` |
+| Return undecided checkouts to asking first | `vvkit notes --default ask --apply` |
 | Skip offers in all undecided checkouts | `vvkit notes --default session --apply` |
 
 Separate clones and worktrees have separate notes. Branches in one checkout

@@ -23,8 +23,8 @@ def main():
     for flag, mode in [('enable-auto', 'enable'), ('disable-auto', 'disable'), ('discover', 'discover')]:
         group.add_argument('--' + flag, dest='mode', action='store_const', const=mode)
     group.add_argument('--status', dest='mode', action='store_const', const='status', help='knowledge permissions as JSON')
-    group.add_argument('--policy', choices=['ask', 'session', 'read', 'maintain'], help='checkout permission (ask resets)')
-    group.add_argument('--default', choices=['ask', 'session'], help='preference for undecided checkouts')
+    group.add_argument('--policy', choices=['ask', 'session', 'read', 'maintain', 'inherit'], help='checkout permission (inherit resets)')
+    group.add_argument('--default', choices=['ask', 'session', 'maintain'], help='personal default; maintain applies to Git checkouts')
     group.add_argument('--save', metavar='REVISION', help='replace approved notebook from stdin with --apply')
     args = sys.argv[1:]
     command = []

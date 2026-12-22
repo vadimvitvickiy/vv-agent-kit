@@ -26,7 +26,9 @@ client permissions and any stricter request. Never change policy yourself.
 - `reference`: path disclosure only; require permission before reading.
   `read` and `maintain` allow relevant reads of the returned path. An explicit
   one-session reference is scoped to the user's request, not a standing grant.
-- `maintain`: during authorized changes, proactively consolidate durable intent,
+- `maintain`: a personal default or checkout choice authorizes maintenance,
+  never an exception to data handling rules. If retention is prohibited or
+  unclear, stay session-only. During authorized changes, proactively consolidate durable intent,
   rationale, constraints and discriminating checks with sources. Skip facts
   easily derived from the product, no-op updates, secrets, source copies,
   conversation logs and run histories. Never write on a read-only task.
