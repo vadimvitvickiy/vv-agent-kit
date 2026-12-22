@@ -31,7 +31,9 @@ A missing span may indicate sampling or broken propagation. Do not infer a
 missing write from its absence. Time each boundary that could explain the
 symptom; avoid logging identical errors at every layer.
 
-## The kit's conflicting defaults
+## Historical conflicts at the research baseline
+
+The examples below describe the old defaults. Current guidance uses explicit privacy and allowlisted fields.
 
 [Shared logging](../../framework/disciplines/observability.md) recommends dense client
 entry logging and whole models while also forbidding personal data. The

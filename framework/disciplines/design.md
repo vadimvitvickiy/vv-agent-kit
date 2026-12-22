@@ -94,6 +94,9 @@ defect as a requirement or introduce abstractions for hypothetical needs.
 
 - Compare alternatives where there is a real trade-off. Name the affected caller,
   what stays true, how failure would appear and how to verify the result.
+- When materially different failures look alike, [identify the first distinguishing observation](observability.md).
+  Name an existing signal, the smallest missing observation or an access gap.
+  A design request alone does not authorize instrumentation or fault injection.
 - Keep durable decisions with the project's designs. Distinguish requirements
   from assumptions. Resolve contradictions rather than guessing product intent.
 - When implementation is authorized, carry the decision into the

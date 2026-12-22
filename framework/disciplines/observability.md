@@ -1,9 +1,15 @@
-# Writing logs
+# Diagnosing failures during development
 
 **Choose the question before the signal.** When two causes look the same to
 users, identify where they diverge. Reuse existing instrumentation first.
 Implement the smallest missing observation with the behavior and its tests.
 A pure transformation usually needs a focused test, not a new event stream.
+
+For a stale list after saving, inspect the committed record for that operation,
+then the publication and the active consumer. A correct record with no update
+narrows the search; it does not prove which subscriber failed. Prefer a fixture,
+explicit result or state inspection if that already distinguishes the causes.
+If neither branch is observable, report the gap rather than guessing.
 
 ## Follow one operation
 

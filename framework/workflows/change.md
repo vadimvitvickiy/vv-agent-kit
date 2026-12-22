@@ -29,7 +29,7 @@ implementation is not permission to violate them.
    contracts before editing. Decide whether to extend or refactor first.
 3. **Which observation rules out a plausible wrong result?** Derive it from
    the [behavioral contract](../disciplines/knowledge.md#behavioral-contract),
-   not the proposed solution. Check uncertain prerequisites early. Identify
+   not the proposed solution. For a running outcome, [check the route](../disciplines/verification.md#find-a-runnable-observation) early. Identify
    failure modes that would look alike and how to distinguish them. For dependent changes [plan](../disciplines/planning.md)
    around those decisions. Otherwise move directly to the correction.
 
