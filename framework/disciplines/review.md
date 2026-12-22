@@ -109,17 +109,11 @@ Convention after, and only where established — [comments](comments.md) for ove
 
 ## Review against the requirements
 
-- A plan, design or ticket is input. Check everything it asks for is present; flag every deviation for
-  the author to confirm. A problem in the plan itself: say so.
-- Where the design is silent, judge by what a reasonable user would expect, graded by effect.
-- Before the verdict, list each behavior you set aside as outside the requirements, one line with the
-  reason. The author rules on each.
-
-## Finding nothing is a result
-
-- Say so plainly. Manufactured findings teach the author to skim, and the next Critical gets skimmed.
-- Do not imply a check that never ran. A PR description is context, not proof; a limit on what you
-  could verify gets one sentence.
+Compare the result with the approved brief. Flag deviations and defects in
+that brief. Where intent is unclear, describe the user impact and unresolved
+choice; don't invent a requirement. Identify consequential exclusions and why.
+If nothing material was found, say so. Report limits; a PR description is not
+execution evidence.
 
 ## Output shape
 

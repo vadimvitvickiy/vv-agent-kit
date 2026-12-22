@@ -5,37 +5,28 @@ view: what must change, what must stay true, how to tell and what was observed.
 A sentence is enough for a local correction. For longer work use the project's
 existing plan. Do not invent a parallel record.
 
-**Scope:** Answer the requested question. A reference does not authorize edits,
-delegation, external actions or integration. Return evidence and limits to the caller.
-
 ## Rules that travel with the work
 
-- **Respect project authority.** Start with the target project's `AGENTS.md`
-  where present. Read applicable local rules, linked procedures and documents for
-  the task, and the affected feature's requirements. Follow approved constraints even
-  when another design seems preferable. A convention or existing violation
-  is not permission to override a rule. If requirements conflict, identify
-  the conflict and obtain an authorized decision before dependent work.
-- **Maintain the project contract.** With every authorized change, check and
-  [update affected rules and documents](disciplines/project-guidance.md#maintain-the-contract-with-the-change)
+- **Respect scope.** References grant no permission to edit, delegate, integrate
+  or act externally. A design is not implementation authority. Review is read-only.
+- **Follow project authority.** Start with the target project's `AGENTS.md`
+  where present, applicable local instructions, linked procedures and feature
+  requirements. Neither convention nor existing violations override approved
+  constraints. Resolve technical facts yourself. Ask when a conflict or open
+  choice changes product behavior, authority or safety, before dependent work.
+- **Maintain the contract.** With authorized changes, [update affected rules and documents](disciplines/project-guidance.md#maintain-the-contract-with-the-change)
   before review. Keep accurate records intact. Report missing authority or
-  required updates instead of silently leaving drift. Never turn a deviation
-  into policy. Read-only work reports gaps without editing.
-- **Respect the request.** Investigate
-  technical unknowns yourself. Ask only when the unresolved choice changes a
-  product outcome, authority or safety. A design is not permission to implement.
-- **Preserve meaning.** At every handoff carry the same scope, affected revision,
-  authority and acceptance criteria. A specialist returns the answer, evidence
-  and remaining uncertainty, not a second workflow. A lack of evidence cannot
-  turn into a pass. Review alone never authorizes edits or integration.
-- **Pay for the next decision only.** Follow the relevant link, not every link.
-  Reopen a decision when new evidence challenges its basis. Keep unrelated work
-  intact. Do not repeat an external action whose outcome is unknown.
+  required updates. Never turn a deviation into policy.
+- **Preserve meaning.** Carry scope, revision, authority and acceptance criteria
+  through handoffs. Return evidence and limits to the caller, not a second
+  workflow. Missing evidence is not a pass.
+- **Pay for the next decision only.** Follow relevant links. Reopen decisions
+  challenged by new evidence. Preserve unrelated work. Never repeat an external
+  action whose outcome is unknown.
 
-After context loss, restore current project rules and confirm the requested
-scope. Recovery alone authorizes no continuation. Before resuming interrupted
-work, [reconcile the handoff](disciplines/knowledge.md#keep-progress-separate-from-intent)
-with current evidence; a summary cannot grant permission.
+After context loss, restore project rules and confirm scope. Recovery alone
+never authorizes continuation. [Reconcile interrupted work](disciplines/knowledge.md#keep-progress-separate-from-intent)
+against current evidence, not presumed consent from a summary.
 
 ## Choose the deliverable
 

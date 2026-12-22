@@ -67,18 +67,13 @@ observable effect is not evidence of a missing test.
 
 ## Order
 
-- **Test first** whenever you can; watch it fail for the expected reason — the behavior missing, not a
-  typo or import error. A test written after passes on its first run, which proves nothing.
-- For a bug, reproduce the relevant failure before the fix and replay the
-  same case afterward. If the fix already exists, keep the same inputs. In a
-  disposable copy compare the actual unfixed implementation with the fix,
-  isolating only the implementation change. Confirm the test runs and fails
-  for the reported reason before it passes. A build error is not reproduction.
-  Never stash or reset the user's tree or index for this. Without safe
-  isolation, report the missing comparison rather than claiming reproduction.
-- For new behavior without an old API, use an approved example and challenge
-  the check with a controlled wrong result. A missing symbol is not a failing
-  behavior. Deliberate mutations belong only in authorized disposable copies.
+- Prefer test first. For a bug, reproduce the reported failure before the fix
+  and replay the same inputs afterward. If already fixed, isolate the actual
+  implementation difference in an authorized disposable copy. Never stash or
+  reset the user's tree or index. Report unavailable comparisons.
+- For a new API, challenge the approved example with a controlled wrong result.
+  A missing symbol or build error is not a behavioral failure. Deliberate
+  mutations belong only in authorized disposable copies.
 
 ## Unit or component
 
@@ -135,10 +130,8 @@ the total unchanged. Distinguish a repeated attempt from a second intent.
 Every test clears all ten.
 
 1. It compiles and passes.
-2. **It fails when the code is wrong.** Use the observed pre-fix failure. If
-   there was none, challenge a plausible wrong behavior in an authorized
-   disposable copy, especially for timing, callbacks and polling. Distinguish
-   a simulated mistake from reproducing the original bug. Report any gap.
+2. **It detects a plausible wrong behavior.** Use the [failure comparison](#order).
+   Distinguish simulated mistakes from actual reproduction. Report any gap.
 3. **No access widening.** Unreachable through the real seam is a design finding.
 4. **No tautology:** a constant; non-nil when the content is the point; your own fixture's contents;
    waiting for X then asserting X; what the previous line proved. **If it would still pass with every

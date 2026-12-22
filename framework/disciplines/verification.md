@@ -84,16 +84,9 @@ production observation.
 - Incremental builds keyed on source fingerprints can skip a resource-only change entirely.
 - When relying on a cached or filtered run, name the gap.
 
-## Passing is not done
-
-- A green suite proves the code does what its tests check, not what was asked.
-- Re-read the brief, plan or ticket and check each requirement against the diff. Tests written in the
-  same change share the author's reading, so they cannot catch a misreading.
-
 ## Before claiming done
 
-- [ ] The result covers the current inputs after the last relevant edit
-- [ ] Actual outcomes were inspected; reused evidence is identified as such
-- [ ] For tests, the intended cases ran with nonzero passing evidence
-- [ ] Required checks ran and each claimed behavior has a matching observation
-- [ ] Anything unverified is stated as unverified
+Recheck the request against the diff and [qualify each outcome](#qualify-the-evidence).
+Tests written alongside the change can share the author's misreading. Confirm
+mandatory gates and intended cases actually passed on current inputs. Identify
+reused results and unresolved gaps.
