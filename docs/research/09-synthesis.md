@@ -42,3 +42,5 @@ Keep edits reviewable,
 follow the [development loop](../../AGENTS.md#development-loop) and obtain
 independent review before integration. No runtime, scheduler or benchmark
 infrastructure is required.
+
+Runtime evidence and capability study: [what can we observe?](11-runtime-capabilities.md)
