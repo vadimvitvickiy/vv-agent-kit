@@ -152,7 +152,12 @@ rule to make it match. Policy changes require owner authority. Record approved
 changes at their source, marking replaced decisions superseded where needed.
 If the authoritative record is external, inaccessible or outside permission,
 report the exact update and owner needed. Do not fork it or claim it is current.
-Keep accurate guidance unchanged. Report unrelated debt separately.
+Prune superseded examples and obsolete entry links **after** checking their
+consumers, including supported older versions. Replace competing instructions
+with a pointer to the applicable owner; keep scoped exceptions and historical
+rationale discoverable but out of the default route. A path missing from one
+checkout is not proof of retirement. Keep accurate guidance unchanged.
+Report unrelated debt separately.
 
 Reopen the updated route from its entry. Check relative links, scope and
 behavior against the active revision, including examples and safe commands

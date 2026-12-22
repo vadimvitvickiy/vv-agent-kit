@@ -72,8 +72,11 @@ was observed and what was not, uncertain side effects and next useful action.
 Link authoritative sources. Omit secrets, raw transcripts and speculative
 instructions. Retire temporary progress when finished; retain lasting decisions.
 
-When resuming without a handoff, reconstruct from the request, current
-instructions, diff and nearest decision record. Never invent prior consent.
+With or without a handoff, reconcile the request, current instructions, target
+revision, pending edits and nearest decision record. Never invent prior consent.
+If the target changed, [requalify affected evidence](verification.md#qualify-the-evidence)
+before the first dependent step. A passing result on another branch does not
+establish that a newly required caller was covered.
 If the feature owner moved, repair the link where authorized. If the rule
 changed, revisit the examples and dependent callers before trusting old results.
 Treat an uncertain external write as pending until checked at its destination.
