@@ -44,7 +44,7 @@ def metadata(path):
     info = private(path)
     if not info:
         return None
-    if info.st_size > 128:
+    if info.st_size > 192:
         raise ValueError('unexpected personal knowledge metadata')
     return path.read_text(encoding='ascii')
 
@@ -89,10 +89,31 @@ def identity(root, note, include_note=True):
     return digest(':'.join(parts))
 
 
-def approval(root, note, mode, nonce):
+def notebook_digest(note):
+    # Only explicit maintenance approval and saves read the notebook. Metadata
+    # alone cannot distinguish in-place edits on a coarse filesystem.
+    info = private(note)
+    if not info:
+        return digest('absent notebook')
+    fd = os.open(note, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as stream:
+        opened = os.fstat(fd)
+        if (not os.path.samestat(info, opened) or not stat.S_ISREG(opened.st_mode)
+                or opened.st_nlink != 1 or opened.st_uid != os.getuid() or opened.st_mode & 0o077):
+            raise ValueError('notebook changed during inspection')
+        data = stream.read(65537)
+    if len(data) > 65536 or len(data) != info.st_size:
+        raise ValueError('notebook changed or exceeds the 64 KiB maintenance limit')
+    return hashlib.sha256(data).hexdigest()
+
+
+def approval(root, note, mode, nonce, content=None):
     # A refusal grants no access and survives a change of checkout identity.
     stamp = note.parent.name if mode == 'session' else identity(root, note)
-    return f'{mode}:{nonce}:' + digest(f'{mode}:{nonce}:{stamp}')
+    prefix = f'{mode}:{nonce}'
+    if mode == 'maintain':
+        prefix += ':' + (content if content is not None else notebook_digest(note))
+    return prefix + ':' + digest(f'{prefix}:{stamp}')
 
 
 def preference(note):
@@ -104,7 +125,8 @@ def preference(note):
 
 def receipt(marker):
     saved = metadata(marker)
-    if saved is not None and not re.fullmatch('(?:(?:maintain|read|session):[0-9a-f]{32}:)?[0-9a-f]{64}', saved):
+    pattern = r'(?:(?:maintain:[0-9a-f]{32}:[0-9a-f]{64}|(?:maintain|read|session):[0-9a-f]{32}):)?[0-9a-f]{64}'
+    if saved is not None and not re.fullmatch(pattern, saved):
         raise ValueError('invalid discovery marker')
     return saved
 
@@ -117,8 +139,10 @@ def resolve(root, note):
         mode = 'reference'
         valid = saved == identity(root, note)
     else:
-        mode, nonce, _ = saved.split(':')
-        valid = saved == approval(root, note, mode, nonce)
+        mode, nonce, *fields = saved.split(':')
+        if mode == 'maintain' and len(fields) != 2:
+            return {'mode': 'stale'}  # Never read note text to upgrade an old approval.
+        valid = saved == approval(root, note, mode, nonce, fields[0])
     if not valid:
         return {'mode': 'stale'}
     result = {'mode': mode}
@@ -200,13 +224,15 @@ def save(root, note, revision, data):
     def current():
         if location() != (root, note) or resolve(root, note).get('revision') != revision:
             raise ValueError('missing or stale maintenance approval; inspect status and reread before saving')
+        if previous.split(':')[2] != notebook_digest(note):
+            raise ValueError('notebook contents changed; review and reapprove before saving')
     current()
     if not data.strip() or len(data) > 65536 or '\0' in data.decode('utf-8'):
         raise ValueError('supply the complete nonempty UTF-8 note, at most 64 KiB')
     expected = publish(note, data, current)
     # If interrupted between publications, the previous consent is stale, not
     # a blanket approval of whatever now occupies the path.
-    updated = approval(root, note, 'maintain', secrets.token_hex(16))
+    updated = approval(root, note, 'maintain', secrets.token_hex(16), hashlib.sha256(data).hexdigest())
     info = private(note)
     if (not info or not os.path.samestat(expected, info) or expected.st_ctime_ns != info.st_ctime_ns
             or location() != (root, note) or checkout != identity(root, note, include_note=False)):

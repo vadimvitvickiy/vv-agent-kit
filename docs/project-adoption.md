@@ -68,6 +68,10 @@ to write. `--with-notes` remains an explicit one-session reference. Choosing
 already sent to a client. A client's sandbox and data policy always apply.
 
 The private `.discover` receipt binds the checkout and notebook generation.
+Enabling maintenance fingerprints the existing note locally (up to 64 KiB).
+Saves check the contents again before replacement, even when timestamps have
+not changed. Startup and status use metadata only; if a save detects an edit
+that status missed, review the note and renew approval before continuing.
 A supported save reads the complete UTF-8 replacement (up to 64 KiB) from stdin
 with `vvkit notes --save REVISION --apply` using the `maintain` revision issued
 before reading. Never pass note text as an argument. Concurrent vvkit saves

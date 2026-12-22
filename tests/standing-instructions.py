@@ -304,6 +304,29 @@ class StandingInstructions(unittest.TestCase):
                 pointer.write_text('gitdir: ../two')
                 self.assertNotEqual(before, identity(root, root / 'missing'))
 
+    def test_same_tick_notebook_edit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            project = base / 'project'
+            project.mkdir()
+            module = runpy.run_path(str(ROOT / 'integrations/notes.py'))
+            with patch.dict(os.environ, VVKIT_HOME=str(base / 'private')), patch.object(Path, 'cwd', return_value=project):
+                root, note = module['location'](create=True)
+                marker = note.with_name('.discover')
+                note.write_text('before')
+                note.chmod(0o600)
+                info = note.lstat()
+                original = Path.lstat
+                with patch.object(Path, 'lstat', lambda p: info if p == note else original(p)):
+                    module['configure'](marker, None, module['approval'](root, note, 'maintain', '0' * 32))
+                    with patch.dict(module['status'].__globals__, notebook_digest=lambda p: self.fail('unexpected read')):
+                        revision = module['status']()['revision']
+                        self.assertIn(str(note), module['context'](ROOT))
+                    note.write_text('manual')
+                    with self.assertRaisesRegex(ValueError, 'contents changed'):
+                        module['save'](root, note, revision, b'update')
+                    self.assertEqual(note.read_text(), 'manual')
+
     def test_interrupted_knowledge_save(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp).resolve()
