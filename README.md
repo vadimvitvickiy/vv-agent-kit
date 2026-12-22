@@ -8,7 +8,7 @@ It works with an existing architecture, test suite and build process.
 **Install it for yourself, not your team.** No project setup, shared agent
 configuration or repository changes are needed to use it.
 
-**[Quick start](#quick-start)** · [Agent entry](START.md) · [Project adoption](docs/project-adoption.md) · [Engineering workflow](framework/workflows/change.md)
+**[Quick start](#quick-start)** · [Personal knowledge](#personal-knowledge-across-sessions) · [Agent entry](START.md) · [Project adoption](docs/project-adoption.md) · [Engineering workflow](framework/workflows/change.md)
 
 ## Why vvkit?
 
@@ -38,7 +38,8 @@ check supports only the behavior it actually observed.
   A local correction can stay local; not every request needs a plan or a team.
 - **Project knowledge.** Approved architecture, feature requirements, exceptions
   and procedures stay in the project's own documents. Keep them current as the
-  code changes so the next session can find the reasoning behind a decision.
+  code changes. With your approval, a private notebook can carry additional
+  reasoning and verification tips across sessions without changing the product.
 - **Evidence.** Connect the [behavioral contract](framework/disciplines/knowledge.md#behavioral-contract)
   to checks that distinguish a correct implementation from a plausible mistake.
   [Separate supported claims from gaps](framework/disciplines/verification.md#qualify-the-evidence).
@@ -58,12 +59,11 @@ removing old plugins, especially if you rely on database or test hooks.
 ## Quick start
 
 With Git and Python 3.9+ on macOS or Linux, clone outside the product.
-Use `main` for integrated code. The knowledge policy commands and interactive
-Freehand launcher below require 1.12.0 or newer (use this branch's checkout
-when previewing unreleased changes).
+The example pins [v1.12.0](https://github.com/vadimvitvickiy/vv-agent-kit/releases/tag/v1.12.0).
+Use `main` instead for the latest integrated code.
 
 ```sh
-git clone --branch main https://github.com/vadimvitvickiy/vv-agent-kit.git "$HOME/vvkit"
+git clone --branch v1.12.0 https://github.com/vadimvitvickiy/vv-agent-kit.git "$HOME/vvkit"
 export PATH="$HOME/vvkit:$PATH"   # this shell only
 cd /path/to/your/product
 vvkit run                        # print a prompt to paste, no client setup
@@ -79,6 +79,11 @@ Choose one delivery path:
 | One task, no installation | Give the agent the trusted path to [START.md](START.md) and ask it to follow that entry for your request. |
 | One session, no settings changes | From the product, use `vvkit run freehand`, `vvkit run codex` or `vvkit run claude` with a trusted launcher on PATH. `vvkit run` prints a prompt for any client, including Freehand. |
 
+**Upgrading from 1.11.1?** `vvkit run freehand` now opens an interactive
+session. Use `vvkit run freehand --print` for the previous print-only behavior.
+[Update your installation](integrations/README.md#local-inventory-and-upgrades)
+from the new kit. Existing path-only approvals do not grant maintenance rights.
+
 ### Freehand
 
 For personal activation across projects, using the launcher above:
@@ -90,7 +95,8 @@ vvkit status freehand
 ```
 
 This adds a managed section to Freehand's user `AGENTS.md`, a versioned kit
-snapshot, `/vvkit` recovery and `/vvkit-knowledge` skills. Existing instructions are preserved.
+snapshot and two skills: `/vvkit` for recovery and `/vvkit-knowledge` for
+prior decisions and relevant checks. Existing instructions are preserved.
 It does **not** change your product, install Freehand or put `vvkit` on `PATH`.
 
 **Start a fresh Freehand session in your product.** Ask an ordinary question,
@@ -129,26 +135,37 @@ Never add vvkit to the product just to preserve personal context.
 
 ### Personal knowledge across sessions
 
-vvkit asks before retaining useful decisions. No notebook is created by
-installation. If project policy allows private storage **and** sharing with
-your client, choose once from the intended checkout:
+Keep the **why** behind a decision, not a transcript. For example, a future
+session can recover why a timeout was chosen, then check whether the current
+code still uses it. The project remains authoritative.
+
+By default, the agent should ask before retaining a useful finding. Installation
+creates no notebook. If project policy permits both private storage and sharing
+with your client, choose once from the intended checkout:
 
 ```sh
-vvkit notes --status                    # inspect current mode without reading notes
-vvkit notes --policy maintain           # preview; review any existing notebook first
+vvkit notes --status                    # inspect permissions without reading notes
+vvkit notes                             # locate any existing note; review it first
 vvkit notes --policy maintain --apply   # allow relevant reads and maintenance
 vvkit run freehand                      # or codex / claude; --print previews
 ```
 
-The first useful save creates the notebook. The agent should preserve durable
-rationale and checks, not transcripts. It can miss a task or decline to write;
-vvkit does not monitor conversations. New sessions get a reference, never
-automatically injected notebook contents. Reading can send text to a model.
+The first useful save creates a private notebook outside the product. Supported
+launchers and trusted native session-start hooks supply the approved path, not
+the contents. The `vvkit-knowledge` skill helps an agent decide when to read
+or update it. Plain `freehand` relies on the agent choosing to look it up.
+Reading a note can send its contents to a model. vvkit does not record
+conversations or guarantee that an agent will save every decision.
 
-Use `vvkit notes --policy read --apply` for an existing read-only reference,
-`vvkit notes --policy session --apply` to stop automatic use without deleting
-notes, or `vvkit notes --default session --apply` to skip offers on undecided
-checkouts. See [discovery, privacy and recovery](docs/project-adoption.md#automatic-discovery).
+| To change your choice | Run from the checkout |
+|---|---|
+| Allow reads of an existing notebook, not edits | `vvkit notes --policy read --apply` |
+| Stop automatic use without deleting the notebook | `vvkit notes --policy session --apply` |
+| Skip offers in all undecided checkouts | `vvkit notes --default session --apply` |
+
+Separate clones and worktrees have separate notes. Branches in one checkout
+share them. If a manual edit invalidates approval, review the notebook and
+[reconfirm your choice](docs/project-adoption.md#automatic-discovery).
 
 ## Testing a change
 

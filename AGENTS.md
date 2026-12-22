@@ -12,3 +12,9 @@ rules in the owning project. Never publish private trial inputs or results.
 Run `./scripts/validate.sh` and the affected checks in [Contributing](CONTRIBUTING.md).
 Inspect the diff, commit and push the working branch. Independent review is
 required after substantial changes and before default-branch integration.
+
+After each merge into `main`, verify the integrated revision and required
+checks before removing the merged working branch locally and on `origin`.
+GitHub may already have removed the remote branch after a pull request.
+For direct merges, verify the branch tip is unchanged and contained in
+`main`. Preserve unmerged work, active worktrees and protected branches.
