@@ -208,9 +208,50 @@ Only the named events that the client actually fires are covered, not every
 background task, delegated session or internal model call.
 No integration guarantees that an assistant follows the supplied guidance.
 
+## Local inventory and upgrades
+
+Run `./vvkit status` and `./vvkit update` from a **trusted checkout**. Both
+are offline previews. Versions are compared with this checkout, not GitHub.
+Inventory recognizes standard local Codex configuration and cache layout,
+Claude's installed plugin registry and portable blocks. It reports file hints,
+not effective settings, hook trust or live activation. Nonstandard syntax,
+multiple scopes, legacy registrations and changed paths may require manual
+inspection. Do not overlay a native installation with a portable block.
+
+For portable updates, use the [preview and apply sequence](#portable-installation).
+For native plugins `./vvkit update codex --apply` (or `claude`) **only stages**
+a fresh marketplace under `CLIENT_HOME/vvkit-native/VERSION`. It retains the
+optional Swift skill when detected. Standalone bundles cannot export plugins.
+Claude registration and scope changes remain manual; follow the next section.
+
+For an enabled local Codex plugin already installed from that versioned layout:
+
+```sh
+./vvkit update codex --switch-native
+./vvkit update codex --switch-native --apply
+```
+
+Close competing sessions and use a trusted Codex executable. Only the second
+command invokes Codex. It checks the current plugin and dedicated marketplace,
+checks the previous catalog against the new one, backs up configuration,
+changes only the standard local source path and reinstalls the plugin. It
+checks that all other configuration bytes are unchanged before updating the
+fallback. Codex may replace its old cache. Keep both exports.
+An existing manual fallback must contain a single exact backtick-quoted old
+methodology path; only that path changes after the new cache is verified.
+Review trust manually. Never treat a successful switch as evidence of delivery.
+
+**Interrupted switch:** The CLI operations are not atomic. Inspect `codex plugin
+marketplace list` and `codex plugin list --marketplace vvkit-engineering --json`.
+If necessary remove only the replacement registration with `codex plugin
+marketplace remove vvkit-engineering`, then `codex plugin marketplace add OLD_EXPORT`
+if absent and `codex plugin add vvkit-engineering@vvkit-engineering`. Compare the
+fallback and private backups before restoring any individual setting; never
+blindly overwrite newer edits. Repeat status and fresh-session checks.
+
 ## Update and remove a native plugin
 
-Export to a new directory. Record the current scope and enabled state.
+For a manual upgrade use the staged export or export to a new directory. Record the current scope and enabled state.
 Replacing a marketplace **does not update a cached plugin**. Remove the old
 `vvkit-engineering@vvkit-engineering` installation with `codex plugin remove`
 or `claude plugin uninstall` in the original scope. Remove only its local

@@ -101,6 +101,10 @@ or `./vvkit uninstall freehand` from the kit checkout, then repeat with
 `--apply`. See [installation and recovery](integrations/README.md#portable-installation)
 for custom homes, backups, conflicts and retained snapshots.
 
+For all clients, `./vvkit status` compares local installation evidence with
+this checkout. [Preview native and portable updates](integrations/README.md#local-inventory-and-upgrades)
+before making changes. Native staging alone does not switch the plugin.
+
 ## Adopting an existing project
 
 You can work on a single task without onboarding. For standing project

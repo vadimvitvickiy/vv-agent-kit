@@ -181,7 +181,7 @@ class StandingInstructions(unittest.TestCase):
             method.write_text('fixture')
             (cache / 'VERSION').write_text('1.6.1')
             config = home / 'config.toml'
-            config.write_text(f'[plugins."{key}"]\nenabled = false\n')
+            config.write_text(f'[marketplaces.vvkit-engineering]\n[plugins."{key}"]\nenabled = false\n')
             entry = home / 'AGENTS.md'
             entry.write_text(f'vvkit: `{method}`')
 
@@ -209,6 +209,75 @@ class StandingInstructions(unittest.TestCase):
             check('Native cache v1.6.1', 'claude')
             method.unlink()
             check('unavailable', 'claude', ok=False)
+
+    @unittest.skipUnless(shutil.which('codex'), 'Codex unavailable')
+    def test_native_switch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            home = base / 'codex'
+            env = dict(os.environ, HOME=temp, CODEX_HOME=str(home))
+            name = 'vvkit-engineering'
+            current = runpy.run_path(str(ROOT / 'integrations/package.py'))['VERSION']
+            old = home / 'vvkit-native/1.6.1'
+            new = old.parent / current
+            subprocess.check_call([sys.executable, ROOT / 'integrations/package.py', 'codex', old,
+                                   '--swift-testing-skill'], stdout=subprocess.DEVNULL)
+            for path in (old / name / 'VERSION', old / name / '.codex-plugin/plugin.json'):
+                path.write_text(path.read_text().replace(current, '1.6.1'))
+            config = home / 'config.toml'
+            config.write_text('# personal settings\n[features]\nmemories = false\n')
+            for args in [('marketplace', 'add', str(old)), ('add', name + '@' + name)]:
+                subprocess.check_output(['codex', 'plugin', *args], env=env, cwd=base, timeout=30)
+            before = config.read_text()
+            entry = home / 'AGENTS.md'
+            fallback = f'Personal rule\nvvkit `{old}/{name}/framework/methodology.md`\n'
+            entry.write_text(fallback)
+
+            def update(*flags, ok=True):
+                result = subprocess.run([ROOT / 'vvkit', 'update', 'codex', *flags], cwd=base,
+                                        env=env, capture_output=True, text=True, timeout=45)
+                self.assertEqual(result.returncode == 0, ok, result.stderr)
+                return result.stdout + result.stderr
+
+            update('--switch-native')
+            self.assertFalse(new.exists())
+            update('--apply')
+            self.assertTrue((new / name / 'skills/writing-swift-tests/SKILL.md').exists())
+            self.assertEqual(config.read_text(), before)
+            self.assertEqual(entry.read_text(), fallback)
+            extra = new / 'unexpected'
+            extra.touch()
+            update('--switch-native', '--apply', ok=False)
+            self.assertEqual(config.read_text(), before)
+            extra.unlink()
+            catalog = old / '.agents/plugins/marketplace.json'
+            saved = catalog.read_text()
+            catalog.write_text(saved.replace('AVAILABLE', 'NOT_AVAILABLE'))
+            update('--switch-native', '--apply', ok=False)
+            self.assertEqual(config.read_text(), before)
+            catalog.write_text(saved)
+            config.write_text(before.replace('enabled = true', 'enabled = false'))
+            update('--switch-native', '--apply', ok=False)
+            self.assertNotIn(str(new), config.read_text())
+            config.write_text(before)
+            # Stop between CLI operations; neither a missing registration nor
+            # a new source with the old cache is a successful installation.
+            def market(action, source):
+                subprocess.check_output(['codex', 'plugin', 'marketplace', action, str(source)],
+                                        env=env, cwd=base, timeout=30)
+            market('remove', name)
+            self.assertIn('missing or unfamiliar', update('--apply', ok=False))
+            market('add', new)
+            self.assertIn('marketplace and cache differ', update('--apply', ok=False))
+            self.assertEqual(entry.read_text(), fallback)
+            market('remove', name)
+            market('add', old)
+            before = config.read_text()
+            self.assertIn('plugin verified', update('--switch-native', '--apply'))
+            self.assertEqual(entry.read_text(), fallback.replace(str(old), str(new)))
+            self.assertEqual(config.read_text(), before.replace(str(old), str(new)))
+            self.assertTrue((old / name / 'VERSION').is_file())
+            self.assertIn('Already at this version', update('--switch-native', '--apply'))
 
     def test_delivery(self):
         with tempfile.TemporaryDirectory() as temp:

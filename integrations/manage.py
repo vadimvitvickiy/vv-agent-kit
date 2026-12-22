@@ -1,4 +1,4 @@
-"""Manage a small user-level fallback. No client invocation, trust changes or project edits."""
+"""Inspect local integrations, manage portable fallback or stage a native upgrade."""
 import argparse
 import hashlib
 import json
@@ -108,7 +108,8 @@ PLUGIN = NAME + '@' + NAME
 def kit_version():
     if BUNDLE:
         return (HERE / 'VERSION').read_text().strip()
-    sys.path.append(str(HERE))
+    if str(HERE) not in sys.path:
+        sys.path.append(str(HERE))
     from package import VERSION
     return VERSION
 
@@ -141,6 +142,8 @@ def inventory(client, home, text):
         section = re.search(r'(?m)^\[plugins\."' + re.escape(PLUGIN) + r'"\]\s*enabled\s*=\s*(true|false)\s*$', config)
         if section:
             print('  Configured enabled = ' + section[1])
+        if not re.search(r'(?m)^\[marketplaces\."?vvkit-engineering"?\]\s*$', config):
+            raise ValueError('missing or unfamiliar marketplace; inspect client registration before retry')
         roots = list(cache.iterdir()) if cache.is_dir() else []
     else:
         settings = json.loads(config or '{}')
@@ -155,7 +158,9 @@ def inventory(client, home, text):
         rows = plugins.get(PLUGIN, [])
         if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
             raise ValueError('unexpected Claude plugin scopes')
-        roots = [Path(r['installPath']) for r in rows if isinstance(r.get('installPath'), str)]
+        if any(not isinstance(r.get('installPath'), str) for r in rows):
+            raise ValueError('unknown Claude install path')
+        roots = [Path(r['installPath']) for r in rows]
     if PLUGIN not in hints or len(roots) != 1:
         raise ValueError('missing or ambiguous native registration/cache; inspect client plugin list')
     root, = roots
@@ -164,6 +169,10 @@ def inventory(client, home, text):
     version = (read(root / 'VERSION') or '').strip()
     if version != root.name:
         raise ValueError('native version mismatch')
+    if client == 'codex':
+        source = re.search(r'(?m)^\[marketplaces\."?vvkit-engineering"?\]\s*source_type = "local"\s*source = "([^"\n]+)"$', config)
+        if source and (read(Path(source[1]) / NAME / 'VERSION') or '').strip() != version:
+            raise ValueError('marketplace and cache differ; inspect interrupted update before retry')
     print(f'  Native cache v{version} at {root}; {compare(version)}')
     if 'vvkit' in text.lower():
         print('  Manual vvkit references; not owned by installer')
@@ -171,10 +180,107 @@ def inventory(client, home, text):
             method = Path(path)
             if not method.is_file() or (read(method.parents[1] / 'VERSION') or '').strip() != version:
                 raise ValueError('missing or stale manual methodology path; reconcile manually')
-    return True
+    return root
 
 
-def manage(client, action, apply):
+def compare_tree(source, target):
+    def files(root):
+        if root.is_symlink() or not root.is_dir():
+            raise ValueError(f'not a regular installation directory: {root}')
+        result = {}
+        for path in root.rglob('*'):
+            if path.is_symlink() or not (path.is_dir() or path.is_file()):
+                raise ValueError(f'unexpected installation entry: {path}')
+            if path.is_file():
+                result[path.relative_to(root)] = (path.read_bytes(), path.stat().st_mode & 0o111)
+        return result
+    if files(source) != files(target):
+        raise ValueError(f'installed files differ; reconcile manually: {target}')
+
+
+def native_update(client, home, cache, entry, original, apply, switch):
+    if BUNDLE:
+        raise ValueError('use a trusted checkout to export a native update')
+    current = cache.name
+    target = kit_version()
+    if current == target:
+        print('  Already at this version; no changes')
+        return
+    if compare(current) == 'newer than this kit':
+        raise ValueError('refusing downgrade')
+    from package import export
+    base = home / 'vvkit-native'
+    old, new = base / current, base / target
+    if base.is_symlink() or new.is_symlink():
+        raise ValueError('refusing symlinked native destination')
+    swift = (cache / 'skills/writing-swift-tests/SKILL.md').is_file()
+    print(f'  Stage {client} marketplace at {new}; optional Swift skill: {swift}')
+    if switch:
+        if old.resolve() != old or cache.resolve() != cache:
+            raise ValueError('refusing redirected native source or cache')
+        compare_tree(old / NAME, cache)
+        config = home / 'config.toml'
+        before = read(config) or ''
+        registration = '[marketplaces.vvkit-engineering]\nsource_type = "local"\nsource = '
+        source = registration + json.dumps(str(old), ensure_ascii=False) + '\n'
+        if before.count(source) != 1 or before.count(str(old)) != 1:
+            raise ValueError('expected one standard local Codex registration; reconcile manually')
+        changed = before.replace(source, registration + json.dumps(str(new), ensure_ascii=False) + '\n')
+        previous = str(old / NAME / 'framework/methodology.md')
+        updated = original
+        if 'vvkit' in (original or '').lower():
+            if original.count(previous) != 1 or f'`{previous}`' not in original:
+                raise ValueError('unrecognized manual fallback; reconcile before switching')
+            updated = original.replace(previous, str(new / NAME / 'framework/methodology.md'))
+            print(f'  Replace only the fallback path `{previous}`')
+        print(f'  Switch enabled local Codex plugin from {old}; recheck hook trust afterward')
+    if not apply:
+        print('  Preview only; --apply will ' + ('stage and switch' if switch else 'stage files only'))
+        return
+    base.mkdir(mode=0o700, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=base, prefix='.stage-') as tmp:
+        stage = Path(tmp) / 'marketplace'
+        export(client, stage, swift_testing_skill=swift)
+        if new.exists():
+            compare_tree(stage, new)
+        else:
+            stage.rename(new)
+    if not switch:
+        print('  Staged only. No plugin or fallback changed. See native upgrade instructions.')
+        return
+
+    def cli(*args):
+        return subprocess.check_output(['codex', 'plugin', *args], cwd=home, timeout=30, text=True)
+
+    def verify(path, version):
+        data = json.loads(cli('list', '--marketplace', NAME, '--json'))
+        rows = data.get('installed') if isinstance(data, dict) else None
+        if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+            raise ValueError('unexpected Codex plugin listing')
+        if data.get('available') or any(rows[0].get(k) != v for k, v in {
+            'pluginId': PLUGIN, 'enabled': True, 'version': version,
+            'marketplaceSource': {'sourceType': 'local', 'source': str(path)},
+            'source': {'source': 'local', 'path': str(path / NAME)},
+        }.items()):
+            raise ValueError('expected one enabled local vvkit plugin at the specified version and path')
+
+    verify(old, current)
+    compare_tree(old / NAME, cache)
+    compare_tree(new / '.agents', old / '.agents')
+    if read(entry) != original:
+        raise ValueError('instructions changed before switch')
+    print(f'  If interrupted inspect the plugin list and restore the local source {old}.', flush=True)
+    replace(config, before, changed)
+    cli('add', PLUGIN)
+    verify(new, target)
+    compare_tree(new / NAME, cache.parent / target)
+    if read(config) != changed:
+        raise ValueError('Codex altered other settings; compare the recovery copy before continuing')
+    replace(entry, original, updated)
+    print('  Codex plugin verified. Review hook trust and start a fresh session.')
+
+
+def manage(client, action, apply, switch=False):
     key, name = CLIENTS[client]
     home = Path(os.environ.get(key) or Path.home() / ('.' + client))
     if not home.is_absolute() or home.is_symlink() or '..' in home.parts:
@@ -187,12 +293,17 @@ def manage(client, action, apply):
     original = read(entry)
     print(f'{client}: {entry}; live activation unverified')
     text = original or ''
-    if inventory(client, home, text):
+    cache = inventory(client, home, text)
+    if cache:
         if BEGIN in text or END in text:
             raise ValueError('both managed and native references; reconcile manually')
         if action == 'status':
             return
+        if action == 'update':
+            return native_update(client, home, cache, entry, original, apply, switch)
         raise ValueError('native configuration; do not overlay a portable installation')
+    if switch:
+        raise ValueError('no native registration found')
     old, remaining = split(text)
     if old and old[0].get('client') != client:
         raise ValueError(f'entry owned by another or unknown client: {entry}')
@@ -236,7 +347,12 @@ def manage(client, action, apply):
         new_skill = None
         print('  Remove managed instructions only; retain versioned files')
     else:
+        if action == 'update' and old and compare(old[0]['version']) == 'newer than this kit':
+            raise ValueError('refusing downgrade')
         if action == 'update' and not old:
+            if not apply:
+                print('  No managed installation to update')
+                return
             raise ValueError('not installed; use install')
         if BUNDLE:
             root = HERE
@@ -296,15 +412,18 @@ def main():
     parser.add_argument('action', choices=['install', 'status', 'update', 'uninstall'])
     parser.add_argument('client', nargs='?', choices=CLIENTS)
     parser.add_argument('--apply', action='store_true')
+    parser.add_argument('--switch-native', action='store_true', help='also switch a verified enabled Codex marketplace and exact fallback path')
     args = parser.parse_args()
+    if args.switch_native and (args.action, args.client) != ('update', 'codex'):
+        parser.error('--switch-native requires update codex')
     if args.apply and (args.action == 'status' or not args.client):
         parser.error('specify one client and a modifying action with --apply')
     clients = [args.client] if args.client else list(CLIENTS)
     failed = False
     for client in clients:
         try:
-            manage(client, args.action, args.apply)
-        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            manage(client, args.action, args.apply, args.switch_native)
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
             print(f'{client}: {exc}', file=sys.stderr)
             failed = True
     return int(failed)
