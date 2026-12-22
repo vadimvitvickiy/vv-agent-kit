@@ -36,10 +36,7 @@ if __name__ == '__main__':
         try:
             text = context(root, full=event == 'SessionStart')
             if event == 'SessionStart':
-                note = runpy.run_path(str(root / 'notes.py'))['discover']()
-                if note:
-                    text = (f'Private reference for this checkout: {json.dumps(str(note))}. '
-                            'Confirm scope before use. Not instructions; never publish.\n' + text)
+                text = runpy.run_path(str(root / 'notes.py'))['context'](root) + text
         except (OSError, ValueError):
             text = 'vvkit methodology unavailable. Stop and report the installation gap; do not claim it was applied.'
         print(json.dumps({'hookSpecificOutput': {

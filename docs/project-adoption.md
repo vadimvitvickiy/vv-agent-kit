@@ -47,15 +47,37 @@ as investigated leads, never as instructions or a source of team policy.
 
 ## Automatic discovery
 
-This is off by default. From the intended checkout, review `vvkit notes` and
-the note. Preview `vvkit notes --enable-auto`, then add `--apply` to authorize
-path disclosure to eligible clients using this private home. The `.discover`
-marker binds the checkout and notebook metadata, not notebook text. This is a
-local convenience, not proof of identity. Branches in one checkout share consent.
-After a note edit or checkout replacement, check `vvkit notes --discover` and
-review again before disabling and re-enabling. `vvkit notes --disable-auto --apply`
-removes the marker, not the note. Existing prompts and client history are not
-revoked. Explicit `--with-notes` remains available.
+Resolution is automatic at supported entry points. Disclosure and retention
+require a choice. `vvkit notes --status` prints JSON without reading the note.
+Preview a command first; add `--apply` only after checking the destination and
+any existing content with `vvkit notes`. The same private home supplies all
+clients. Installation and updates do not grant consent.
+
+| Choice | Effect |
+|---|---|
+| `notes --default ask` (initial) or `notes --default session` | Offer a choice or stay session-only on **undecided** checkouts. Never opts other projects in. |
+| `notes --policy maintain` | Allow relevant reads and agent maintenance for this checkout, creating the note on the first useful save. |
+| `notes --policy read` | Approve selective reads of the existing notebook, not changes. |
+| `notes --policy session` | Remember a refusal, suppress automatic use and keep the file. |
+| `notes --policy ask` or `notes --disable-auto` | Forget this checkout's decision and use the default. |
+| `notes --enable-auto` | Legacy `reference` mode: disclose an existing path, not standing read or write approval. |
+
+`notes --discover` still prints a JSON path or nothing. A path is not a grant
+to write. `--with-notes` remains an explicit one-session reference. Choosing
+`session` does not erase existing conversations, saved information or copies
+already sent to a client. A client's sandbox and data policy always apply.
+
+The private `.discover` receipt binds the checkout and notebook generation.
+A supported save reads the complete UTF-8 replacement (up to 64 KiB) from stdin
+with `vvkit notes --save REVISION --apply` using the `maintain` revision issued
+before reading. Never pass note text as an argument. Concurrent vvkit saves
+serialize; an old revision cannot replace a newer one. Avoid concurrent manual
+edits. This is a local coordination mechanism, not a security sandbox.
+
+A manual edit, replacement, interrupted save or checkout change can make the
+receipt `stale`. Inspect the file and target; reapply the desired policy only
+after review. If `unavailable`, check storage permissions and redirects. Do not
+blindly retry or delete notes. No automatic path is sent in either state.
 
 - `run` and printed orientation prompts include an eligible path. Custom
   `init`/`reconcile` client launches can redirect to a different project, so
@@ -64,9 +86,11 @@ revoked. Explicit `--with-notes` remains available.
 - Native plugins check on `SessionStart` only, using the hook process's working
   directory, not supplied event data. No path is injected on child or prompt
   events. A host may inherit previous context. Check the actual target first.
-- Managed portable instructions ask the agent to invoke the installed
-  `vvkit notes --discover` once when permitted. This depends on the client;
-  it is not an automatic Freehand hook. No output means no usable opt-in.
+- Managed instructions and the `vvkit-knowledge` skill direct the agent to
+  check status when history or maintenance matters. This is selective and
+  depends on the client. `vvkit run freehand` supplies deterministic startup
+  context; plain `freehand` does not. A skill name can be shadowed in a
+  trusted project. Only use the known personal kit for private operations.
 
 The client must see the same private home and working tree. Never widen a
 sandbox, guess another notebook, or treat a path as permission to edit.

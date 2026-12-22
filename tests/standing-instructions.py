@@ -101,9 +101,9 @@ class StandingInstructions(unittest.TestCase):
                 prompt = invoke(action, '--with-notes', '--print')
                 self.assertIn(str(note), prompt)
                 self.assertNotIn('private sentinel', prompt)
-            for client in ('claude', 'codex'):
+            for client in ('claude', 'codex', 'freehand'):
                 self.assertEqual(invoke('run', client), 'client:1:' + invoke('run', client, '--print'))
-            self.assertEqual(invoke('run', 'freehand'), invoke('run'))
+            self.assertEqual(invoke('run', 'freehand', '--print'), invoke('run'))
             invoke('notes', '--enable-auto')
             self.assertEqual(invoke('notes', '--discover'), '')
             invoke('notes', '--enable-auto', '--apply')
@@ -129,6 +129,142 @@ class StandingInstructions(unittest.TestCase):
             invoke('run', '--with-notes', ok=False)
             self.assertEqual((project / 'AGENTS.md').read_text(), 'Existing team rules')
             self.assertEqual(sorted(p.name for p in project.rglob('*')), ['.git', 'AGENTS.md', 'src'])
+
+    def test_knowledge_lifecycle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            checkout = base / 'product'
+            nested = checkout / 'src'
+            nested.mkdir(parents=True)
+            (checkout / '.git').mkdir()
+            other = base / 'worktree'
+            other.mkdir()
+            (other / '.git').write_text('gitdir: elsewhere')
+            env = dict(os.environ, VVKIT_HOME=str(base / 'private'))
+
+            def notes(*args, cwd=nested, data='', ok=True):
+                result = subprocess.run([ROOT / 'vvkit', 'notes', *args], cwd=cwd, env=env,
+                                        input=data, text=True, capture_output=True)
+                self.assertEqual(result.returncode == 0, ok, result.stderr)
+                return result.stdout.strip()
+
+            def state(**kw):
+                return json.loads(notes('--status', **kw))
+
+            note = Path(notes())
+            self.assertEqual(state(), {'mode': 'ask'})
+            notes('--policy', 'maintain')
+            self.assertFalse(note.parent.exists())
+            notes('--default', 'session', '--apply')
+            self.assertEqual(state(), {'mode': 'session'})
+            notes('--policy', 'maintain', '--apply')
+            initial = state(cwd=checkout)
+            self.assertEqual(initial['mode'], 'maintain')
+            self.assertFalse(note.exists())
+            self.assertNotIn('path', initial)
+            self.assertEqual(notes('--discover'), '')
+            self.assertEqual(state(cwd=other), {'mode': 'session'})
+            notes('--save', initial['revision'], data='First', ok=False)
+            notes('--save', initial['revision'], '--apply', data='First')
+            first = state()
+            self.assertEqual(first['path'], str(note))
+            self.assertEqual(note.stat().st_mode & 0o777, 0o600)
+            notes('--save', initial['revision'], '--apply', data='Stale', ok=False)
+            notes('--save', first['revision'], '--apply', data='   ', ok=False)
+            self.assertEqual(note.read_text(), 'First')
+            notes('--save', first['revision'], '--apply', data='Second')
+            self.assertEqual(json.loads(notes('--discover')), str(note))
+            self.assertNotIn('Second', notes('--status'))
+            saved = state()['revision']
+            notes('--policy', 'read', '--apply')
+            self.assertEqual(state(), {'mode': 'read', 'path': str(note)})
+            notes('--save', saved, '--apply', data='Third', ok=False)
+            notes('--policy', 'session', '--apply')
+            self.assertEqual(notes('--discover'), '')
+            notes('--default', 'ask', '--apply')
+            self.assertEqual(state(cwd=other), {'mode': 'ask'})
+            self.assertEqual(state(), {'mode': 'session'})
+            notes('--policy', 'maintain', '--apply')
+            note.write_text('external change')
+            self.assertEqual(state(), {'mode': 'stale'})
+            notes('--save', saved, '--apply', data='Stale', ok=False)
+            self.assertEqual(notes('--discover'), '')
+            notes('--disable-auto', '--apply')
+            notes('--enable-auto', '--apply')
+            self.assertEqual(state()['mode'], 'reference')
+            notes('--save', saved, '--apply', data='Third', ok=False)
+            self.assertEqual(note.read_text(), 'external change')
+            self.assertEqual(sorted(p.name for p in checkout.rglob('*')), ['.git', 'src'])
+
+    def test_knowledge_isolation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            project = base / 'checkout'
+            project.mkdir()
+            (project / '.git').mkdir()
+            env = dict(os.environ, VVKIT_HOME=str(base / 'private'))
+            args = [ROOT / 'vvkit', 'notes']
+            def run(*flags):
+                return subprocess.check_output(args + list(flags), cwd=project, env=env, text=True).strip()
+            def status():
+                return json.loads(run('--status'))
+            note = Path(run())
+            run('--policy', 'maintain', '--apply')
+            revision = status()['revision']
+            writers = [subprocess.Popen(args + ['--save', revision, '--apply'], stdin=subprocess.PIPE,
+                                       cwd=project, env=env, stderr=subprocess.PIPE, text=True) for _ in range(2)]
+            results = []
+            for i, writer in enumerate(writers):
+                writer.stdin.write(f'writer {i}')
+                writer.stdin.close()
+            for writer in writers:
+                results.append(writer.wait(timeout=10))
+                writer.stderr.close()
+            self.assertEqual(sorted(results), [0, 2])
+            self.assertEqual(note.read_text(), f'writer {results.index(0)}')
+            self.assertEqual(status()['path'], str(note))
+            project.rename(base / 'previous')
+            project.mkdir()
+            (project / '.git').mkdir()
+            self.assertEqual(status(), {'mode': 'stale'})
+            self.assertEqual(run('--discover'), '')
+            run('--policy', 'read', '--apply')
+            marker = note.with_name('.discover')
+            for path in (marker, note):
+                link = base / 'second-link'
+                os.link(path, link)
+                self.assertEqual(status(), {'mode': 'unavailable'})
+                link.unlink()
+                path.rename(link)
+                path.symlink_to(link)
+                self.assertEqual(status(), {'mode': 'unavailable'})
+                path.unlink()
+                link.rename(path)
+                run('--policy', 'read', '--apply')
+            marker.write_text('broken')
+            self.assertEqual(status(), {'mode': 'unavailable'})
+            self.assertEqual(run('--discover'), '')
+            self.assertEqual(list(project.iterdir()), [project / '.git'])
+
+    def test_interrupted_knowledge_save(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            project = base / 'project'
+            project.mkdir()
+            module = runpy.run_path(str(ROOT / 'integrations/notes.py'))
+            with patch.dict(os.environ, VVKIT_HOME=str(base / 'private')), patch.object(Path, 'cwd', return_value=project):
+                root, note = module['location'](create=True)
+                marker = note.with_name('.discover')
+                module['configure'](marker, None, module['approval'](root, note, 'maintain', '0' * 32))
+                revision = module['status']()['revision']
+                with patch.dict(module['save'].__globals__, configure=lambda *a: sys.exit(1)):
+                    with self.assertRaises(SystemExit):
+                        module['save'](root, note, revision, b'preserved')
+                self.assertEqual(note.read_text(), 'preserved')
+                self.assertEqual(module['status'](), {'mode': 'stale'})
+                with self.assertRaises(ValueError):
+                    module['save'](root, note, revision, b'overwrite')
+                self.assertEqual(note.read_text(), 'preserved')
 
     def test_recovery(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -191,6 +327,27 @@ class StandingInstructions(unittest.TestCase):
                     manager('freehand', action, True)
                     self.assertFalse((home / '.vvkit-skill-pending').exists())
                 self.assertEqual(entry.read_text(), 'Personal guidance')
+
+    def test_interrupted_knowledge_skill(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            kit = home / 'kit'
+            subprocess.check_output([sys.executable, ROOT / 'integrations/package.py', 'standalone', kit])
+            manager = runpy.run_path(str(kit / 'manage.py'))['manage']
+            replace = manager.__globals__['replace']
+            with patch.dict(os.environ, FREEHAND_HOME=str(home)), patch('builtins.print'):
+                for stop in (home / 'skills/vvkit/SKILL.md', home / 'AGENTS.md'):
+                    def interrupted(path, before, after):
+                        replace(path, before, after)
+                        if path == stop:
+                            raise KeyboardInterrupt
+                    for action in ('install', 'uninstall'):
+                        with patch.dict(manager.__globals__, replace=interrupted):
+                            with self.assertRaises(KeyboardInterrupt):
+                                manager('freehand', action, True)
+                        manager('freehand', action, True)
+                        self.assertFalse((home / '.vvkit-skill-pending').exists())
+                    self.assertFalse((home / 'skills/vvkit-knowledge/SKILL.md').exists())
 
     def test_legacy_recovery(self):
         import hashlib
@@ -364,9 +521,20 @@ class StandingInstructions(unittest.TestCase):
                 self.assertIn(b'Edited block', entry.read_bytes())
                 entry.write_bytes(updated + b'\nUser addition')
                 skill = home / 'skills/vvkit/SKILL.md'
+                knowledge = home / 'skills/vvkit-knowledge/SKILL.md'
+                self.assertEqual(knowledge.is_file(), client == 'freehand')
+                if knowledge.is_file():
+                    body = knowledge.read_bytes()
+                    self.assertIn(b'notes --status', body)
+                    knowledge.write_bytes(body + b'private edit')
+                    for action in ['update', 'uninstall']:
+                        run(action, True, ok=False)
+                    self.assertEqual(knowledge.read_bytes(), body + b'private edit')
+                    knowledge.write_bytes(body)
                 self.assertEqual(skill.is_file(), client == 'freehand')
                 run('uninstall', True)
                 self.assertFalse(skill.exists())
+                self.assertFalse(knowledge.exists())
                 self.assertEqual(entry.read_bytes(), original + b'\nUser addition')
                 entry.unlink()
                 entry.symlink_to(project / 'example.py')
@@ -578,6 +746,9 @@ printf '# unexpected change\\n' >> "$CODEX_HOME/config.toml"
                     bundle.rename(moved)
                     plugin = moved if client == 'standalone' else moved / 'vvkit-engineering'
                     self.assertFalse((plugin / 'AGENTS.md').exists())
+                    skill = plugin / 'skills/vvkit-knowledge/SKILL.md'
+                    self.assertIn('framework/disciplines/knowledge.md', skill.read_text())
+                    self.assertFalse((plugin / 'skills/writing-swift-tests').exists())
                     self.assertFalse((plugin / 'templates/AGENTS.md').exists())
                     self.assertFalse((plugin / 'templates/gitignore.fragment').exists())
                     preview = subprocess.check_output([plugin / 'vvkit', 'init', '--print'], cwd=project, text=True)
@@ -637,6 +808,8 @@ printf '# unexpected change\\n' >> "$CODEX_HOME/config.toml"
                     self.assertEqual(moved / source, plugin)
                     manifest = json.loads((plugin / f'.{client}-plugin/plugin.json').read_text())
                     self.assertEqual(entry['name'], manifest['name'])
+                    if client == 'codex':
+                        self.assertEqual(manifest['skills'], './skills/')
                     hooks = json.loads((plugin / manifest.get('hooks', 'hooks/hooks.json')).read_text())['hooks']
                     self.assertEqual(set(hooks), {'SessionStart', 'SubagentStart', 'UserPromptSubmit'})
                     env = {'PATH': str(project),
@@ -676,6 +849,10 @@ printf '# unexpected change\\n' >> "$CODEX_HOME/config.toml"
                     self.assertNotIn('private sentinel', startup)
                     self.assertNotIn(str(note), deliver('{}', 'SubagentStart'))
                     notes('--disable-auto', '--apply')
+                    self.assertNotIn(str(note), deliver('{}', 'SessionStart'))
+                    notes('--policy', 'maintain', '--apply')
+                    self.assertIn('knowledge: maintain', deliver('{}', 'SessionStart'))
+                    notes('--policy', 'session', '--apply')
                     self.assertNotIn(str(note), deliver('{}', 'SessionStart'))
                     self.check_install(client, moved, manifest, base)
                     (plugin / 'framework/methodology.md').write_text('   ')

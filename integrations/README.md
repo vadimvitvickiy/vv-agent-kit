@@ -28,7 +28,7 @@ managed destinations inside a Git checkout. Check non-Git project boundaries you
   client's user `AGENTS.md` (`CLAUDE.md` for Claude). No trust settings,
   client commands or product files are changed. Inspect existing instructions
   and manually reconcile legacy references, overrides or managed policy.
-- Freehand also gets `skills/vvkit/SKILL.md`. Use `/vvkit` to recover after
+- Freehand also gets personal `vvkit` and `vvkit-knowledge` skills. Use `/vvkit` to recover after
   compaction if context is missing. Recovery alone does not resume a task.
   Updating migrates an unchanged older skill; personal edits block replacement.
   Freehand supplies user instructions and
@@ -37,7 +37,7 @@ managed destinations inside a Git checkout. Check non-Git project boundaries you
   changes. There is no automatic Freehand compaction hook here.
 - From the new checkout or stable export, run `./vvkit update freehand` to
   preview a replacement, then add `--apply`. Use `./vvkit uninstall freehand`
-  with the same preview/apply sequence to remove the block and recovery file.
+  with the same preview/apply sequence to remove the block and both managed skills.
   Removal of an intact owned block leaves native registrations alone, even
   if an abandoned cache prevents normal inventory. Modified blocks and symlinked
   entries require manual reconciliation. Keep old snapshots until no sessions
@@ -82,7 +82,7 @@ not that a particular client emits or delivers the event.
 
 ## Optional Swift test discovery
 
-The default export has no skills. To add the `writing-swift-tests` adapter,
+The default export includes the [knowledge adapter](skills/vvkit-knowledge/SKILL.md). To add the `writing-swift-tests` adapter,
 use **one** of these commands **instead of** the corresponding default export
 below. Use a new destination. Nothing is installed by exporting.
 
@@ -164,10 +164,14 @@ requires an explicit reference to `START.md`.
 ## Session-only use
 
 Keep the kit outside the target project. With a trusted launcher on PATH,
-`vvkit run codex` or `vvkit run claude` passes a personal activation request
-as the initial prompt. Use `--print` to inspect it. `vvkit run` and `vvkit run
-freehand` print the prompt for you to paste; Freehand 0.1.6 accepts an initial
-task only in noninteractive mode. No client settings are edited by the launcher.
+`vvkit run freehand`, `vvkit run codex` or `vvkit run claude` passes a personal activation request
+as the initial prompt. Use `--print` to inspect it. `vvkit run` still
+prints a prompt to paste. **Change from 1.11.1:** `vvkit run freehand` now
+launches the interactive terminal client. Freehand 0.1.6 accepts a positional
+first message; if sign-in is needed check the prefilled input. This is not a
+headless task or a resume command. Freehand's notification hook does not
+supply model context. Initial arguments can appear in process listings and
+client history. No client settings are edited by the launcher.
 The client may maintain its own history, permissions and settings. This does
 not disable existing integrations, enforce a sandbox or guarantee delivery
 after compaction. Check the actual session and use [recovery](#recover-a-session)

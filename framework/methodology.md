@@ -8,7 +8,9 @@ existing plan. Do not invent a parallel record.
 ## Rules that travel with the work
 
 - **Personal use only.** Keep vvkit setup, activation and private notes out of the product.
-  Follow team rules; private notes are not policy.
+  Follow team rules; private notes are not policy. For relevant history or
+  durable decisions, [check knowledge permissions](disciplines/knowledge.md#personal-notes)
+  and maintain useful findings only within approved scope.
 - **Respect scope.** References grant no permission to edit, delegate, integrate
   or act externally. A design is not implementation authority. Review is read-only.
 - **Follow project authority.** Start with the target project's `AGENTS.md`

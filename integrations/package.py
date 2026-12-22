@@ -9,7 +9,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = 'vvkit-engineering'
-VERSION = '1.11.1'
+VERSION = '1.12.0'
 
 
 def write(path, data):
@@ -37,6 +37,16 @@ def export(client, dest, *, swift_testing_skill=False):
     shutil.copy(ROOT / 'integrations/manage.py', plugin)
     shutil.copy(ROOT / 'integrations/notes.py', plugin)
     (plugin / 'VERSION').write_text(VERSION + '\n', encoding='utf-8')
+    skills = ['vvkit-knowledge']
+    if swift_testing_skill:
+        skills.append('writing-swift-tests')
+    for skill in skills:
+        relative = Path('skills') / skill / 'SKILL.md'
+        source = ROOT / 'integrations' / relative
+        if source.resolve() != source or not source.is_file():
+            raise ValueError(f'Expected a regular skill file: {source}')
+        (plugin / relative.parent).mkdir(parents=True)
+        shutil.copy(source, plugin / relative)
     if client == 'standalone':
         return
 
@@ -59,17 +69,8 @@ def export(client, dest, *, swift_testing_skill=False):
         market = dict(name=NAME, description=desc, owner=dict(name='vvkit'), plugins=[dict(
             name=NAME, source='./' + NAME, description=desc,
         )])
-    if swift_testing_skill:
-        # Both clients resolve the same checked-in adapter inside the plugin.
-        # Claude discovers skills/ by convention; Codex needs a manifest entry.
-        relative = Path('skills/writing-swift-tests/SKILL.md')
-        source = ROOT / 'integrations' / relative
-        if source.resolve() != source or not source.is_file():
-            raise ValueError(f'Expected a regular skill file: {source}')
-        (plugin / relative.parent).mkdir(parents=True)
-        shutil.copy(source, plugin / relative)
-        if client == 'codex':
-            manifest['skills'] = './skills/'
+    if client == 'codex':
+        manifest['skills'] = './skills/'
 
     interpreter = shlex.quote(str(Path(sys.executable).resolve()))
     # Bind the event in the trusted manifest, not from user-controlled stdin.

@@ -29,6 +29,8 @@ recursively, initialize Git, launch the product or install tools.
    check it, missing capabilities and unresolved decisions. Separate personal
    [activation](../disciplines/project-guidance.md#make-vvkit-standing-guidance)
    from [project readiness](../disciplines/project-guidance.md#verify-readiness).
+   Mention the [personal knowledge choice](../disciplines/knowledge.md#personal-notes)
+   when permitted and undecided; onboarding never enables it.
    Missing vvkit references in the repository are **not** a gap.
 
 Stop with the report. If the developer requests retention, use the

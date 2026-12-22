@@ -58,10 +58,12 @@ removing old plugins, especially if you rely on database or test hooks.
 ## Quick start
 
 With Git and Python 3.9+ on macOS or Linux, clone outside the product.
-Use `v1.11.1` for the pinned release or `main` for the latest integrated code.
+Use `main` for integrated code. The knowledge policy commands and interactive
+Freehand launcher below require 1.12.0 or newer (use this branch's checkout
+when previewing unreleased changes).
 
 ```sh
-git clone --branch v1.11.1 https://github.com/vadimvitvickiy/vv-agent-kit.git "$HOME/vvkit"
+git clone --branch main https://github.com/vadimvitvickiy/vv-agent-kit.git "$HOME/vvkit"
 export PATH="$HOME/vvkit:$PATH"   # this shell only
 cd /path/to/your/product
 vvkit run                        # print a prompt to paste, no client setup
@@ -75,7 +77,7 @@ Choose one delivery path:
 | Freehand | [Install the user-level instructions](#freehand) and start a fresh session. |
 | Codex or Claude Code | Use [native lifecycle hooks](integrations/README.md#native-lifecycle-delivery) where supported and trusted, **or** the file-based installer below with `codex` or `claude` instead of `freehand`. |
 | One task, no installation | Give the agent the trusted path to [START.md](START.md) and ask it to follow that entry for your request. |
-| One session, no settings changes | From the product, use `vvkit run codex` or `vvkit run claude` with a trusted launcher on PATH. `vvkit run` prints a prompt for any client, including Freehand. |
+| One session, no settings changes | From the product, use `vvkit run freehand`, `vvkit run codex` or `vvkit run claude` with a trusted launcher on PATH. `vvkit run` prints a prompt for any client, including Freehand. |
 
 ### Freehand
 
@@ -88,7 +90,7 @@ vvkit status freehand
 ```
 
 This adds a managed section to Freehand's user `AGENTS.md`, a versioned kit
-snapshot and a `/vvkit` recovery skill. Existing instructions are preserved.
+snapshot, `/vvkit` recovery and `/vvkit-knowledge` skills. Existing instructions are preserved.
 It does **not** change your product, install Freehand or put `vvkit` on `PATH`.
 
 **Start a fresh Freehand session in your product.** Ask an ordinary question,
@@ -125,24 +127,28 @@ Keep the report in the session or, if permitted, [use private notes](docs/projec
 outside the checkout. Team requirements, tests and documentation still apply.
 Never add vvkit to the product just to preserve personal context.
 
-### Optional private notebook
+### Personal knowledge across sessions
 
-By default, vvkit creates no notebook. If project policy permits retaining
-notes and sharing them with your client, run from the intended checkout:
+vvkit asks before retaining useful decisions. No notebook is created by
+installation. If project policy allows private storage **and** sharing with
+your client, choose once from the intended checkout:
 
 ```sh
-vvkit notes                       # preview the external location
-vvkit notes --apply               # create if absent; review and edit privately
-vvkit run codex --with-notes      # one explicit reference, or opt in below
-vvkit notes --enable-auto --apply # allow automatic discovery for this checkout
-vvkit notes --discover            # show the eligible path, otherwise nothing
-vvkit notes --disable-auto --apply # revoke discovery, keep the note
+vvkit notes --status                    # inspect current mode without reading notes
+vvkit notes --policy maintain           # preview; review any existing notebook first
+vvkit notes --policy maintain --apply   # allow relevant reads and maintenance
+vvkit run freehand                      # or codex / claude; --print previews
 ```
 
-Discovery supplies a path, not notebook text. The agent may then read and send
-the contents to its model. Editing or replacing the notebook can invalidate
-consent; review before disabling and re-enabling it. Revocation does not erase
-existing sessions. See [discovery and client limits](docs/project-adoption.md#automatic-discovery).
+The first useful save creates the notebook. The agent should preserve durable
+rationale and checks, not transcripts. It can miss a task or decline to write;
+vvkit does not monitor conversations. New sessions get a reference, never
+automatically injected notebook contents. Reading can send text to a model.
+
+Use `vvkit notes --policy read --apply` for an existing read-only reference,
+`vvkit notes --policy session --apply` to stop automatic use without deleting
+notes, or `vvkit notes --default session --apply` to skip offers on undecided
+checkouts. See [discovery, privacy and recovery](docs/project-adoption.md#automatic-discovery).
 
 ## Testing a change
 
