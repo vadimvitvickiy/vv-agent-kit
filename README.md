@@ -5,6 +5,8 @@
 vvkit guides coding agents through the decisions behind a change: what the
 product promises, where the behavior belongs, and how to verify the result.
 It works with an existing architecture, test suite and build process.
+**Install it for yourself, not your team.** No project setup, shared agent
+configuration or repository changes are needed to use it.
 
 **[Quick start](#quick-start)** · [Agent entry](START.md) · [Project adoption](docs/project-adoption.md) · [Engineering workflow](framework/workflows/change.md)
 
@@ -55,29 +57,34 @@ removing old plugins, especially if you rely on database or test hooks.
 
 ## Quick start
 
-**vvkit is personal only.** Use it in one session or install it in your own
-client. Your teammates do not need vvkit. Setup never requires a project plugin,
-shared instructions, ignore rules or a new documentation layout.
+With Git and Python 3.9+ on macOS or Linux, clone outside the product.
+Use `v1.11.1` for the pinned release or `main` for the latest integrated code.
+
+```sh
+git clone --branch v1.11.1 https://github.com/vadimvitvickiy/vv-agent-kit.git "$HOME/vvkit"
+export PATH="$HOME/vvkit:$PATH"   # this shell only
+cd /path/to/your/product
+vvkit run                        # print a prompt to paste, no client setup
+```
+
+Already have the kit? Put its trusted directory on PATH instead of cloning again.
+Choose one delivery path:
 
 | How you work | Start here |
 |---|---|
 | Freehand | [Install the user-level instructions](#freehand) and start a fresh session. |
-| Codex or Claude Code | Use [native lifecycle hooks](integrations/README.md#native-lifecycle-delivery) for automatic context restoration, **or** the file-based installer below with `codex` or `claude` instead of `freehand`. |
+| Codex or Claude Code | Use [native lifecycle hooks](integrations/README.md#native-lifecycle-delivery) where supported and trusted, **or** the file-based installer below with `codex` or `claude` instead of `freehand`. |
 | One task, no installation | Give the agent the trusted path to [START.md](START.md) and ask it to follow that entry for your request. |
 | One session, no settings changes | From the product, use `vvkit run codex` or `vvkit run claude` with a trusted launcher on PATH. `vvkit run` prints a prompt for any client, including Freehand. |
 
 ### Freehand
 
-These commands use `main`. Check the version you are running before relying on newer launcher options.
-With Git and Python 3.9+ on macOS or Linux, start in a tools directory outside
-your product. If you already have this checkout, skip the first two commands.
+For personal activation across projects, using the launcher above:
 
 ```sh
-git clone --branch main https://github.com/vadimvitvickiy/vv-agent-kit.git vvkit
-cd vvkit
-./vvkit install freehand           # preview the destination and instructions
-./vvkit install freehand --apply   # write only after reviewing the preview
-./vvkit status freehand
+vvkit install freehand           # preview the destination and instructions
+vvkit install freehand --apply   # write only after reviewing the preview
+vvkit status freehand
 ```
 
 This adds a managed section to Freehand's user `AGENTS.md`, a versioned kit
@@ -90,19 +97,19 @@ need to mention vvkit. To check a fresh session, look for reads of the installed
 `framework/methodology.md` and the relevant procedure (for this example,
 `framework/disciplines/exploration.md`) before the explanation.
 
-`./vvkit status freehand` checks configuration, not a running model. “Live
+`vvkit status freehand` checks configuration, not a running model. “Live
 activation unverified” means the command has not observed a session. If a long
 session loses the guidance after compaction, use `/vvkit` or start fresh.
 Freehand does not automatically reinsert the instructions on every prompt.
-For any client, `./vvkit recover` prints a [recovery prompt](integrations/README.md#recover-a-session)
+For any client, `vvkit recover` prints a [recovery prompt](integrations/README.md#recover-a-session)
 to paste into the affected session without launching another agent.
 
-To update or remove the managed instructions, preview `./vvkit update freehand`
-or `./vvkit uninstall freehand` from the kit checkout, then repeat with
+To update or remove the managed instructions, preview `vvkit update freehand`
+or `vvkit uninstall freehand` from the kit checkout, then repeat with
 `--apply`. See [installation and recovery](integrations/README.md#portable-installation)
 for custom homes, backups, conflicts and retained snapshots.
 
-For all clients, `./vvkit status` compares local installation evidence with
+For all clients, `vvkit status` compares local installation evidence with
 this checkout. [Preview native and portable updates](integrations/README.md#local-inventory-and-upgrades)
 before making changes. Native staging alone does not switch the plugin.
 
@@ -117,6 +124,25 @@ it is not a request to rewrite team documents. Both work with the
 Keep the report in the session or, if permitted, [use private notes](docs/project-adoption.md)
 outside the checkout. Team requirements, tests and documentation still apply.
 Never add vvkit to the product just to preserve personal context.
+
+### Optional private notebook
+
+By default, vvkit creates no notebook. If project policy permits retaining
+notes and sharing them with your client, run from the intended checkout:
+
+```sh
+vvkit notes                       # preview the external location
+vvkit notes --apply               # create if absent; review and edit privately
+vvkit run codex --with-notes      # one explicit reference, or opt in below
+vvkit notes --enable-auto --apply # allow automatic discovery for this checkout
+vvkit notes --discover            # show the eligible path, otherwise nothing
+vvkit notes --disable-auto --apply # revoke discovery, keep the note
+```
+
+Discovery supplies a path, not notebook text. The agent may then read and send
+the contents to its model. Editing or replacing the notebook can invalidate
+consent; review before disabling and re-enabling it. Revocation does not erase
+existing sessions. See [discovery and client limits](docs/project-adoption.md#automatic-discovery).
 
 ## Testing a change
 

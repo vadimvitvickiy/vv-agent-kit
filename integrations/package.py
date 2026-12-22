@@ -9,7 +9,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = 'vvkit-engineering'
-VERSION = '1.11.0'
+VERSION = '1.11.1'
 
 
 def write(path, data):
@@ -35,6 +35,7 @@ def export(client, dest, *, swift_testing_skill=False):
         shutil.copy(source, target)
     shutil.copy(ROOT / 'integrations/context.py', plugin)
     shutil.copy(ROOT / 'integrations/manage.py', plugin)
+    shutil.copy(ROOT / 'integrations/notes.py', plugin)
     (plugin / 'VERSION').write_text(VERSION + '\n', encoding='utf-8')
     if client == 'standalone':
         return

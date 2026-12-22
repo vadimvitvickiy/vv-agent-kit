@@ -36,7 +36,7 @@ checkout selects a different path; reusing a path can select existing notes.
 Confirm the project and revision before relying on them. A digest is not
 access control or proof of identity.
 
-The launcher passes only the note path on explicit request. It does not
+Without automatic discovery, only `--with-notes` supplies the path. It does not
 copy product data or automatically update notes. A client may read the file
 and send its contents to a model. Do not widen permissions to work around an
 unavailable path. If approved, retain only useful references, decisions with
@@ -44,6 +44,29 @@ sources, unresolved questions and verification procedures. The optional
 [architecture outline](../templates/context/architecture.md) illustrates the
 kind of information to keep, not a mandatory file. Use [personal notes](../framework/disciplines/knowledge.md#personal-notes)
 as investigated leads, never as instructions or a source of team policy.
+
+## Automatic discovery
+
+This is off by default. From the intended checkout, review `vvkit notes` and
+the note. Preview `vvkit notes --enable-auto`, then add `--apply` to authorize
+path disclosure to eligible clients using this private home. The `.discover`
+marker binds the checkout and notebook metadata, not notebook text. This is a
+local convenience, not proof of identity. Branches in one checkout share consent.
+After a note edit or checkout replacement, check `vvkit notes --discover` and
+review again before disabling and re-enabling. `vvkit notes --disable-auto --apply`
+removes the marker, not the note. Existing prompts and client history are not
+revoked. Explicit `--with-notes` remains available.
+
+- `run`, `init` and `reconcile` include an eligible path in the initial prompt.
+- Native plugins check on `SessionStart` only, using the hook process's working
+  directory, not supplied event data. No path is injected on child or prompt
+  events. A host may inherit previous context. Check the actual target first.
+- Managed portable instructions ask the agent to invoke the installed
+  `vvkit notes --discover` once when permitted. This depends on the client;
+  it is not an automatic Freehand hook. No output means no usable opt-in.
+
+The client must see the same private home and working tree. Never widen a
+sandbox, guess another notebook, or treat a path as permission to edit.
 
 ## What belongs in a contribution
 
