@@ -47,7 +47,7 @@ activation. Keep client settings, trial data and credentials out of the repo.
 
 | Checkpoint | Decision and boundary retained |
 |---|---|
-| 1–3. Maintenance and upgrades | [Local inventory and upgrades](../integrations/README.md#local-inventory-and-upgrades) distinguish cache from activation. Claude switching and interrupted Codex recovery remain manual. |
+| 1–3. Maintenance and upgrades | [Local inventory and upgrades](../integrations/README.md#local-inventory-and-upgrades) distinguish cache from activation. Codex can resume recognized switches. Claude switching and conflicting edits remain manual. |
 | 4. Context loss | [Manual recovery](../integrations/README.md#recover-a-session) does not resume a task. Event handling does not prove client delivery. |
 | 5–6. Runtime and adoption | [Runtime study](research/11-runtime-capabilities.md) led to [one observation route](../framework/disciplines/verification.md#find-a-runnable-observation), not another inventory. Assessment launches nothing. |
 | 7–8. Diagnostics and Swift | Distinguish failures before adding logs. [Swift runtime guidance](../stacks/swift/guides/xcode-builds/runtime.md) separates live observation from relaunch. A running product journey is still unverified. |

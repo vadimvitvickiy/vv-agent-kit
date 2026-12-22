@@ -27,14 +27,17 @@ files, not whether the client is installed. Always check the displayed home;
   client commands or product files are changed. Inspect existing instructions
   and manually reconcile legacy references, overrides or managed policy.
 - Freehand also gets `skills/vvkit/SKILL.md`. Use `/vvkit` to recover after
-  compaction if context is missing. Freehand supplies user instructions and
+  compaction if context is missing. Recovery alone does not resume a task.
+  Updating migrates an unchanged older skill; personal edits block replacement.
+  Freehand supplies user instructions and
   skill descriptions at session start, not on every prompt. A trusted project
   can shadow a global skill with the same name. Start a fresh session after
   changes. There is no automatic Freehand compaction hook here.
 - From the new checkout or stable export, run `./vvkit update freehand` to
   preview a replacement, then add `--apply`. Use `./vvkit uninstall freehand`
   with the same preview/apply sequence to remove the block and recovery file.
-  Outside edits stay intact. Modified blocks, conflicting files and symlinked
+  Removal of an intact owned block leaves native registrations alone, even
+  if an abandoned cache prevents normal inventory. Modified blocks and symlinked
   entries require manual reconciliation. Keep old snapshots until no sessions
   reference them; removal never recursively deletes these directories.
 - Avoid concurrent edits. The manager rechecks before writing, rejects another
@@ -251,23 +254,32 @@ For an enabled local Codex plugin already installed from that versioned layout:
 ./vvkit update codex --switch-native --apply
 ```
 
-Close competing sessions and use a trusted Codex executable. Only the second
-command invokes Codex. It checks the current plugin and dedicated marketplace,
-checks the previous catalog against the new one, backs up configuration,
-changes only the standard local source path and reinstalls the plugin. It
-checks that all other configuration bytes are unchanged before updating the
-fallback. Codex may replace its old cache. Keep both exports.
-An existing manual fallback must contain a single exact backtick-quoted old
-methodology path; only that path changes after the new cache is verified.
-Review trust manually. Never treat a successful switch as evidence of delivery.
+Close competing sessions and use a trusted Codex executable. Preview checks
+local settings, cache and marketplace files against a temporary export; the
+CLI check runs only with `--apply`. Even at the same version, switching checks
+the installed payload and enabled state. It never grants trust. Live delivery
+still requires a fresh session.
 
-**Interrupted switch:** The CLI operations are not atomic. Inspect `codex plugin
-marketplace list` and `codex plugin list --marketplace vvkit-engineering --json`.
-If necessary remove only the replacement registration with `codex plugin
-marketplace remove vvkit-engineering`, then `codex plugin marketplace add OLD_EXPORT`
-if absent and `codex plugin add vvkit-engineering@vvkit-engineering`. Compare the
-fallback and private backups before restoring any individual setting; never
-blindly overwrite newer edits. Repeat status and fresh-session checks.
+For an upgrade, retain both exports. The switch backs up configuration,
+changes the local marketplace source and verifies the new plugin and cache
+before replacing the single exact backtick-quoted fallback methodology path,
+if present. Resolve multiple paths or nonstandard registrations manually.
+
+**Interrupted switch:** The operations are not atomic. A private
+`.vvkit-codex-pending` receipt in the Codex home identifies the previous
+version and a checksum of the intended transition. From the same trusted kit,
+repeat the preview and apply commands above. The manager recognizes the old
+or new source and fallback, checks existing cache contents and completes the
+remaining steps. It refuses to overwrite unrelated edits. An unrecognized or
+partial cache, changed settings or missing exports require manual inspection.
+
+For manual recovery inspect `codex plugin marketplace list` and `codex plugin
+list --marketplace vvkit-engineering --json`. Compare the local source and
+fallback with the private backups. Restore only affected paths and reinstall
+from the selected intact export if needed. Never overwrite newer settings or
+trust records. Clear a pending receipt manually only after independently
+confirming consistent registration, cache and fallback. Repeat status and
+fresh-session checks.
 
 ## Update and remove a native plugin
 

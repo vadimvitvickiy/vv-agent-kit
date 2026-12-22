@@ -200,14 +200,55 @@ def compare_tree(source, target):
         raise ValueError(f'installed files differ; reconcile manually: {target}')
 
 
-def native_update(client, home, cache, entry, original, apply, switch):
+def codex_plugin(home, *args):
+    return subprocess.check_output(['codex', 'plugin', *args], cwd=home, timeout=30, text=True)
+
+
+def verify_plugin(home, path):
+    data = json.loads(codex_plugin(home, 'list', '--marketplace', NAME, '--json'))
+    rows = data.get('installed') if isinstance(data, dict) else None
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+        raise ValueError('unexpected Codex plugin listing')
+    if data.get('available') or any(rows[0].get(k) != v for k, v in {
+        'pluginId': PLUGIN, 'enabled': True, 'version': path.name,
+        'marketplaceSource': {'sourceType': 'local', 'source': str(path)},
+        'source': {'source': 'local', 'path': str(path / NAME)},
+    }.items()):
+        raise ValueError('expected one enabled local vvkit plugin at the specified version and path')
+
+
+def switch_inputs(home, old, new, text, retry):
+    # Only recognize the exact local registration emitted by the supported CLI.
+    config = read(home / 'config.toml') or ''
+    registration = '[marketplaces.vvkit-engineering]\nsource_type = "local"\nsource = '
+    if not re.search(r'(?m)^\[plugins\."' + re.escape(PLUGIN) + r'"\]\s*enabled = true$', config):
+        raise ValueError('expected an enabled Codex plugin; inspect settings')
+    candidates = (old, new) if retry else (old,)
+    for path in candidates:
+        source = registration + json.dumps(str(path), ensure_ascii=False) + '\n'
+        if config.count(source) == 1 and config.count(str(path)) == 1:
+            changed = config.replace(source, registration + json.dumps(str(new), ensure_ascii=False) + '\n')
+            break
+    else:
+        raise ValueError('expected one standard local Codex registration; reconcile manually')
+    updated = text
+    if text and ('vvkit' in text.lower() or 'framework/methodology.md' in text):
+        for path in candidates:
+            method = str(path / NAME / 'framework/methodology.md')
+            if (text.count('framework/methodology.md') == 1 and f'`{method}`' in text
+                    and text.count(str(path)) == 1 and str(home / 'plugins/cache' / NAME) not in text):
+                updated = text.replace(method, str(new / NAME / 'framework/methodology.md'))
+                break
+        else:
+            raise ValueError('ambiguous manual fallback; reconcile before switching')
+    return config, changed, updated
+
+
+def native_update(client, home, cache, entry, original, apply, switch, pending=None):
     if BUNDLE:
         raise ValueError('use a trusted checkout to export a native update')
-    current = cache.name
     target = kit_version()
-    if current == target:
-        print('  Already at this version; no changes')
-        return
+    current = cache.name
     if compare(current) == 'newer than this kit':
         raise ValueError('refusing downgrade')
     from package import export
@@ -215,70 +256,75 @@ def native_update(client, home, cache, entry, original, apply, switch):
     old, new = base / current, base / target
     if base.is_symlink() or new.is_symlink():
         raise ValueError('refusing symlinked native destination')
-    swift = (cache / 'skills/writing-swift-tests/SKILL.md').is_file()
-    print(f'  Stage {client} marketplace at {new}; optional Swift skill: {swift}')
+    retry = pending is not None
+    swift = ((old / NAME if retry else cache) / 'skills/writing-swift-tests/SKILL.md').is_file()
     if switch:
-        if old.resolve() != old or cache.resolve() != cache:
+        if old.resolve() != old or cache.resolve() != cache or (cache.parent / target).is_symlink():
             raise ValueError('refusing redirected native source or cache')
-        compare_tree(old / NAME, cache)
-        config = home / 'config.toml'
-        before = read(config) or ''
-        registration = '[marketplaces.vvkit-engineering]\nsource_type = "local"\nsource = '
-        source = registration + json.dumps(str(old), ensure_ascii=False) + '\n'
-        if before.count(source) != 1 or before.count(str(old)) != 1:
-            raise ValueError('expected one standard local Codex registration; reconcile manually')
-        changed = before.replace(source, registration + json.dumps(str(new), ensure_ascii=False) + '\n')
-        previous = str(old / NAME / 'framework/methodology.md')
-        updated = original
-        if 'vvkit' in (original or '').lower():
-            if original.count(previous) != 1 or f'`{previous}`' not in original:
-                raise ValueError('unrecognized manual fallback; reconcile before switching')
-            updated = original.replace(previous, str(new / NAME / 'framework/methodology.md'))
-            print(f'  Replace only the fallback path `{previous}`')
-        print(f'  Switch enabled local Codex plugin from {old}; recheck hook trust afterward')
-    if not apply:
-        print('  Preview only; --apply will ' + ('stage and switch' if switch else 'stage files only'))
-        return
-    base.mkdir(mode=0o700, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=base, prefix='.stage-') as tmp:
+        before, changed, updated = switch_inputs(home, old, new, original, retry)
+        if updated != original:
+            print('  Replace the single exact fallback path after verification')
+        if not retry:
+            compare_tree(old / NAME, cache)
+    # Preview checks the same immutable files, without creating any client paths.
+    if apply and not retry:
+        base.mkdir(mode=0o700, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=base if apply else None, prefix='.stage-') as tmp:
         stage = Path(tmp) / 'marketplace'
         export(client, stage, swift_testing_skill=swift)
-        if new.exists():
+        if switch:
+            compare_tree(stage / '.agents', old / '.agents')
+        if current == target:
+            compare_tree(stage / NAME, cache)
+        if new.exists() or retry:
             compare_tree(stage, new)
-        else:
+        elif apply and current != target:
             stage.rename(new)
     if not switch:
-        print('  Staged only. No plugin or fallback changed. See native upgrade instructions.')
+        if current == target:
+            print('  Cache matches this kit; client enablement and hook trust unverified')
+        else:
+            print(f'  {"Staged" if apply else "Preview: stage"} {client} marketplace at {new}; plugin and fallback unchanged')
         return
 
-    def cli(*args):
-        return subprocess.check_output(['codex', 'plugin', *args], cwd=home, timeout=30, text=True)
-
-    def verify(path, version):
-        data = json.loads(cli('list', '--marketplace', NAME, '--json'))
-        rows = data.get('installed') if isinstance(data, dict) else None
-        if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
-            raise ValueError('unexpected Codex plugin listing')
-        if data.get('available') or any(rows[0].get(k) != v for k, v in {
-            'pluginId': PLUGIN, 'enabled': True, 'version': version,
-            'marketplaceSource': {'sourceType': 'local', 'source': str(path)},
-            'source': {'source': 'local', 'path': str(path / NAME)},
-        }.items()):
-            raise ValueError('expected one enabled local vvkit plugin at the specified version and path')
-
-    verify(old, current)
-    compare_tree(old / NAME, cache)
-    compare_tree(new / '.agents', old / '.agents')
-    if read(entry) != original:
-        raise ValueError('instructions changed before switch')
-    print(f'  If interrupted inspect the plugin list and restore the local source {old}.', flush=True)
+    # The receipt binds the approved result, not a copy of personal instructions.
+    # Normalize only the two exact path transitions on retry. Any unrelated edit
+    # changes the digest; never roll an entire config back over later edits.
+    receipt = home / '.vvkit-codex-pending'
+    marker = current + ':' + digest(json.dumps([target, changed, updated, swift]))
+    if retry and (marker != pending or current == target):
+        raise ValueError('pending switch inputs changed; inspect configuration and backups')
+    if cache.parent.exists():
+        for installed in cache.parent.iterdir():
+            if installed.name not in (current, target):
+                raise ValueError('unexpected cache during switch; reconcile manually')
+            compare_tree(base / installed.name / NAME, installed)
+    if not apply:
+        print('  Preview: verify local Codex plugin' + (' and switch' if current != target else '')
+              + '; CLI checks pending, hook trust unverified')
+        return
+    if not retry:
+        verify_plugin(home, old)
+    if current == target:
+        print('  Already at this version; plugin verified, hook trust unverified')
+        return
+    config = home / 'config.toml'
+    if read(config) != before or read(entry) != original or read(receipt) != pending:
+        raise ValueError('switch inputs changed before apply')
+    if not retry:
+        replace(receipt, None, marker)
+    print('  If interrupted repeat update codex --switch-native --apply from this kit.', flush=True)
     replace(config, before, changed)
-    cli('add', PLUGIN)
-    verify(new, target)
+    if not (cache.parent / target).exists():
+        codex_plugin(home, 'add', PLUGIN)
+    verify_plugin(home, new)
     compare_tree(new / NAME, cache.parent / target)
-    if read(config) != changed:
-        raise ValueError('Codex altered other settings; compare the recovery copy before continuing')
+    if read(config) != changed or read(entry) != original or read(receipt) != marker:
+        raise ValueError('settings changed during switch; compare recovery copies')
     replace(entry, original, updated)
+    if read(entry) != updated or read(config) != changed or read(receipt) != marker:
+        raise ValueError('settings changed before switch completion')
+    receipt.unlink()
     print('  Codex plugin verified. Review hook trust and start a fresh session.')
 
 
@@ -295,6 +341,13 @@ def manage(client, action, apply, switch=False):
     original = read(entry)
     print(f'{client}: {entry}; live activation unverified')
     text = original or ''
+    if client == 'codex':
+        pending = read(home / '.vvkit-codex-pending')
+        if pending is not None:
+            if not switch or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+:[0-9a-f]{64}', pending):
+                raise ValueError('pending Codex switch; inspect and retry update codex --switch-native from the same kit')
+            cache = home / 'plugins/cache' / NAME / NAME / pending.split(':')[0]
+            return native_update(client, home, cache, entry, original, apply, switch, pending)
     # Removing a checksummed block needs no access to the plugin registry.
     portable_removal = action == 'uninstall' and BEGIN in text and client != 'freehand'
     if portable_removal:

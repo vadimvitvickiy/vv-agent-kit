@@ -316,12 +316,14 @@ class StandingInstructions(unittest.TestCase):
             self.assertEqual(entry.read_text(), fallback)
             extra = new / 'unexpected'
             extra.touch()
+            update('--switch-native', ok=False)
             update('--switch-native', '--apply', ok=False)
             self.assertEqual(config.read_text(), before)
             extra.unlink()
             catalog = old / '.agents/plugins/marketplace.json'
             saved = catalog.read_text()
             catalog.write_text(saved.replace('AVAILABLE', 'NOT_AVAILABLE'))
+            update('--switch-native', ok=False)
             update('--switch-native', '--apply', ok=False)
             self.assertEqual(config.read_text(), before)
             catalog.write_text(saved)
@@ -342,11 +344,60 @@ class StandingInstructions(unittest.TestCase):
             market('remove', name)
             market('add', old)
             before = config.read_text()
+            cache = home / 'plugins/cache' / name / name
+            second = cache / old.name / 'framework/methodology.md'
+            entry.write_text(fallback + f'Also `{second}`')
+            self.assertIn('ambiguous', update('--switch-native', '--apply', ok=False))
+            self.assertEqual(config.read_text(), before)
+            entry.write_text(fallback)
+            receipt = home / '.vvkit-codex-pending'
+            # Interrupt immediately before and immediately after the real CLI
+            # replaces the cache. Neither failure should rewrite the fallback.
+            tools = base / 'bin'
+            tools.mkdir()
+            wrapper = tools / 'codex'
+            env['REAL_CODEX'] = shutil.which('codex')
+            env['PATH'] = str(tools) + os.pathsep + env['PATH']
+            wrapper.write_text('''#!/bin/sh
+if [ "$2" = add ]; then
+  if [ "$FAIL" = before ]; then exit 7; fi
+  "$REAL_CODEX" "$@" || exit 8
+  exit 9
+fi
+exec "$REAL_CODEX" "$@"
+''')
+            wrapper.chmod(0o755)
+            for phase in ('before', 'after'):
+                env['FAIL'] = phase
+                update('--switch-native', '--apply', ok=False)
+                self.assertTrue(receipt.is_file())
+                self.assertEqual((cache / current).is_dir(), phase == 'after')
+                self.assertEqual(entry.read_text(), fallback)
+                changed = config.read_text()
+                self.assertEqual(changed, before.replace(str(old), str(new)))
+                for path, prior in ((entry, fallback), (config, changed)):
+                    path.write_text(prior + '# later edit')
+                    self.assertIn('inputs changed', update('--switch-native', '--apply', ok=False))
+                    self.assertEqual(path.read_text(), prior + '# later edit')
+                    path.write_text(prior)
+                update('--switch-native')
+                self.assertTrue(receipt.is_file())
+            wrapper.unlink()
             self.assertIn('plugin verified', update('--switch-native', '--apply'))
             self.assertEqual(entry.read_text(), fallback.replace(str(old), str(new)))
             self.assertEqual(config.read_text(), before.replace(str(old), str(new)))
             self.assertTrue((old / name / 'VERSION').is_file())
+            self.assertFalse(receipt.exists())
             self.assertIn('Already at this version', update('--switch-native', '--apply'))
+            installed = config.read_text()
+            config.write_text(installed.replace('enabled = true', 'enabled = false'))
+            update('--switch-native', '--apply', ok=False)
+            config.write_text(installed)
+            hooks = cache / current / 'hooks/hooks.json'
+            hooks.write_text('{}')
+            update('--switch-native', ok=False)
+            update('--switch-native', '--apply', ok=False)
+            self.assertEqual(hooks.read_text(), '{}')
 
     def test_delivery(self):
         with tempfile.TemporaryDirectory() as temp:
