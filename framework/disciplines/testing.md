@@ -49,13 +49,11 @@ observable effect is not evidence of a missing test.
 
 ## How many
 
-- **One to three per behavior change.** Give the reason before a fourth. No cap for concurrency and
-  ordering, persistence and recovery, money and access gating — each interleaving that matters is a
-  behavior.
-- **One owner per rule.** Test it once, at the lowest layer that owns it. Add higher-level checks
-  for distinct handoff, sequence, transport or lifecycle guarantees, not to
-  repeat lower-level cases.
-- **Tests differing in one input are one parameterized test.**
+- Cover the distinct outcomes, boundaries and failure modes the contract
+  requires. Add a case for a guarantee otherwise missed, not to reach a quota.
+  Combine cases with the same setup and assertion when that improves clarity.
+- Recheck a rule at another boundary only for a distinct failure mode or
+  required project gate. Preserve meaningful regression coverage.
 - **Always required:** a new type, function or case carrying logic; a changed branch, predicate,
   mapping or constant that alters behavior; a race; persistence; money; **every bug fix**.
 - **Not required** — name the test or compiler check that covers it instead: generated and vendored
@@ -71,23 +69,23 @@ observable effect is not evidence of a missing test.
   and replay the same inputs afterward. If already fixed, isolate the actual
   implementation difference in an authorized disposable copy. Never stash or
   reset the user's tree or index. Report unavailable comparisons.
-- For a new API, challenge the approved example with a controlled wrong result.
-  A missing symbol or build error is not a behavioral failure. Deliberate
-  mutations belong only in authorized disposable copies.
+- Whenever no pre-fix failure was observed, challenge the test with a
+  plausible wrong result, including for changes to existing behavior. Use
+  an approved example or independent property. A build error is not a
+  behavioral failure. Only mutate authorized disposable copies; if a safe
+  comparison is unavailable, state what remains unverified.
 
 ## Unit or component
 
-If either side alone would pass with the defect, exercise the handoff.
-A unit test suffices only when the behavior lives in one type. When the behavior *is* the
-collaboration, ship a **component test**: real collaborators in-process, faked only at the outer
-edges — network, clock, presentation. That covers a new component that drives others, a substantial
-hand-off change (new call, ordering, gate or teardown), and a bug that needs two real collaborators.
+Choose the smallest assembly capable of exposing the defect. A cohesive unit
+can span types. When the guarantee depends on a handoff, exercise the actual
+participants and boundary it relies on, across processes if necessary. A
+substitute can isolate one side but cannot prove the omitted interaction.
 
-- **Faking a middle collaborator** is a unit test wearing a component test's name.
-- **A missing seam is no reason to drop to unit.** Move construction to the caller —
-  [dependencies](dependencies.md) — or say the seam is out of scope.
-- **The database is not an edge to fake with another engine.** SQLite accepts what Postgres rejects.
-  Run the real engine, or fake the repository interface and test its queries on the real engine.
+- If construction blocks the check, consider a supported [dependency seam](dependencies.md)
+  or report the gap. Do not silently narrow the claim.
+- For engine-specific behavior, verify against the relevant engine and
+  configuration. A repository double can check its caller, not its queries.
 
 ## What a test asserts
 
@@ -96,13 +94,13 @@ production logic again for the expected answer checks nothing. For retries,
 check identities and multiplicity: an extra delivery and a lost one can leave
 the total unchanged. Distinguish a repeated attempt from a second intent.
 
-- **Expected values are literals from the product rule**, with inputs on the rule's boundary. An
-  expectation computed by the code under test, its helpers, or branching on the test's parameters
-  passes whatever the code does. A literal copied from running the code is a characterization test —
-  say so. A locale- or OS-formatted literal tests the formatter; assert your input to it.
-- **No change detectors** — a constant's value, exact wording, private structure, every intermediate
-  emission, a grep over source. Test what depends on the decision: not that the retry limit is 5, but
-  that the sixth attempt never happens.
+- **Use an independent basis for expected behavior.** Approved examples,
+  invariants, independent reference implementations and relations between
+  inputs and outputs can all discriminate. Check what each would miss: a
+  round trip alone can hide matching encoder and decoder mistakes. A value
+  copied from a run characterizes behavior; it does not establish intent.
+- Avoid change detectors. Assert wording, ordering, counts or intermediate
+  results when required, not merely because the implementation produces them.
 - **Your contract, not the framework's.** The route you register, the query you emit.
 - **Fixtures preserve the relevant constraints of real data.** Never seed the
   effect the code under test should produce.
@@ -137,9 +135,10 @@ Every test clears all ten.
    waiting for X then asserting X; what the previous line proved. **If it would still pass with every
    function returning nothing or empty, it tests nothing.** A negative test fails at the guard it
    names, not an earlier one.
-5. It lives in the target, module or package that owns the code.
-6. It runs in parallel, or is marked serial with the shared resource named.
-7. It stays green across three consecutive runs.
+5. It runs in the project suite responsible for the guarantee.
+6. Isolate shared resources or explain necessary serialization.
+7. Match repetition to uncertainty and mandatory gates. Prefer controlled
+   interleavings for races; repeated passes alone cannot exclude them.
 8. **No sleep or bumped timeout over a race.** Wait for the condition, or propose an injected clock or
    scheduler. A timing test states why its interval is what it is.
 9. **Never weaken an assertion, delete a test or mark a known issue to get green.**
@@ -155,8 +154,8 @@ assertion detects the defect.
 
 ## Report
 
-For each test added: its name and the bug it catches. Beyond three, the reason. For each behavior left
-untested: the test or check that covers it. For a bug fix: kept, folded or discarded.
+Name each added check and the defect it detects. Identify existing coverage,
+any gaps and the disposition of regression tests.
 
 ## Elsewhere
 

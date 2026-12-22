@@ -9,7 +9,8 @@ Use project artifacts, not conversation history, for facts the next engineer nee
   description. Reuse an existing page or dedicated section. If absent, create
   a short document beside the owning code on first touch, following the
   project's naming and placement rules. Link externally owned rules rather
-  than copying them. Do not generate documents for unrelated features.
+  than copying them. For a standard-defined contract, a local note can link
+  the relevant clauses and conformance checks. Do not document unrelated features.
 - Read before editing. Update changed requirements, reasons and references
   alongside the code. Leave accurate records unchanged. For read-only work
   or missing write authority, report gaps without writing.

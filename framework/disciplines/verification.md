@@ -21,16 +21,15 @@ ends with results and gaps. Never claim to have run a command you did not run.
 
 For one consequential path, trace how an engineer could:
 
-1. Select the intended build and isolated destination, establish known state
-   and distinguish the test subject from pre-existing data.
-2. Enter through the affected caller, perform the action once and observe the
-   result at the promised boundary. Identify a completion signal and a bounded
-   wait. Note any bypassed steps, substitutes or unavailable permissions.
-3. Check downstream effects independently. For a live update, observe the
-   already-open consumer **before** refreshing. Reopen separately to check
-   recovery; neither observation substitutes for the other.
-4. Capture only approved, redacted evidence and restore just the test-owned
-   state. If isolation, effects or cleanup are uncertain, stop before mutation.
+1. Identify the target, relevant starting conditions and expected outcome.
+2. Exercise the required action or sequence through the affected entry point.
+   Preserve relevant ordering, identities, retries and concurrency. For delayed
+   results identify completion and bound the wait.
+3. Observe each promised effect at its own boundary. For example, check live
+   propagation before reconstructing a consumer; check recovery separately
+   **if required**. Name substitutes and bypassed steps.
+4. Capture only approved, redacted evidence. Before mutations confirm isolation,
+   authority and cleanup; restore only test-owned state.
 
 During assessment map this from existing procedures without running them.
 Distinguish a documented route from one actually exercised. If blocked, name

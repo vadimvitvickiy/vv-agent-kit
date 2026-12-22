@@ -15,6 +15,15 @@ Read [START](START.md) as a user first. Change the narrowest owner:
   Do not commit generated packages or trust settings.
 - `docs/`: supporting evidence and design history, not runtime instructions.
 
+## Generalize from evidence
+
+Before promoting a case to shared guidance, name the guarantee it protects
+and try a different product or execution model. Would the same obligation
+still follow? Keep the decision in the framework, conditional techniques in
+references, platform mechanisms in stacks and product rules with their owner.
+Label examples by the condition that makes them useful. A successful fixture
+alone establishes neither a universal procedure nor a numerical threshold.
+
 ## Checks
 
 Run `./scripts/validate.sh` for Markdown links and reachable framework sources.
