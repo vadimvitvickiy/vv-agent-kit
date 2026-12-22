@@ -74,9 +74,12 @@ before reading. Never pass note text as an argument. Concurrent vvkit saves
 serialize; an old revision cannot replace a newer one. Avoid concurrent manual
 edits. This is a local coordination mechanism, not a security sandbox.
 
+A regular `.git` file can redirect a worktree. Its metadata now participates in
+consent, so recheck legacy approvals in linked worktrees after upgrading.
 A manual edit, replacement, interrupted save or checkout change can make the
 receipt `stale`. Inspect the file and target; reapply the desired policy only
-after review. If `unavailable`, check storage permissions and redirects. Do not
+after review. If `unavailable`, a save may be in progress. Recheck once it
+finishes, then inspect storage permissions and redirects. Do not
 blindly retry or delete notes. No automatic path is sent in either state.
 
 - `run` and printed orientation prompts include an eligible path. Custom

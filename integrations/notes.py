@@ -54,12 +54,19 @@ def digest(text):
 
 
 def identity(root, note, include_note=True):
-    # Keep path-only v1.11.1 approvals compatible; never upgrade them to write access.
+    # Directory metadata changes during ordinary work. A regular .git file,
+    # however, is a worktree pointer; even an in-place edit must invalidate consent.
     parts = [note.parent.name]
     for path in (root, root / '.git'):
         if os.path.lexists(path):
             info = path.lstat()
-            parts.append(f'{info.st_dev}:{info.st_ino}:0')
+            if stat.S_ISDIR(info.st_mode):
+                change = 0
+            elif path != root and stat.S_ISREG(info.st_mode):
+                change = info.st_ctime_ns
+            else:
+                raise ValueError('unsupported checkout marker')
+            parts.append(f'{info.st_dev}:{info.st_ino}:{change}')
     info = private(note) if include_note else None
     if info:
         parts.append(f'{info.st_dev}:{info.st_ino}:{info.st_ctime_ns}')
@@ -71,13 +78,17 @@ def approval(root, note, mode, nonce):
     return f'{mode}:{nonce}:' + digest(f'{mode}:{nonce}:{stamp}')
 
 
+def preference(note):
+    default = metadata(note.parents[2] / '.knowledge-default')
+    if default not in (None, 'ask', 'session'):
+        raise ValueError('invalid knowledge preference')
+    return {'mode': default or 'ask'}
+
+
 def resolve(root, note):
     saved = metadata(note.parent / '.discover')
     if saved is None:
-        default = metadata(note.parents[2] / '.knowledge-default')
-        if default not in (None, 'ask', 'session'):
-            raise ValueError('invalid knowledge preference')
-        return {'mode': default or 'ask'}
+        return preference(note)
     if re.fullmatch('[0-9a-f]{64}', saved):
         mode = 'reference'
         valid = saved == identity(root, note)
@@ -99,7 +110,19 @@ def resolve(root, note):
 
 def status():
     try:
-        return resolve(*location())
+        root, note = location()
+        if not note.parent.exists():
+            return preference(note)
+        # Never combine an earlier consent check with a later publication.
+        # Hooks must not wait for a writer: an occupied notebook is unavailable.
+        fd = os.open(note.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            if location() != (root, note) or not os.path.samestat(os.fstat(fd), note.parent.stat()):
+                raise ValueError('checkout or private storage changed')
+            return resolve(root, note)
+        finally:
+            os.close(fd)
     except (OSError, ValueError, RuntimeError):
         return {'mode': 'unavailable'}  # Never expose a rejected path or disrupt work.
 
@@ -151,6 +174,8 @@ def configure(path, before, after):
 def save(root, note, revision, data):
     marker = note.parent / '.discover'
     previous = metadata(marker)
+    checkout = identity(root, note, include_note=False)
+
     def current():
         if location() != (root, note) or resolve(root, note).get('revision') != revision:
             raise ValueError('missing or stale maintenance approval; inspect status and reread before saving')
@@ -162,7 +187,8 @@ def save(root, note, revision, data):
     # a blanket approval of whatever now occupies the path.
     updated = approval(root, note, 'maintain', secrets.token_hex(16))
     info = private(note)
-    if not info or not os.path.samestat(expected, info) or expected.st_ctime_ns != info.st_ctime_ns:
+    if (not info or not os.path.samestat(expected, info) or expected.st_ctime_ns != info.st_ctime_ns
+            or location() != (root, note) or checkout != identity(root, note, include_note=False)):
         raise ValueError('notebook changed after save; inspect before reauthorizing')
     configure(marker, previous, updated)
 

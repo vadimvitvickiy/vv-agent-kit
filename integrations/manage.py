@@ -135,19 +135,21 @@ def skill_ids(values):
 
 def check_skills(home, old, action):
     paths = [home / 'skills' / name / 'SKILL.md' for name in ('vvkit', 'vvkit-knowledge')]
-    for path in paths:
-        personal_path(path)
-    prior = [read(path) for path in paths]
     expected = [None, None]
     if old:
         meta = old[0]
         expected[0] = digest(recovery(Path(meta['root']) / 'framework/methodology.md', 'recovery' not in meta))
         expected[1] = meta.get('knowledge_skill')
+    # A prior release never owned the second name. This must also hold when
+    # retrying its removal, including after the entry itself has been removed.
+    if action in ('status', 'uninstall') and expected[1] is None:
+        paths, expected = paths[:1], expected[:1]
+    for path in paths:
+        personal_path(path)
+    prior = [read(path) for path in paths]
     receipt = home / '.vvkit-skill-pending'
     pending = read(receipt)
     if pending is None:
-        if action in ('status', 'uninstall') and expected[1] is None:
-            paths, prior, expected = paths[:1], prior[:1], expected[:1]
         if skill_ids(prior) != expected:
             raise ValueError('skill missing, changed or already owned; reconcile manually')
     elif action == 'status':
@@ -186,26 +188,31 @@ def kit_version():
     return VERSION
 
 
+def version_parts(value):
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', value):
+        raise ValueError('unknown version; reconcile manually')
+    return tuple(map(int, value.split('.')))
+
+
 def compare(version):
-    def parts(value):
-        if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', value):
-            raise ValueError('unknown version; reconcile manually')
-        return tuple(map(int, value.split('.')))
-    current, target = parts(version), parts(kit_version())
+    current, target = version_parts(version), version_parts(kit_version())
     if current < target:
         return f'update available from this kit: v{kit_version()}'
     return 'newer than this kit' if current > target else 'matches this kit'
 
 
-def portable_ready(root):
+def portable_ready(root, version, checkout=False):
     if not root.is_absolute() or root.resolve() != root:
         return False
     launcher = root / 'vvkit'
     if (launcher.is_symlink() or not launcher.is_file() or launcher.stat().st_nlink != 1
             or not os.access(launcher, os.X_OK)):
         return False
-    return all(path.resolve() == path and (read(path) or '').strip()
-               for path in (root / 'framework/methodology.md', root / 'framework/activation.md'))
+    required = [root / 'framework/methodology.md', root / 'framework/activation.md',
+                root / 'framework/disciplines/knowledge.md']
+    if version_parts(version) >= (1, 11, 0):
+        required.append(root / ('integrations/notes.py' if checkout else 'notes.py'))
+    return all(path.resolve() == path and (read(path) or '').strip() for path in required)
 
 
 def inventory(client, home, text):
@@ -476,7 +483,7 @@ def manage(client, action, apply, switch=False):
             return
         meta = old[0]
         root = Path(meta['root'])
-        if not portable_ready(root) or (read(root / 'VERSION') or '').strip() != meta['version']:
+        if not portable_ready(root, meta['version']) or (read(root / 'VERSION') or '').strip() != meta['version']:
             raise ValueError('configured methodology missing or version mismatch')
         print(f"  Managed fallback v{meta['version']} at {root}; {compare(meta['version'])}")
         return
@@ -511,7 +518,7 @@ def manage(client, action, apply, switch=False):
         source = root if BUNDLE else HERE.parent
         method = root / 'framework/methodology.md'
         activation = (source / 'framework/activation.md').read_text().strip()
-        if not portable_ready(source) or not activation:
+        if not portable_ready(source, version, checkout=not BUNDLE) or not activation:
             raise ValueError('missing source guidance')
         meta = dict(client=client, root=str(root), version=version, created=old[0]['created'] if old else original is None)
         if client == 'freehand':

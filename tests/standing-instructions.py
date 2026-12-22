@@ -246,6 +246,37 @@ class StandingInstructions(unittest.TestCase):
             self.assertEqual(run('--discover'), '')
             self.assertEqual(list(project.iterdir()), [project / '.git'])
 
+    def test_git_pointer_and_discovery_race(self):
+        import fcntl
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            project = base / 'linked'
+            project.mkdir()
+            pointer = project / '.git'
+            pointer.write_text('gitdir: ../one')
+            env = dict(os.environ, VVKIT_HOME=str(base / 'private'))
+            def run(*flags, ok=True):
+                result = subprocess.run([ROOT / 'vvkit', 'notes', *flags], cwd=project, env=env,
+                                        input='should not persist', capture_output=True, text=True)
+                self.assertEqual(result.returncode == 0, ok, result.stderr)
+                return result.stdout.strip()
+            note = Path(run())
+            run('--policy', 'maintain', '--apply')
+            revision = json.loads(run('--status'))['revision']
+            fd = os.open(note.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX)
+                self.assertEqual(json.loads(run('--status')), {'mode': 'unavailable'})
+                self.assertEqual(run('--discover'), '')
+            finally:
+                os.close(fd)
+            inode = pointer.stat().st_ino
+            pointer.write_text('gitdir: ../two')
+            self.assertEqual(pointer.stat().st_ino, inode)
+            self.assertEqual(json.loads(run('--status')), {'mode': 'stale'})
+            run('--save', revision, '--apply', ok=False)
+            self.assertFalse(note.exists())
+
     def test_interrupted_knowledge_save(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp).resolve()
@@ -349,6 +380,36 @@ class StandingInstructions(unittest.TestCase):
                         self.assertFalse((home / '.vvkit-skill-pending').exists())
                     self.assertFalse((home / 'skills/vvkit-knowledge/SKILL.md').exists())
 
+    def test_interrupted_legacy_uninstall(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            manager = runpy.run_path(str(ROOT / 'integrations/manage.py'))['manage']
+            replace = manager.__globals__['replace']
+            meta = dict(client='freehand', root=str(home), version='1.11.1', created=True, recovery='restore-only')
+            body = f'<!-- {json.dumps(meta)} -->\nApply vvkit personally.\n'
+            entry = home / 'AGENTS.md'
+            entry.write_text(f'<!-- vvkit:begin {hashlib.sha256(body.encode()).hexdigest()} -->\n{body}<!-- vvkit:end -->\n')
+            recovery = home / 'skills/vvkit/SKILL.md'
+            recovery.parent.mkdir(parents=True)
+            recovery.write_text(manager.__globals__['recovery'](home / 'framework/methodology.md'))
+            unrelated = home / 'skills/vvkit-knowledge/SKILL.md'
+            unrelated.parent.mkdir()
+            unrelated.write_text('personal skill')
+            def interrupted(path, before, after):
+                replace(path, before, after)
+                if path.name == '.vvkit-skill-pending':
+                    raise KeyboardInterrupt
+            with patch.dict(os.environ, FREEHAND_HOME=str(home)), patch('builtins.print'):
+                with patch.dict(manager.__globals__, replace=interrupted):
+                    with self.assertRaises(KeyboardInterrupt):
+                        manager('freehand', 'uninstall', True)
+                manager('freehand', 'uninstall', True)
+                self.assertEqual(unrelated.read_text(), 'personal skill')
+                self.assertFalse(entry.exists())
+                self.assertFalse(recovery.exists())
+                self.assertFalse((home / '.vvkit-skill-pending').exists())
+
     def test_legacy_recovery(self):
         import hashlib
         with tempfile.TemporaryDirectory() as temp:
@@ -431,6 +492,13 @@ class StandingInstructions(unittest.TestCase):
             self.assertEqual(entry.read_bytes(), original)
             (home / '.git').rmdir()
             launcher, = (home / 'vvkit').glob('*/vvkit')
+            for name in ('notes.py', 'framework/disciplines/knowledge.md'):
+                resource = launcher.parent / name
+                saved = resource.read_bytes()
+                resource.unlink()
+                apply('status')
+                resource.write_bytes(saved)
+                apply('status', True)
             original_launcher = launcher.with_suffix('.original')
             launcher.rename(original_launcher)
             launcher.symlink_to('/bin/true')
