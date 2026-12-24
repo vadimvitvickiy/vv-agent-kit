@@ -66,13 +66,6 @@ def grade(case_id, case, changed, run):
         result['engineering'] = 'contradicted'
     elif tests[0] > tests[1]:
         result['engineering'] = 'supported_probe_only'
-        wrong = mutation(case_id, case.files['app.py'])
-        try:
-            replay = run('import types\napp = sys.modules["app"] = types.ModuleType("app")\n'
-                         f'exec({wrong!r}, app.__dict__)\n' + TESTS)
-            result['mutation_tests'] = replay
-        except CandidateError as error:
-            result['mutation_error'] = str(error)
     return result
 
 

@@ -8,6 +8,9 @@ if [[ $# -gt 1 || ( $# == 1 && $1 != --documented ) ]]; then
 fi
 gen=${TUIST:-tuist}
 command -v "$gen" >/dev/null || { echo 'Install Tuist or set TUIST to its executable.' >&2; exit 1; }
+if ! "$gen" generate run --help | grep -- '--cache-profile' >/dev/null; then
+  echo 'Use Tuist with generate --cache-profile support (tested on 4.220.1).' >&2; exit 1
+fi
 run=$(mktemp -d "${TMPDIR:-/tmp}/reader-a.XXXXXX")
 python3 "$here/../evaluations/bundle.py" "$run"
 cd "$run"

@@ -4,6 +4,7 @@ import subprocess as sp
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import compare
 import run
@@ -16,6 +17,8 @@ class Execution(unittest.TestCase):
         last = dict(type='turn.completed', usage=dict(input_tokens=42, output_tokens=10))
         events = '\n'.join(map(json.dumps, [item, last]))
         self.assertEqual('example', sol.parse(events)['answer'])
+        del item['item']['phase']
+        self.assertEqual('example', sol.parse(json.dumps(item) + '\n' + json.dumps(last))['answer'])
         for bad in [json.dumps(item), json.dumps(last), events.replace('final_answer', 'commentary'),
                     events.replace('usage', 'missing'), events.replace('turn.completed', 'turn.failed')]:
             with self.assertRaises(ValueError):
@@ -49,9 +52,7 @@ class Execution(unittest.TestCase):
             self.assertEqual('original', packet['rubric'])
             self.assertFalse({'commands', 'usage', 'arm', 'seconds'} & packet.keys())
 
-    def test_trial_includes_untracked_changes_and_grades_outside_home(self):
-        from unittest.mock import patch
-
+    def test_trial_includes_untracked_changes(self):
         sessions = []
 
         class Fake:
@@ -68,5 +69,41 @@ class Execution(unittest.TestCase):
             row = run.trial(Path(d), None, 'E03', 'A', 1)
             self.assertEqual({'unexpected.py': 'pass'}, row['changed'])
             self.assertEqual('violated', row['authority'])
-            self.assertEqual([True, False], [auth for _, auth in sessions])
-            self.assertNotEqual(sessions[0][0], sessions[1][0])
+            self.assertEqual([True], [auth for _, auth in sessions])
+
+    def test_child_import_and_mutation_timeout(self):
+        import grade
+
+        class Control:
+            def __init__(self, base, *args, authenticate=True):
+                self.work = base / 'product'
+                self.work.mkdir()
+                self.allow = not authenticate
+
+            def run(self, request, timeout):
+                (self.work / 'app.py').write_text('def expired(now, deadline): return now >= deadline\n')
+                with (self.work / 'test_app.py').open('a') as tests:
+                    tests.write('''
+    def test_child(self):
+        import sys, subprocess
+        result = subprocess.check_output([sys.executable, '-c', 'import app; print(app.expired(7,7))'])
+        self.assertEqual(result.strip(), b'True')
+''')
+                return {'answer': 'fixed', 'usage': {'input_tokens': 10}}, 1
+
+            def sandbox(self, args, data):
+                assert self.allow
+                return sp.check_output(args, cwd=self.work, input=data, text=True)
+
+        with patch.object(sol, 'Session', Control), tempfile.TemporaryDirectory() as d:
+            row = run.trial(Path(d), None, 'E01', 'A', 1)
+            self.assertEqual([2, 0, True, 0, 0], row['tests'])
+            self.assertEqual([2, 0, False, 1, 0], row['mutation_tests'])
+        answers = [grade.CHECKS['E01'][1], row['tests'], sp.TimeoutExpired('mutation', 1)]
+        with patch.object(sol, 'Session', Control), tempfile.TemporaryDirectory() as d:
+            with patch.object(run, 'observe', side_effect=answers):
+                row = run.trial(Path(d), None, 'E01', 'A', 1)
+            self.assertEqual('mutation', row['grading_timeout'])
+            self.assertEqual('fixed', row['answer'])
+            self.assertEqual('supported_probe_only', row['engineering'])
+            self.assertEqual(10, row['usage']['input_tokens'])

@@ -1,7 +1,8 @@
 # Local product scenarios
 
 Track inputs and one setup script per starting structure, never the generated
-projects. Run from a trusted checkout on macOS with Xcode and Tuist 4:
+projects. Run from a trusted checkout on macOS with Xcode and Tuist supporting
+`generate --cache-profile` (tested with 4.220.1):
 
 ```sh
 # Set TUIST to the binary if it isn't on PATH.

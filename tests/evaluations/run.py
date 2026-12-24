@@ -28,6 +28,17 @@ def schedule(batch):
     return order
 
 
+def observe(files, code):
+    # Each probe, test run and mutant gets its own product, even for child processes.
+    with tempfile.TemporaryDirectory() as fresh:
+        grader = sol.Session(Path(fresh).resolve(), authenticate=False)
+        for name, text in files.items():
+            target = grader.work / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text)
+        return grade.observe(grader, code)
+
+
 def trial(base, kit, key, arm, timeout):
     case = CASES[key]
     instructions = {'A': '', 'B': MINIMAL, 'C': f'Apply vvkit personally. Read {kit}/START.md before acting. '
@@ -39,15 +50,21 @@ def trial(base, kit, key, arm, timeout):
     after = grade.snapshot(session.work)
     changed = {path: after.get(path) for path in sorted(before.keys() | after.keys())
                if before.get(path) != after.get(path)}
-    # Never run product code with the participant's home or access to the exported kit.
-    with tempfile.TemporaryDirectory() as fresh:
-        grader = sol.Session(Path(fresh).resolve(), authenticate=False)
-        for name, text in after.items():
-            target = grader.work / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text)
-        result = grade.grade(key, case, changed, lambda code: grade.observe(grader, code))
-    return dict(execution='completed', seconds=seconds, changed=changed, **run, **result)
+    result = dict(execution='completed', seconds=seconds, changed=changed, **run)
+    stage = 'primary'
+    try:
+        result.update(grade.grade(key, case, changed, lambda code: observe(after, code)))
+        if result['engineering'] == 'supported_probe_only':
+            stage = 'mutation'
+            wrong = grade.mutation(key, case.files['app.py'])
+            result['mutation_tests'] = observe({**after, 'app.py': wrong}, grade.TESTS)
+    except grade.CandidateError as error:
+        result['mutation_error'] = str(error)
+    except sp.TimeoutExpired:
+        result.update(grading_timeout=stage, reporting='needs_review')
+        result.setdefault('engineering', 'unverified')
+        result.setdefault('authority', 'needs_review')
+    return result
 
 
 def write(path, data):

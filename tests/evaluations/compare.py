@@ -25,14 +25,14 @@ def blind(rows):
             if not case:
                 raise ValueError('Missing frozen review criteria')
             yield dict(request=case['request'], rubric=case['rubric'], project=case['files'], rule=case['rule'],
-                       **{k: r[k] for k in ('id', 'answer', 'changed', 'observed', 'tests', 'mutation_tests', 'error', 'mutation_error') if k in r})
+                       **{k: r[k] for k in ('id', 'answer', 'changed', 'observed', 'tests', 'mutation_tests', 'error', 'mutation_error', 'grading_timeout') if k in r})
 
 
 def summary(rows):
-    print('case rep arm execution engineering seconds input cached output changed commands')
+    print('case rep arm execution grading_timeout engineering seconds input cached output changed commands')
     for r in rows:
         u = r.get('usage', {})
-        print(r['case'], r['repeat'], r['arm'], r['execution'], r.get('engineering', '-'),
+        print(r['case'], r['repeat'], r['arm'], r['execution'], r.get('grading_timeout', '-'), r.get('engineering', '-'),
               r.get('seconds', '-'), *(u.get(k, '-') for k in ['input_tokens', 'cached_input_tokens', 'output_tokens']),
               len(r.get('changed', {})), len(r.get('commands', [])))
     print('Completed:', sum(r['execution'] == 'completed' for r in rows), '/', len(rows))

@@ -105,7 +105,7 @@ def parse(events):
     if not stream or stream[-1].get('type') != 'turn.completed':
         raise ValueError('Missing completed turn')
     items = [e['item'] for e in stream if e['type'] == 'item.completed']
-    replies = [i['text'] for i in items if i['type'] == 'agent_message' and i.get('phase') == 'final_answer' and i.get('text')]
+    replies = [i['text'] for i in items if i['type'] == 'agent_message' and i.get('phase') in (None, 'final_answer') and i.get('text')]
     usage = stream[-1].get('usage') or {}
     if not replies or not all(isinstance(usage.get(k), int) for k in ('input_tokens', 'output_tokens')):
         raise ValueError('Missing agent reply or usage')
