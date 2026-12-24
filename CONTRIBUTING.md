@@ -26,6 +26,8 @@ alone establishes neither a universal procedure nor a numerical threshold.
 
 ## Checks
 
+For [evaluation tooling](tests/evaluations/README.md), run `python3 -m unittest discover -s tests/evaluations`. Keep live model comparisons separate from CI.
+
 Run `./scripts/validate.sh` for Markdown links and reachable framework sources.
 After validator changes run `./scripts/validate.sh tests/fixtures` and confirm
 exit 1 with ten violations. For runner changes use `bash tests/swift-script-summary.sh`

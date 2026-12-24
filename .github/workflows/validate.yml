@@ -16,6 +16,8 @@ jobs:
           "$RUNNER_TEMP/codex-cli/node_modules/.bin/codex" --version
           echo "$RUNNER_TEMP/codex-cli/node_modules/.bin" >> "$GITHUB_PATH"
       - run: ./scripts/validate.sh
+      - name: Check evaluation controls without model calls
+        run: python3 -m unittest discover -s tests/evaluations
       - run: python3 tests/standing-instructions.py
       - name: Check negative fixtures
         run: |
