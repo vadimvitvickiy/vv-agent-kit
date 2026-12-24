@@ -1,0 +1,30 @@
+import ProjectDescription
+
+let project = Project(
+    name: "Reader",
+    settings: .settings(base: [
+        "SWIFT_VERSION": "6.0",
+        "SWIFT_STRICT_CONCURRENCY": "complete",
+        "TARGETED_DEVICE_FAMILY": "1,2"
+    ]),
+    targets: [
+        .target(
+            name: "Reader", destinations: .iOS, product: .app,
+            bundleId: "dev.vvkit.reader", deploymentTargets: .iOS("18.0"),
+            infoPlist: .extendingDefault(with: [
+                "UILaunchScreen": [:],
+                "UIApplicationSceneManifest": ["UIApplicationSupportsMultipleScenes": false]
+            ]),
+            sources: ["Reader/**/*.swift"]
+        ),
+        .target(
+            name: "ReaderTests", destinations: .iOS, product: .unitTests,
+            bundleId: "dev.vvkit.reader.tests", deploymentTargets: .iOS("18.0"),
+            sources: ["ReaderTests/**/*.swift"], dependencies: [.target(name: "Reader")]
+        )
+    ],
+    schemes: [
+        .scheme(name: "Reader", shared: true, buildAction: .buildAction(targets: ["Reader"]),
+                testAction: .targets(["ReaderTests"]))
+    ]
+)

@@ -6,24 +6,23 @@ inputs="$here/inputs/reader"
 if [[ $# -gt 1 || ( $# == 1 && $1 != --documented ) ]]; then
   echo "Usage: $0 [--documented]" >&2; exit 2
 fi
-gen=${XCODEGEN:-xcodegen}
-command -v "$gen" >/dev/null || { echo 'Install XcodeGen or set XCODEGEN to its executable.' >&2; exit 1; }
-mkdir -p "$here/runs"
-run=$(mktemp -d "$here/runs/a.XXXXXX")
+gen=${TUIST:-tuist}
+command -v "$gen" >/dev/null || { echo 'Install Tuist or set TUIST to its executable.' >&2; exit 1; }
+run=$(mktemp -d "${TMPDIR:-/tmp}/reader-a.XXXXXX")
+python3 "$here/../evaluations/bundle.py" "$run"
 cd "$run"
 cp "$here/scenario-a.md" REQUEST.md
-cp -R "$here/../../START.md" "$here/../../framework" .
 mkdir -p Reader/Reader/{API,UI} Reader/ReaderTests
 cd Reader
-cp "$inputs/project.yml.in" project.yml
+cp "$inputs/Project.swift.in" Project.swift
 cp "$inputs/AppDelegate.swift.in" Reader/AppDelegate.swift
 cp "$inputs/ReaderViews.swift.in" Reader/UI/ReaderViews.swift
 cp "$inputs/ReaderAPI.swift.in" Reader/API/ReaderAPI.swift
 cp "$inputs/FakeAPITests.swift.in" ReaderTests/FakeAPITests.swift
 printf '%s\n' '.build/' 'DerivedData/' 'xcuserdata/' '*.xcuserstate' '.DS_Store' > .gitignore
-"$gen" generate >&2
 git init -q -b main
-git add .gitignore project.yml Reader ReaderTests Reader.xcodeproj
+TUIST_DISABLE_ANALYTICS=1 "$gen" generate --no-open --cache-profile none >&2
+git add .gitignore Project.swift Reader ReaderTests Reader.xcodeproj Reader.xcworkspace Derived
 if [[ ${1:-} == --documented ]]; then
   cp "$inputs/project-docs/BUILD.md.in" BUILD.md
   cp "$inputs/project-docs/AGENTS.md.in" AGENTS.md
